@@ -257,13 +257,6 @@ a game second; at most 6 bars a building, the engine's cap). The hook is only in
 - **Capsule Bench**: the current capsule's progress, and "Crafter <name>" with the bench's `stat used` while someone works it ("No one at
   the bench" otherwise).
 
-## Character panel
-
-The HUD's Goal line shows only AI goals, so a character on a job the mod runs reads "Aimless" there; mods can't set it. Instead a **Doing**
-line under the stats (engine `AddCharacterPanelLines`; `Doings`, written at each training check) shows a trainer as "Training: <animal>",
-its animal as "Training: <skill>", an animal at a post without a trainer as "Waiting for a trainer", and a Bone Pile hunter as "Out hunting",
-"Resting" or "Coming back".
-
 ## Settings
 
 Breeding, Days between tries (1 to 30), the three chances, and Beastmaster of Mourn (on by default).

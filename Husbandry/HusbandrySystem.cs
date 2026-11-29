@@ -98,11 +98,6 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     public PostRoster Roster { get; } = new();
 
     /// <summary>
-    /// What each trainer, training animal and hunter is doing, for the character panel's Doing line.
-    /// </summary>
-    public Doings Doings { get; } = new();
-
-    /// <summary>
     /// The Training Post's trainers.
     /// </summary>
     readonly Trainers _trainers;
@@ -284,7 +279,6 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         Guarding.Run(world, pens, _purpose, hours);
         _fetching.Run(world);
         _hunting.Run(world, pens, _purpose);
-        Doings.Publish(world, lessons, _hunting.Views);
         PassiveSkills.Run(world, hours);
 #if MEITOU_BUILDING_ROWS
         Status.Publish(world, lessons, _hunting, _breeding, _sexes, settings);
