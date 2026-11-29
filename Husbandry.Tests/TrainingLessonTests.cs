@@ -126,7 +126,7 @@ public sealed class TrainingLessonTests
         var registry = Registry();
         var trainer = Trainer(world, post, Trainers.TrainerSpot(world, post));
         var animal = Animal(world, post, Trainers.PupilSpot(world, post));
-        var drills = new TrainingDrills(null, 3, new HashSet<string>());
+        var drills = new TrainingDrills(new DrillClip(null, 3), new DrillClip(null, 5), new HashSet<string>());
 
         drills.Pair(world, Run(world, registry));
         drills.Step(world);
@@ -135,6 +135,32 @@ public sealed class TrainingLessonTests
         int t = Slot(world, trainer), a = Slot(world, animal);
         Assert.Equal(Husbandry.Capsules.CapsuleThrows.YawTowards(table.Next[t].Position, table.Next[a].Position), table.Next[t].Yaw, 3);
         Assert.Equal(Husbandry.Capsules.CapsuleThrows.YawTowards(table.Next[a].Position, table.Next[t].Position), table.Next[a].Yaw, 3);
+    }
+
+    /// <summary>
+    /// A trainer above 30 Animal Handling plays the advanced drill, one below it the basic one (the hour's lesson adds 0.5 first). Catches skilled trainers stuck on the
+    /// beginner's clip, or every trainer playing the advanced one.
+    /// </summary>
+    [Theory]
+    [InlineData(29f, false)]
+    [InlineData(31f, true)]
+    public void A_trainer_above_30_handling_plays_the_advanced_drill(float handling, bool advanced)
+    {
+        using var world = Empty();
+        var post = Post(world, Quaternion.Identity);
+        var registry = Registry();
+        var trainer = Trainer(world, post, Trainers.TrainerSpot(world, post));
+        Trainers.Handling.Set(Cold(world, trainer).Stats!, handling);
+        Animal(world, post, Trainers.PupilSpot(world, post));
+        var basic = new Meitou.Data.Gameplay.Combat.CombatTechnique { StringId = Husbandry.Capsules.ThrowData.DrillTechnique };
+        var skilled = new Meitou.Data.Gameplay.Combat.CombatTechnique { StringId = Husbandry.Capsules.ThrowData.AdvancedTechnique };
+        var drills = new TrainingDrills(new DrillClip(basic, 3), new DrillClip(skilled, 5), new HashSet<string>());
+
+        drills.Pair(world, Run(world, registry));
+
+        var move = drills.Move(world, trainer, world.Tick);
+        Assert.NotNull(move);
+        Assert.Same(advanced ? skilled : basic, move.Value.Technique);
     }
 
     /// <summary>

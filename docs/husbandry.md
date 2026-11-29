@@ -127,7 +127,9 @@ small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post
   to anyone else ("Another trainer works this post"). An animal without a trainer floats "Waiting for a trainer" each game hour.
   **Drill** (`TrainingDrills`): from the check at which a trainer and its animal pair up (both at the post), the two face each other
   (`CharacterHot.Yaw`, each serial step while each stands idle), and every 10 s the trainer plays the clip `husbandry_training_drill` (2.97 s)
-  once as a mod combat move (COMBAT_TECHNIQUE `40-`, `ThrowData.DrillTechnique`), looping while both stay on the post. The clip is Meshy's Cartographer as Kenshi
+  once as a mod combat move (COMBAT_TECHNIQUE `40-`, `ThrowData.DrillTechnique`), looping while both stay on the post. A trainer above **30 Animal Handling**
+  (`TrainingDrills.AdvancedLevel`) plays `husbandry_training_advanced` (4.97 s, COMBAT_TECHNIQUE `42-`, `ThrowData.AdvancedTechnique`) instead:
+  the cat lady's HusbandryTrainingAdvanced, copied the same way; the pair's drill restarts when its trainer passes 30. The clip is Meshy's Cartographer as Kenshi
   Races' library retargeted it, copied into Husbandry's own animation files (Data file); Husbandry does not depend on Kenshi Races. Not saved:
   after a load the drill starts again. The animal gains, per game hour, 0.2 from a trainer at **Animal Handling** 1 (mod skill
   `husbandry.handling`, people start at 1) rising in a line to 0.8 at 50 or more: about two game days, or half a day, from 0 to 10. The
@@ -263,7 +265,7 @@ Breeding, Days between tries (1 to 30), the three chances, and Beastmaster of Mo
 
 - **Husbandry: hitched animals**: each hitched animal's race, sex, age, hunger and next try, then the latest tries (also in the log).
 - **Husbandry: capsules**: each animal kept in a Beast Capsule.
-- **Husbandry: training drills**: whether the trainer's drill clip loaded (the log says so at start too), then each trainer and animal pair
+- **Husbandry: training drills**: whether the basic and advanced drill clips loaded (the log says so at start too), then each trainer and animal pair
   and whether it is drilling or resting; a trainer whose race does not link Husbandry's animation file is marked "has no drill clip".
 - **Husbandry: Beastmaster**: where his pen is, whether he is placed, and each stock place (in the pen, filling, or sold and back at an hour).
 - **Husbandry: animal trader at settlement**: puts a Beastmaster with the same stock and shop as Mourn's at one of your settlements. Type the
@@ -288,7 +290,7 @@ a load adopts its platoon's animal again.
 
 Record ids `<n>-Husbandry.mod`: 1 the research, 2 the post (a copy of vanilla Prisoner Pole, `18913-small_changes_otto.mod`, without its cage
 function, category HUSBANDRY), 3 the Beastmaster, 4 his squad, 5 his conversation, 6 to 18 its lines and the DA 48 and DA 1 actions, 19 his
-shop's vendor list, 20 to 22 his stock's squads (Garru, Crab, Dog), 30 to 32 the training buildings, 33 the Beast Capsule, 34 the throw's COMBAT_TECHNIQUE, 35 the ANIMATION_FILE of both clips (linked into the humanoid races' `animation files`; files `items/animations/husbandry_anims_male.skeleton` / `_female.skeleton`: the game's skeleton bones, then the throw clip, then the drill clip copied byte for byte from Kenshi Races' library with its name changed), 36 the Capsule Bench, 37 its functionality, 38 the Bone Pile's functionality, 39 the Filled Beast Capsule, 40 the trainer's drill COMBAT_TECHNIQUE, 41 the Training Post's storage functionality (function 2, `limit inventory` Raw Meat, `stackable bonus mult` so one stack holds 20). Every building (post, training buildings, bench) is in the build menu category
+shop's vendor list, 20 to 22 his stock's squads (Garru, Crab, Dog), 30 to 32 the training buildings, 33 the Beast Capsule, 34 the throw's COMBAT_TECHNIQUE, 35 the ANIMATION_FILE of both clips (linked into the humanoid races' `animation files`; files `items/animations/husbandry_anims_male.skeleton` / `_female.skeleton`: the game's skeleton bones, then the throw clip, then the drill clip and the advanced drill clip copied byte for byte from Kenshi Races' library with their names changed), 36 the Capsule Bench, 37 its functionality, 38 the Bone Pile's functionality, 39 the Filled Beast Capsule, 40 the trainer's drill COMBAT_TECHNIQUE, 41 the Training Post's storage functionality (function 2, `limit inventory` Raw Meat, `stackable bonus mult` so one stack holds 20), 42 the skilled trainer's advanced drill COMBAT_TECHNIQUE. Every building (post, training buildings, bench) is in the build menu category
 HUSBANDRY (`HusbandryData.Category`; the menu lists a category's name as written). The entry adds them
 in the data phase (`IModDataPhase.EditData`, engine docs/modding.md "Data phase") from the merged game data as it loads (`HusbandryData.Build`),
 so they follow the player's own game and mods and need no install at build time. The shipped `Husbandry.mod` is empty (release
