@@ -71,13 +71,13 @@ public sealed class TrainingPostTests
     }
 
     /// <summary>
-    /// Husbandry's animation files hold both clips at the lengths the code plays them for, on the game's 30 bones, where the ANIMATION_FILE
-    /// points; the drill fits in its period. Catches a clip missing from a file (the trainer would stand still) or a bad copy.
+    /// Husbandry's animation files hold the throw and both drills at the lengths the code plays them for, on the game's 30 bones, where the
+    /// ANIMATION_FILE points; each drill fits in its period. Catches a clip missing from a file (the trainer would stand still) or a bad copy.
     /// </summary>
     [Theory]
     [InlineData("husbandry_anims_male.skeleton")]
     [InlineData("husbandry_anims_female.skeleton")]
-    public void The_animation_files_hold_the_throw_and_the_drill(string file)
+    public void The_animation_files_hold_the_throw_and_both_drills(string file)
     {
         var skeleton = OgreSkeletonReader.Read(File.ReadAllBytes(Path.Combine(Folder(), file)));
 
@@ -86,6 +86,10 @@ public sealed class TrainingPostTests
         var drill = Assert.Single(skeleton.Animations, a => a.Name == ThrowData.DrillClip);
         Assert.Equal(ThrowData.DrillSeconds, drill.Length, 0.01f);
         Assert.InRange(drill.Length, 0.5f, TrainingDrills.PeriodSeconds - 1);
+        var advanced = Assert.Single(skeleton.Animations, a => a.Name == ThrowData.AdvancedClip);
+        Assert.Equal(ThrowData.AdvancedSeconds, advanced.Length, 0.01f);
+        Assert.InRange(advanced.Length, 0.5f, TrainingDrills.PeriodSeconds - 1);
+        Assert.Equal(0, skeleton.ChunkLengthMismatches);
         Assert.EndsWith(@"\items\animations\" + file, file.Contains("female") ? ThrowData.FemaleFile : ThrowData.MaleFile);
     }
 
