@@ -63,6 +63,12 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
     CombatTechnique? _drillMove;
 
     /// <summary>
+    /// The skilled trainers' drill COMBAT_TECHNIQUE (<see cref="ThrowData.AdvancedTechnique"/>); null when the data phase did not add it (they
+    /// then play the basic drill).
+    /// </summary>
+    CombatTechnique? _advancedMove;
+
+    /// <summary>
     /// The races that link Husbandry's animation file (the drill's debug row says whether a trainer's does).
     /// </summary>
     IReadOnlySet<string> _drillRaces = new HashSet<string>();
@@ -114,6 +120,8 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
         c.Log(_drillMove is null
             ? "husbandry: training drill technique " + ThrowData.DrillTechnique + " is missing: trainers only turn to their animals"
             : "husbandry: training drill plays clip " + _drillMove.AnimName);
+        _advancedMove = c.Data.Find(ThrowData.AdvancedTechnique) is { } advanced ? CombatTechnique.From(advanced) : null;
+        if (_advancedMove is null) c.Log("husbandry: advanced drill technique " + ThrowData.AdvancedTechnique + " is missing: skilled trainers play the basic drill");
         c.AddCombatMove((world, id, tick) => _latest?.Drills.Move(world, id, tick));
         _drillRaces = ThrowData.LinkedRaces(c.Data);
 #if MEITOU_BUILDING_ROWS
@@ -143,8 +151,8 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
     {
         _registry.Freeze();
         var animals = _animals!.Current ?? throw new InvalidOperationException("Animal Behaviors built no state for this world.");
-        return new HusbandrySystem(context, Settings, _animals.Settings, animals, _registry, c.RngPurpose, c.Log, _throwMove, _drillMove,
-            ThrowData.DrillSeconds, _drillRaces);
+        return new HusbandrySystem(context, Settings, _animals.Settings, animals, _registry, c.RngPurpose, c.Log, _throwMove,
+            new DrillClip(_drillMove, ThrowData.DrillSeconds), new DrillClip(_advancedMove, ThrowData.AdvancedSeconds), _drillRaces);
     }
 
     /// <summary>

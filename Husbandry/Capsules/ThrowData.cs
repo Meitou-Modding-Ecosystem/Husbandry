@@ -8,7 +8,7 @@ namespace Husbandry.Capsules;
 /// Husbandry's animations (docs/husbandry.md "Beast Capsules", "Training", "Data file"): an ANIMATION_FILE naming its clips' files in
 /// items/animations (one per body skeleton), linked to every race built on the game's human skeletons, and a disabled COMBAT_TECHNIQUE per clip,
 /// played as a mod combat move (disabled, so no fight ever picks it): the capsule throw (<see cref="CapsuleThrows"/>) and the Training Post
-/// trainer's drill (<see cref="Training.TrainingDrills"/>).
+/// trainer's basic and advanced drills (<see cref="Training.TrainingDrills"/>).
 /// </summary>
 public static class ThrowData
 {
@@ -34,6 +34,17 @@ public static class ThrowData
     public const float DrillSeconds = 2.967f;
 
     /// <summary>
+    /// The skilled trainer's drill (<see cref="Training.TrainingDrills.AdvancedLevel"/>): its COMBAT_TECHNIQUE and its clip's name in both files
+    /// (the cat lady's HusbandryTrainingAdvanced as Kenshi Races' library retargeted it, copied into Husbandry's files).
+    /// </summary>
+    public const string AdvancedTechnique = "42-" + HusbandryData.FileName, AdvancedClip = "husbandry_training_advanced";
+
+    /// <summary>
+    /// The advanced drill clip's length in seconds.
+    /// </summary>
+    public const float AdvancedSeconds = 4.967f;
+
+    /// <summary>
     /// The clips' files for male and female bodies (male_skeleton and female_skeleton bones); the game links them by bare name.
     /// </summary>
     public const string MaleFile = @".\mods\Husbandry\items\animations\husbandry_anims_male.skeleton",
@@ -57,6 +68,7 @@ public static class ThrowData
     {
         yield return Move(Technique, "Husbandry capsule throw", Clip);
         yield return Move(DrillTechnique, "Husbandry training drill", DrillClip);
+        yield return Move(AdvancedTechnique, "Husbandry advanced training drill", AdvancedClip);
 
         var file = HusbandryData.New(File, FcsRecordType.AnimationFile, "Husbandry animations");
         file.Filenames["male animation"] = MaleFile;
