@@ -162,6 +162,12 @@ small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post
   in the next serial step. +0.05 Tie up a landed hit. Aiming at the legs and severing one need an engine hit hook (Husbandry #40, #41).
 - **Mount training**: not built; it belongs with Meitou Transport's riding.
 
+**Job tasks** (`AnimalJobs`, a job of the chooser, `IJobSource`): an idle animal up and out of a fight, holding a training, Fetch, Guard or
+Hunt job on a finished building of the player's, stands on that job's task (an Idle task from its job list). The jobs' own walks are move
+orders, which take over and hand back. On an engine whose HUD Goal line names a running mod job (upstream VlcekM/MeitouClient#1672, fork
+MeitouClientSandbox#137), the animal reads the job's name, e.g. "Training Fetch" or "Hunting", instead of Aimless; the trainer reads "Training
+animals" there too. A dependent's training type is that mod's claim, so its animals keep the old line.
+
 Trips (fetch walks, hunts) are not saved: after a load a hunter starts resting again.
 
 ## Beast Capsules

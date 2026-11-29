@@ -3,6 +3,7 @@ using System.Text;
 using AnimalBehaviors;
 using Husbandry.Capsules;
 using Husbandry.Training;
+using Meitou.Data.Gameplay.Ai;
 using Meitou.Data.Gameplay.Combat;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -101,6 +102,11 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     /// The Training Post's trainers.
     /// </summary>
     readonly Trainers _trainers;
+
+    /// <summary>
+    /// The animals' jobs as job tasks, for the chooser.
+    /// </summary>
+    readonly AnimalJobs _animalJobs = new();
 
     /// <summary>
     /// The trainers' drills at the Training Posts.
@@ -223,7 +229,18 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     /// </summary>
     volatile string _traderView = "Beastmaster: no world yet.";
 
-    public void Register(ChooserRegistry chooser) => chooser.Jobs(Trainers.Type, _trainers);
+    public void Register(ChooserRegistry chooser)
+    {
+        chooser.Jobs(Trainers.Type, _trainers);
+        foreach (var type in AnimalJobTypes(_registry)) chooser.Jobs(type, _animalJobs);
+    }
+
+    /// <summary>
+    /// The animals' job types Husbandry claimed: hunting, fetching, guarding and its own skills' training (a dependent's training type is that mod's
+    /// claim, which Husbandry's system may not register).
+    /// </summary>
+    internal static IEnumerable<TaskType> AnimalJobTypes(AnimalRegistry registry) =>
+        [Hunting.Type, Fetching.Type, Guarding.Type, .. registry.Skills.Where(s => s.Owner == HusbandryMod.Id).Select(s => s.TrainingType)];
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
