@@ -128,6 +128,7 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
         c.AddUi(new StatusUi(() => _latest?.Status));
 #endif
         c.AddUi(new HitchingPostWindow(() => _latest?.Roster));
+        c.AddUi(new DoingsUi(() => _latest?.Doings));
         c.AddUi(new CapsuleUi(() => _latest?.Throws, () => _latest?.Capsules, at => c.PlayEffect(MistEffect, at, MistSeconds, MistTint)));
         _flights = new CapsuleFlights(at => c.PlayEffect(MistEffect, at, CapsuleFlights.PuffSeconds, CapsuleFlights.Tint));
         c.AddFrame(frame => _flights.Draw(frame, _latest?.Throws));

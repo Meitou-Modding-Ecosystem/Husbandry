@@ -164,6 +164,44 @@ public sealed class TrainingLessonTests
     }
 
     /// <summary>
+    /// The character panel's Doing line names the lesson for both the trainer and its animal, and a hunter's leg. Catches them reading only
+    /// "Aimless" (the HUD's Goal line) while they work (Matthew's play-test 2026-11-29).
+    /// </summary>
+    [Fact]
+    public void The_doing_line_names_the_lesson_and_the_hunt()
+    {
+        using var world = Empty();
+        var post = Post(world, Quaternion.Identity);
+        var registry = Registry();
+        var trainer = Trainer(world, post, Trainers.TrainerSpot(world, post));
+        var animal = Animal(world, post, Trainers.PupilSpot(world, post));
+        var hunter = Animal(world, post, post.Position + new Vector3(0, 0, -40));
+        var doings = new Doings();
+
+        doings.Publish(world, Run(world, registry), [new Hunting.View(post.Id, Cold(world, hunter), 0.5f, "Out hunting")]);
+
+        Assert.Equal("Training: Black Gorillo", doings.Of(trainer));
+        Assert.Equal("Training: Test", doings.Of(animal));
+        Assert.Equal("Out hunting", doings.Of(hunter));
+    }
+
+    /// <summary>
+    /// An animal at the post without a trainer reads as waiting for one. Catches it reading "Aimless" while it waits.
+    /// </summary>
+    [Fact]
+    public void An_animal_without_a_trainer_reads_waiting()
+    {
+        using var world = Empty();
+        var post = Post(world, Quaternion.Identity);
+        var animal = Animal(world, post, Trainers.PupilSpot(world, post));
+        var doings = new Doings();
+
+        doings.Publish(world, Run(world, Registry()), []);
+
+        Assert.Equal("Waiting for a trainer", doings.Of(animal));
+    }
+
+    /// <summary>
     /// One training check of an hour.
     /// </summary>
     static List<Lesson> Run(World world, AnimalRegistry registry) =>
