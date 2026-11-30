@@ -168,6 +168,9 @@ orders, which take over and hand back. On an engine whose HUD Goal line names a 
 MeitouClientSandbox#137), the animal reads the job's name, e.g. "Training Fetch" or "Hunting", instead of Aimless; the trainer reads "Training
 animals" there too. A dependent's training type is that mod's claim, so its animals keep the old line.
 
+An animal standing still for a medic (its goal 62 Standing still, which first aid asks of a patient) is never sent anywhere by a job or
+the Training Post (`AnimalWork.Free`), so it can be treated.
+
 Trips (fetch walks, hunts) are not saved: after a load a hunter starts resting again.
 
 ## Beast Capsules

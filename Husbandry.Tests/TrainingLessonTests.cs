@@ -10,6 +10,7 @@ using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Construction;
+using Meitou.Simulation.Factions;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Production;
 
@@ -74,6 +75,29 @@ public sealed class TrainingLessonTests
         Assert.NotNull(walk);
         Assert.True(walk.IsMove);
         Assert.InRange(Flat(walk.Point, Trainers.PupilSpot(world, post)), 0, Trainers.SpotReach);
+    }
+
+    /// <summary>
+    /// An animal standing still for a medic (its AI's goal 62 Standing still, on an idle task) is not walked to the post and learns nothing
+    /// meanwhile. Catches the Training Post walking a patient away from the medic treating it (Matthew's play-test 2026-11-30: Feck and Slowline
+    /// circled Black Gorillo without treating it).
+    /// </summary>
+    [Fact]
+    public void An_animal_standing_still_for_a_medic_is_not_walked_to_the_post()
+    {
+        using var world = Empty();
+        var post = Post(world, Quaternion.Identity);
+        var registry = Registry();
+        Trainer(world, post, Trainers.TrainerSpot(world, post));
+        var animal = Animal(world, post, post.Position + new Vector3(90, 0, 0));
+        var stand = new AiTask("t", "stand", TaskType.StandStill, TaskPriority.Urgent, TaskTargetType.Specific, TaskEndEvent.Nothing);
+        Cold(world, animal).Ai = new AiMind { Squad = new Squad { Id = 1, TemplateId = "t" }, Goal = new AiGoal(stand, 0, 24, 1) };
+
+        var lesson = Assert.Single(Run(world, registry));
+
+        Assert.False(lesson.Ready);
+        Assert.Null(Cold(world, animal).OrderQueue.Front);
+        Assert.Equal(Skill.Start, AnimalSkills.Level(Cold(world, animal), Skill));
     }
 
     /// <summary>
