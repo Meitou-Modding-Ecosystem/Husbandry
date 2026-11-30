@@ -101,6 +101,28 @@ public sealed class TrainingLessonTests
     }
 
     /// <summary>
+    /// A hungry animal (stomach empty, hunger below the game's eating mark) is not walked to the post and learns nothing meanwhile. Catches the
+    /// Training Post's move order, which outranks the food goals, keeping a hungry animal from the feeder (Matthew's 2026-11-29 replay: both
+    /// Black Gorillos starved on their jobs).
+    /// </summary>
+    [Fact]
+    public void A_hungry_animal_is_not_walked_to_the_post()
+    {
+        using var world = Empty();
+        var post = Post(world, Quaternion.Identity);
+        var registry = Registry();
+        Trainer(world, post, Trainers.TrainerSpot(world, post));
+        var animal = Animal(world, post, post.Position + new Vector3(90, 0, 0));
+        Cold(world, animal).Medical!.Hunger = 1.5f;
+
+        var lesson = Assert.Single(Run(world, registry));
+
+        Assert.False(lesson.Ready);
+        Assert.Null(Cold(world, animal).OrderQueue.Front);
+        Assert.Equal(Skill.Start, AnimalSkills.Level(Cold(world, animal), Skill));
+    }
+
+    /// <summary>
     /// With the trainer and the animal both by the post, the lesson is ready and the animal learns. Catches the lesson never starting once the
     /// pair has come together.
     /// </summary>
