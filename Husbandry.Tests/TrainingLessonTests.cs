@@ -101,12 +101,15 @@ public sealed class TrainingLessonTests
     }
 
     /// <summary>
-    /// A hungry animal (stomach empty, hunger below the game's eating mark) is not walked to the post and learns nothing meanwhile. Catches the
-    /// Training Post's move order, which outranks the food goals, keeping a hungry animal from the feeder (Matthew's 2026-11-29 replay: both
-    /// Black Gorillos starved on their jobs).
+    /// A hungry animal (stomach empty, hunger below the game's eating mark) with a stocked feeder near is not walked to the post and learns nothing
+    /// meanwhile; with nothing to eat near it is walked there and trains. Catches the Training Post's move order, which outranks the food goals,
+    /// keeping a hungry animal from the feeder (Matthew's 2026-11-29 replay: both Black Gorillos starved on their jobs), and a hungry animal with
+    /// nothing to eat standing out of every lesson (his Testers save 2026-11-30: no training animation).
     /// </summary>
-    [Fact]
-    public void A_hungry_animal_is_not_walked_to_the_post()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_hungry_animal_is_walked_to_the_post_only_when_it_has_nothing_to_eat(bool food)
     {
         using var world = Empty();
         var post = Post(world, Quaternion.Identity);
@@ -114,12 +117,33 @@ public sealed class TrainingLessonTests
         Trainer(world, post, Trainers.TrainerSpot(world, post));
         var animal = Animal(world, post, post.Position + new Vector3(90, 0, 0));
         Cold(world, animal).Medical!.Hunger = 1.5f;
+        if (food) Feeders.Add(world, post.Position + new Vector3(0, 0, 200));
 
         var lesson = Assert.Single(Run(world, registry));
 
         Assert.False(lesson.Ready);
-        Assert.Null(Cold(world, animal).OrderQueue.Front);
+        Assert.Equal(food, Cold(world, animal).OrderQueue.Front is null);
         Assert.Equal(Skill.Start, AnimalSkills.Level(Cold(world, animal), Skill));
+    }
+
+    /// <summary>
+    /// A hungry animal with nothing to eat near, standing by the post with its trainer, has its lesson and learns. Catches the lesson (and the
+    /// trainer's drill) held back for food that is not there.
+    /// </summary>
+    [Fact]
+    public void A_hungry_animal_with_nothing_to_eat_learns_by_the_post()
+    {
+        using var world = Empty();
+        var post = Post(world, Quaternion.Identity);
+        var registry = Registry();
+        Trainer(world, post, Trainers.TrainerSpot(world, post));
+        var animal = Animal(world, post, Trainers.PupilSpot(world, post));
+        Cold(world, animal).Medical!.Hunger = 1.5f;
+
+        var lesson = Assert.Single(Run(world, registry));
+
+        Assert.True(lesson.Ready);
+        Assert.True(AnimalSkills.Level(Cold(world, animal), Skill) > Skill.Start);
     }
 
     /// <summary>

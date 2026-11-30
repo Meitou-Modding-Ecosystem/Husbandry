@@ -21,29 +21,52 @@ namespace Husbandry.Tests;
 public sealed class HungryAnimalTests
 {
     /// <summary>
-    /// An empty stomach below the game's eating mark makes an animal hungry: not free for its job, though still ready for it; a fed stomach or a
-    /// hunger above the mark does not. Catches the jobs walking a hungry animal away from its food, or holding back one that does not eat.
+    /// An empty stomach below the game's eating mark makes an animal hungry, and with a stocked feeder near it is not free for its job, though still
+    /// ready for it; a fed stomach, a hunger above the mark or no food near leaves it free. Catches the jobs walking a hungry animal away from its
+    /// food, or holding back one that does not eat or has nothing to eat (Matthew's Testers save 2026-11-30: the feeder empty, no lessons).
     /// </summary>
     [Theory]
-    [InlineData(1.5f, 0f, true)]
-    [InlineData(2.8f, 0f, false)]
-    [InlineData(1.5f, 0.5f, false)]
-    public void Hunger_takes_an_animal_off_its_jobs_walks(float hunger, float fed, bool hungry)
+    [InlineData(1.5f, 0f, true, true)]
+    [InlineData(1.5f, 0f, false, false)]
+    [InlineData(2.8f, 0f, true, false)]
+    [InlineData(1.5f, 0.5f, true, false)]
+    public void Hunger_takes_an_animal_off_its_jobs_walks_while_food_is_near(float hunger, float fed, bool food, bool eats)
     {
         using var world = Empty();
         var pile = Pile(world);
         int slot = Hunter(world, pile, pile.Position + new Vector3(30, 0, 0));
+        if (food) Feeders.Add(world, pile.Position + new Vector3(0, 0, 200));
         var cold = world.Characters.Cold(slot)!;
         cold.Medical!.Hunger = hunger;
         cold.Medical.Feed(fed);
 
-        Assert.Equal(hungry, AnimalWork.Hungry(cold));
         Assert.True(AnimalWork.Ready(world, slot, cold));
-        Assert.Equal(!hungry, AnimalWork.Free(world, slot, cold));
+        Assert.Equal(eats, AnimalWork.Eats(world, cold, pile.Position));
+        Assert.Equal(!eats, AnimalWork.Free(world, slot, cold));
     }
 
     /// <summary>
-    /// A hunter whose rest is over sets out when fed and stays home when hungry. Catches a hungry hunter run off on a hunt, where no feeder is.
+    /// Only a stocked, finished storage of the player's standing on its own within 300 m counts as food near: not an empty one, one inside another
+    /// building (an animal's food finder skips it), another faction's or a far one. Catches a job giving way for food the animal cannot reach.
+    /// </summary>
+    [Theory]
+    [InlineData(10, 0, null, 200f, true)]
+    [InlineData(0, 0, null, 200f, false)]
+    [InlineData(10, 0, "2-house-INGAME", 200f, false)]
+    [InlineData(10, 3, null, 200f, false)]
+    [InlineData(10, 0, null, AnimalWork.FoodReach + 100, false)]
+    public void Only_a_stocked_feeder_of_the_players_nearby_is_food(int count, int owner, string? parent, float away, bool near)
+    {
+        using var world = Empty();
+        var at = new Vector3(1000, 0, 1000);
+        Feeders.Add(world, at + new Vector3(away, 0, 0), count, owner, parent);
+
+        Assert.Equal(near, AnimalWork.FoodNear(world, at));
+    }
+
+    /// <summary>
+    /// A hunter whose rest is over sets out when fed and stays home when hungry with a stocked feeder by its pile. Catches a hungry hunter run off
+    /// on a hunt, where no feeder is.
     /// </summary>
     [Theory]
     [InlineData(false)]
@@ -53,6 +76,7 @@ public sealed class HungryAnimalTests
         using var world = Empty();
         var pile = Pile(world);
         int slot = Hunter(world, pile, pile.Position + new Vector3(30, 0, 0));
+        Feeders.Add(world, pile.Position + new Vector3(0, 0, 200));
         var hunting = Hunting();
         hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose);
         if (hungry) world.Characters.Cold(slot)!.Medical!.Hunger = 1.5f;
@@ -67,7 +91,8 @@ public sealed class HungryAnimalTests
     }
 
     /// <summary>
-    /// A hunter out on a run that gets hungry is walked back to its pile at the next check. Catches it running on into the wild while it starves.
+    /// A hunter out on a run that gets hungry is walked back to its pile, a stocked feeder by it, at the next check. Catches it running on into the
+    /// wild while it starves.
     /// </summary>
     [Fact]
     public void A_hunter_out_on_a_run_turns_back_when_hungry()
@@ -75,6 +100,7 @@ public sealed class HungryAnimalTests
         using var world = Empty();
         var pile = Pile(world);
         int slot = Hunter(world, pile, pile.Position + new Vector3(30, 0, 0));
+        Feeders.Add(world, pile.Position + new Vector3(0, 0, 200));
         var hunting = Hunting();
         hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose);
         world.GameHours += Training.Hunting.CycleHours;

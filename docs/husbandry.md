@@ -170,9 +170,11 @@ MeitouClientSandbox#137), the animal reads the job's name, e.g. "Training Fetch"
 animals" there too. A dependent's training type is that mod's claim, so its animals keep the old line.
 
 **Hunger**: a hungry animal (stomach empty, hunger below 2.5 of 3, engine `FeedSystem.HungryBelow`, where the game's 243 Getting food and
-259 food on the ground start to weigh; `AnimalWork.Hungry`) is sent nowhere by its job: it gets no lesson walk, no Fetch trip and no new hunt,
-and a hunter out on a run turns back to the pile. So no move order of a job outranks its food goals, and with the squad's Feed Animals on it
-walks to a stocked Animal Feeder of the player's (in the same player town, not inside another building) and eats.
+259 food on the ground start to weigh; `AnimalWork.Hungry`) with food to go to is sent nowhere by its job: it gets no lesson walk, no Fetch
+trip and no new hunt, and a hunter out on a run turns back to the pile. Food to go to is a finished storage of the player's standing on its own
+(the engine's animal food finder skips one inside another building) within 3000 units (300 m) of the animal, or of a hunter's pile, holding
+item function 3 food or 15 raw food, such as a stocked Animal Feeder (`AnimalWork.FoodNear`). So no move order of a job outranks its food
+goals, and with the squad's Feed Animals on it walks to the feeder and eats. With nothing to eat near it keeps working.
 
 An animal standing still for a medic (its goal 62 Standing still, which first aid asks of a patient) is never sent anywhere by a job or
 the Training Post (`AnimalWork.Free`), so it can be treated.

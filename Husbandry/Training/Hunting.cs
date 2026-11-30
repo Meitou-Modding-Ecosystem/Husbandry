@@ -13,8 +13,8 @@ namespace Husbandry.Training;
 /// The Bone Pile (docs/husbandry.md "Training"): an animal with Hunt unlocked, given the Hunt job on a pile, rests in a pen round it, then runs
 /// out to a spot up to <see cref="Range"/> away and back, and drops raw meat into the pile (one piece, and one more for every 25 levels of Hunt).
 /// It rests 8 game hours between hunts at Hunt 10, down to 2 at 100, and each run out and back takes at most <see cref="LegHours"/>, so it is home
-/// at least every <see cref="CycleHours"/> (twice a game day). A hungry animal (<see cref="AnimalWork.Hungry"/>) sets out on no hunt and turns
-/// back from one, so it eats at a feeder at home. Serial steps only.
+/// at least every <see cref="CycleHours"/> (twice a game day). A hungry animal with food by its pile (<see cref="AnimalWork.Eats"/>) sets out on no
+/// hunt and turns back from one, so it eats at a feeder at home. Serial steps only.
 /// </summary>
 public sealed class Hunting(PopulationSystem? population, Action<string> log)
 {
@@ -173,7 +173,7 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
     (Leg, double) Step(World world, Worker w, (Leg Leg, double Until) hunt, AnimalSettings pens, RngPurpose purpose)
     {
         bool free = AnimalWork.Ready(world, w.Slot, w.Cold);
-        bool hungry = AnimalWork.Hungry(w.Cold);
+        bool hungry = AnimalWork.Eats(world, w.Cold, w.Site.Position);
         bool due = world.GameHours >= hunt.Until;
         switch (hunt.Leg)
         {

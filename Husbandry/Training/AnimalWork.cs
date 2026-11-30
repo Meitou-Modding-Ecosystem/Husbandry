@@ -59,9 +59,15 @@ public static class AnimalWork
     }
 
     /// <summary>
-    /// Whether an animal can be sent somewhere: <see cref="Ready"/> and not <see cref="Hungry"/> (a hungry one is left to its food goals).
+    /// How far from a point a store with food counts as near it, in game units (300 m).
     /// </summary>
-    public static bool Free(World world, int slot, CharacterCold cold) => Ready(world, slot, cold) && !Hungry(cold);
+    public const float FoodReach = 3000;
+
+    /// <summary>
+    /// Whether an animal can be sent somewhere: <see cref="Ready"/> and not off to eat (<see cref="Eats"/>, from where it stands).
+    /// </summary>
+    public static bool Free(World world, int slot, CharacterCold cold) =>
+        Ready(world, slot, cold) && !Eats(world, cold, world.Characters.Next[slot].Position);
 
     /// <summary>
     /// Whether an animal stands ready for its work: up, idle, out of a fight, holding no order of the player's and not standing still for a medic
@@ -75,9 +81,39 @@ public static class AnimalWork
     /// <summary>
     /// Whether an animal wants to eat: its stomach is empty and its hunger is below the game's eating mark (<see cref="FeedSystem.HungryBelow"/>,
     /// where 243 Getting food from a feeder and 259 food on the ground start to weigh). Its jobs give way then, so no walk of theirs, a player-style
-    /// move order that outranks the food goals, carries it off.
+    /// move order that outranks the food goals, carries it off, while it has food to go to (<see cref="Eats"/>).
     /// </summary>
     public static bool Hungry(CharacterCold cold) => cold.Medical is { Dead: false, Fed: <= 0 } med && med.Hunger < FeedSystem.HungryBelow;
+
+    /// <summary>
+    /// Whether a hungry animal (<see cref="Hungry"/>) has food to go to: a store near <paramref name="near"/> (<see cref="FoodNear"/>). Only then do
+    /// its jobs give way; with nothing to eat it keeps working (Matthew's Testers save 2026-11-30: with the feeder empty the training Gorillo stood
+    /// out of every lesson).
+    /// </summary>
+    public static bool Eats(World world, CharacterCold cold, Vector3 near) => Hungry(cold) && FoodNear(world, near);
+
+    /// <summary>
+    /// Whether a finished storage of the player's within <see cref="FoodReach"/> of <paramref name="near"/>, standing on its own (an animal's food
+    /// finder skips one inside another building, engine <c>TownDutySystem.Store</c>), holds food an animal eats (item function 3 food or 15 raw
+    /// food, engine <c>FeedSystem.FoodFunction</c> and <c>RawFoodFunction</c>), such as a stocked Animal Feeder.
+    /// </summary>
+    public static bool FoodNear(World world, Vector3 near)
+    {
+        foreach (var m in world.Machines.All)
+        {
+            if (m.Storage is not { } store || !store.Items.Exists(AnimalFood)) continue;
+            if (world.Buildings.Find(m.Site) is not { Complete: true, Parent: null } site || site.Owner != world.Player.Faction) continue;
+
+            if (Vector2.Distance(new Vector2(site.Position.X, site.Position.Z), new Vector2(near.X, near.Z)) <= FoodReach) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Whether an animal eats the item (function 3 food or 15 raw food).
+    /// </summary>
+    static bool AnimalFood(ItemInstance item) => item.ItemFunction is FeedSystem.FoodFunction or FeedSystem.RawFoodFunction;
 
     /// <summary>
     /// The distance on the ground between a character and a point.
