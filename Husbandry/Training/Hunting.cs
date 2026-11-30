@@ -95,9 +95,9 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
     public static ModJobOffer Offer => new(Type, [HusbandryData.BonePile], HusbandryText.Get("Hunt from here"), ModJobTakers.Animals);
 
     /// <summary>
-    /// One check of every hunting animal.
+    /// One check of every hunting animal; <paramref name="hourMark"/>: the check passes a game hour mark (<see cref="AnimalWork.Refused"/>).
     /// </summary>
-    public void Run(World world, AnimalSettings pens, RngPurpose purpose)
+    public void Run(World world, AnimalSettings pens, RngPurpose purpose, bool hourMark)
     {
         if (population is null) return;
 
@@ -105,7 +105,7 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
         var views = new List<View>();
         foreach (var w in AnimalWork.Holders(world, Types))
         {
-            if (AnimalWork.Refused(world, w, AnimalSkills.Hunt)) continue;
+            if (AnimalWork.Refused(world, w, AnimalSkills.Hunt, hourMark)) continue;
 
             uint serial = w.Cold.PortraitSerial ?? (uint)w.Slot;
             var hunt = _hunts.GetValueOrDefault(serial, (Leg.Resting, world.GameHours + RestHours(w)));

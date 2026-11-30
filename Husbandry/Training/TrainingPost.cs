@@ -33,25 +33,25 @@ public static class TrainingPost
 
     /// <summary>
     /// One check: keeps each training animal in its pen and trains it for the game hours since the last check from its post's trainer; an animal
-    /// that may not learn the skill (docs/husbandry.md "Supported animals") is sent off the job, and so is a second animal at a post that has one
-    /// (<see cref="Choose"/>: one animal a post, kept in <paramref name="pupils"/> by post id). At each game hour mark the trainer feeds a treat, and
+    /// that may not learn the skill (docs/husbandry.md "Supported animals") waits idle on the job, and so does a second animal at a post that has one
+    /// (<see cref="Choose"/>: one animal a post, kept in <paramref name="pupils"/> by post id), each told so at a game hour mark. At each game hour mark the trainer feeds a treat, and
     /// an animal without a trainer says so. Returns the animals that trained or waited.
     /// </summary>
     public static List<Lesson> Run(World world, AnimalRegistry registry, AnimalSettings pens, RngPurpose purpose, double hours, string meat,
         Dictionary<string, CharacterId> pupils, Trainers trainers)
     {
         var table = world.Characters;
-        var holders = Learners(world, registry);
+        bool hourMark = AnimalWork.HourMark(world, hours);
+        var holders = Learners(world, registry, hourMark);
         Choose(pupils, holders.Select(h => (h.Worker.Site.Id, table.IdOf(h.Worker.Slot))));
 
         var lessons = new List<Lesson>();
-        bool hourMark = Math.Floor(world.GameHours) > Math.Floor(world.GameHours - hours);
         var working = Trainers.Working(world);
         foreach (var (w, skill) in holders)
         {
             if (pupils[w.Site.Id] != table.IdOf(w.Slot))
             {
-                Crowded(world, w);
+                if (hourMark) AnimalWork.Say(world, w.Slot, "This Training Post already has an animal");
                 continue;
             }
 
@@ -83,14 +83,15 @@ public static class TrainingPost
     }
 
     /// <summary>
-    /// The animals holding a training job with a known skill that they may learn, in slot order (one that may not is sent off the job).
+    /// The animals holding a training job with a known skill that they may learn, in slot order (one that may not keeps the job and is told at
+    /// each game hour mark, <see cref="Refused"/>).
     /// </summary>
-    static List<(Worker Worker, TrainableSkill Skill)> Learners(World world, AnimalRegistry registry)
+    static List<(Worker Worker, TrainableSkill Skill)> Learners(World world, AnimalRegistry registry, bool hourMark)
     {
         var learners = new List<(Worker, TrainableSkill)>();
         foreach (var w in AnimalWork.Holders(world, registry.TrainingTypes))
         {
-            if (registry.SkillOf(w.Type) is not { } skill || Refused(world, registry, w, skill)) continue;
+            if (registry.SkillOf(w.Type) is not { } skill || Refused(world, registry, w, skill, hourMark)) continue;
 
             learners.Add((w, skill));
         }
@@ -121,15 +122,6 @@ public static class TrainingPost
     }
 
     /// <summary>
-    /// Takes the post's training jobs off an animal sent to a post that already has one, telling the player.
-    /// </summary>
-    static void Crowded(World world, Worker w)
-    {
-        w.Cold.Jobs.RemoveAll(j => j.Site == w.Site.Id && j.Type == w.Type);
-        AnimalWork.Say(world, w.Slot, "This Training Post already has an animal");
-    }
-
-    /// <summary>
     /// Trains the animal from the trainer for the hours, and the trainer's Animal Handling with it; at an hour mark the trainer feeds a treat from
     /// the post and, once the post has none left, goes to fetch more (<see cref="Trainers.Fetch"/>) or says none is near.
     /// </summary>
@@ -150,13 +142,14 @@ public static class TrainingPost
     }
 
     /// <summary>
-    /// Takes the job off an animal that may not learn the skill, telling the player; true when it did.
+    /// Whether an animal may not learn the skill: it keeps the job and stands idle, telling the player at each game hour mark (the job stays so a
+    /// mod that hands jobs out, Fiefdom's town animals, does not loop on the refusal; Husbandry #143).
     /// </summary>
-    static bool Refused(World world, AnimalRegistry registry, Worker w, TrainableSkill skill)
+    static bool Refused(World world, AnimalRegistry registry, Worker w, TrainableSkill skill, bool hourMark)
     {
         if (registry.MayLearn(w.Cold, skill)) return false;
+        if (!hourMark) return true;
 
-        w.Cold.Jobs.RemoveAll(j => j.Type == w.Type);
         AnimalWork.Say(world, w.Slot, HusbandryText.Format("A {1} can't learn {2}", w.Cold.Race?.Name ?? HusbandryText.Get("beast"), HusbandryText.Get(skill.Short)));
         return true;
     }
