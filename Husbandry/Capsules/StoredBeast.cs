@@ -5,16 +5,18 @@ using Meitou.Simulation.Bodies;
 namespace Husbandry.Capsules;
 
 /// <summary>
-/// An animal kept in a Beast Capsule: what is needed to make it again (<see cref="CapsuleSystem"/>): its record, age, name, sex, trained stats and
-/// mod skill levels.
+/// An animal bound to a Beast Capsule: what is needed to make it again (<see cref="CapsuleSystem"/>): its record, kind (its race's name), age, name,
+/// sex, trained stats, every mod's skill levels, its traits (<see cref="BeastTraits"/>) and every other mod's character tag on it, so all of it
+/// comes back on the new body a summon makes.
 /// </summary>
-public sealed record StoredBeast(string Record, float Age, string Name, bool Female, IReadOnlyList<(int Stat, float Value)> Stats,
-    IReadOnlyList<(string Skill, float Level)> Skills)
+public sealed record StoredBeast(string Record, string Kind, float Age, string Name, bool Female, IReadOnlyList<(int Stat, float Value)> Stats,
+    IReadOnlyList<(string Skill, float Level)> Skills, IReadOnlyList<(string Trait, float Value)> Traits, IReadOnlyList<(string Mod, string Tag)> Tags)
 {
     /// <summary>
-    /// Keeps an animal: its stored stats (every number with storage) and its mod skills.
+    /// Keeps an animal: its stored stats (every number with storage), every registered mod skill, and its character tags
+    /// (<paramref name="tags"/>, <see cref="CharacterTags.Of(LastingId)"/>): the traits tag read as traits, the others kept as they are.
     /// </summary>
-    public static StoredBeast Of(CharacterCold cold, bool female)
+    public static StoredBeast Of(CharacterCold cold, bool female, IReadOnlyDictionary<string, string> tags)
     {
         var stats = cold.Stats;
         var stored = stats is null
@@ -24,8 +26,27 @@ public sealed record StoredBeast(string Record, float Age, string Name, bool Fem
                 .Select(s => ((int)s, stats.Stored(s)))
                 .ToList();
         var skills = stats is null ? [] : ModSkills.All.Select(k => (k.Id, k.Level(stats))).ToList();
-        return new StoredBeast(cold.RecordId, cold.Age, cold.Name, female, stored, skills);
+        var traits = BeastTraits.Decode(tags.GetValueOrDefault(BeastTraits.TagMod));
+        var others = tags.Where(t => t.Key != BeastTraits.TagMod).Select(t => (t.Key, t.Value)).ToList();
+        return new StoredBeast(cold.RecordId, cold.Race?.Name ?? "", cold.Age, cold.Name, female, stored, skills, traits, others);
     }
+
+    /// <summary>
+    /// Keeps an animal in the world: <see cref="Of(CharacterCold, bool, IReadOnlyDictionary{string, string})"/> with its tags, which it then
+    /// takes off the body, so no mod finds a body that is in a capsule. Serial phases only (<see cref="CharacterTags.Set"/>).
+    /// </summary>
+    public static StoredBeast Take(World world, CharacterId id, CharacterCold cold, bool female)
+    {
+        var tags = world.CharacterTags.Of(cold.LastingId);
+        var beast = Of(cold, female, tags);
+        foreach (string mod in tags.Keys.ToList()) world.CharacterTags.Set(id, mod, null);
+        return beast;
+    }
+
+    /// <summary>
+    /// A stored stat's value, 0 when it was not kept.
+    /// </summary>
+    public float Stat(StatsEnumerated stat) => Stats.FirstOrDefault(s => s.Stat == (int)stat).Value;
 
     /// <summary>
     /// Gives a new character the kept name, stats and skills.
@@ -43,11 +64,25 @@ public sealed record StoredBeast(string Record, float Age, string Name, bool Fem
     }
 
     /// <summary>
-    /// Writes it.
+    /// Gives a new character in the world the kept name, stats and skills, every kept mod's tag and the traits (as the traits tag). Serial phases
+    /// only (<see cref="CharacterTags.Set"/>).
+    /// </summary>
+    public void Restore(World world, CharacterId id, CharacterCold cold)
+    {
+        Restore(cold);
+        foreach (var (mod, tag) in Tags) world.CharacterTags.Set(id, mod, tag);
+        if (Traits.Count > 0) world.CharacterTags.Set(id, BeastTraits.TagMod, BeastTraits.Encode(Traits));
+    }
+
+    #region Saving
+
+    /// <summary>
+    /// Writes it (the layout of sidecar version 7).
     /// </summary>
     public void Write(BinaryWriter w)
     {
         w.Write(Record);
+        w.Write(Kind);
         w.Write(Age);
         w.Write(Name);
         w.Write(Female);
@@ -58,27 +93,50 @@ public sealed record StoredBeast(string Record, float Age, string Name, bool Fem
             w.Write(value);
         }
 
-        w.Write(Skills.Count);
-        foreach (var (id, level) in Skills)
+        WritePairs(w, Skills);
+        WritePairs(w, Traits);
+        w.Write(Tags.Count);
+        foreach (var (mod, tag) in Tags)
         {
-            w.Write(id);
-            w.Write(level);
+            w.Write(mod);
+            w.Write(tag);
         }
     }
 
     /// <summary>
-    /// Reads one back.
+    /// Reads one back; a sidecar before version 6 has no kind and no traits, one before version 7 no tags.
     /// </summary>
-    public static StoredBeast Read(BinaryReader r)
+    public static StoredBeast Read(BinaryReader r, int version)
     {
         string record = r.ReadString();
+        string kind = version >= 6 ? r.ReadString() : "";
         float age = r.ReadSingle();
         string name = r.ReadString();
         bool female = r.ReadBoolean();
         var stats = Enumerable.Range(0, r.ReadInt32()).Select(_ => (r.ReadInt32(), r.ReadSingle())).ToList();
-        var skills = Enumerable.Range(0, r.ReadInt32()).Select(_ => (r.ReadString(), r.ReadSingle())).ToList();
-        return new StoredBeast(record, age, name, female, stats, skills);
+        var skills = ReadPairs(r);
+        var traits = version >= 6 ? ReadPairs(r) : [];
+        var tags = version >= 7 ? Enumerable.Range(0, r.ReadInt32()).Select(_ => (r.ReadString(), r.ReadString())).ToList() : [];
+        return new StoredBeast(record, kind, age, name, female, stats, skills, traits, tags);
     }
+
+    /// <summary>
+    /// Writes a list of named numbers.
+    /// </summary>
+    static void WritePairs(BinaryWriter w, IReadOnlyList<(string Id, float Value)> pairs)
+    {
+        w.Write(pairs.Count);
+        foreach (var (id, value) in pairs)
+        {
+            w.Write(id);
+            w.Write(value);
+        }
+    }
+
+    /// <summary>
+    /// Reads a list of named numbers.
+    /// </summary>
+    static List<(string, float)> ReadPairs(BinaryReader r) => [.. Enumerable.Range(0, r.ReadInt32()).Select(_ => (r.ReadString(), r.ReadSingle()))];
 
     /// <summary>
     /// Adds it to the state hash.
@@ -93,5 +151,19 @@ public sealed record StoredBeast(string Record, float Age, string Name, bool Fem
             hasher.Add(stat);
             hasher.Add(value);
         }
+
+        foreach (var (trait, value) in Traits)
+        {
+            hasher.Add(Rng.StableHash(trait));
+            hasher.Add(value);
+        }
+
+        foreach (var (mod, tag) in Tags)
+        {
+            hasher.Add(Rng.StableHash(mod));
+            hasher.Add(Rng.StableHash(tag));
+        }
     }
+
+    #endregion
 }

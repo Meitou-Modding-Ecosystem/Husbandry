@@ -26,7 +26,7 @@ public sealed class ManifestTests
     }
 
     /// <summary>
-    /// The engine's own reader accepts the manifest (a malformed one refuses the mod in game), and it depends on Animal Behaviors.
+    /// The engine's own reader accepts the manifest (a malformed one refuses the mod in game), and it depends on Animal Behaviors only.
     /// </summary>
     [Fact]
     public void The_engine_reads_the_manifest_and_its_dependency()

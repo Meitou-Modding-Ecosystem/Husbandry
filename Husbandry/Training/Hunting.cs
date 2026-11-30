@@ -12,7 +12,9 @@ namespace Husbandry.Training;
 /// <summary>
 /// The Bone Pile (docs/husbandry.md "Training"): an animal with Hunt unlocked, given the Hunt job on a pile, rests in a pen round it, then runs
 /// out to a spot up to <see cref="Range"/> away and back, and drops raw meat into the pile (one piece, and one more for every 25 levels of Hunt).
-/// It rests 8 game hours between hunts at Hunt 10, down to 2 at 100. Serial steps only.
+/// It rests 8 game hours between hunts at Hunt 10, down to 2 at 100, and each run out and back takes at most <see cref="LegHours"/>, so it is home
+/// at least every <see cref="CycleHours"/> (twice a game day). A hungry animal with food by its pile (<see cref="AnimalWork.Eats"/>) sets out on no
+/// hunt and turns back from one, so it eats at a feeder at home. Serial steps only.
 /// </summary>
 public sealed class Hunting(PopulationSystem? population, Action<string> log)
 {
@@ -50,7 +52,12 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
     /// <summary>
     /// Game hours a run out or back may take before the animal turns round or is let rest.
     /// </summary>
-    const double LegHours = 3;
+    public const double LegHours = 2;
+
+    /// <summary>
+    /// The longest hunt cycle in game hours, the longest rest and both legs: a hunter comes home at least twice a game day.
+    /// </summary>
+    public const double CycleHours = 12;
 
     /// <summary>
     /// Hunt gained for each hunt brought home.
@@ -88,9 +95,9 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
     public static ModJobOffer Offer => new(Type, [HusbandryData.BonePile], HusbandryText.Get("Hunt from here"), ModJobTakers.Animals);
 
     /// <summary>
-    /// One check of every hunting animal.
+    /// One check of every hunting animal; <paramref name="hourMark"/>: the check passes a game hour mark (<see cref="AnimalWork.Refused"/>).
     /// </summary>
-    public void Run(World world, AnimalSettings pens, RngPurpose purpose)
+    public void Run(World world, AnimalSettings pens, RngPurpose purpose, bool hourMark)
     {
         if (population is null) return;
 
@@ -98,7 +105,7 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
         var views = new List<View>();
         foreach (var w in AnimalWork.Holders(world, Types))
         {
-            if (AnimalWork.Refused(world, w, AnimalSkills.Hunt)) continue;
+            if (AnimalWork.Refused(world, w, AnimalSkills.Hunt, hourMark)) continue;
 
             uint serial = w.Cold.PortraitSerial ?? (uint)w.Slot;
             var hunt = _hunts.GetValueOrDefault(serial, (Leg.Resting, world.GameHours + RestHours(w)));
@@ -160,20 +167,22 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
     }
 
     /// <summary>
-    /// One animal's leg: rests until its time, runs out, turns back when it arrives or its time is up, and drops its meat at the pile.
+    /// One animal's leg: rests until its time, runs out, turns back when it arrives, its time is up or it gets hungry, and drops its meat at the
+    /// pile. A hungry animal at rest stays home, where its food goals take it to a feeder.
     /// </summary>
     (Leg, double) Step(World world, Worker w, (Leg Leg, double Until) hunt, AnimalSettings pens, RngPurpose purpose)
     {
-        bool free = AnimalWork.Free(world, w.Slot, w.Cold);
+        bool free = AnimalWork.Ready(world, w.Slot, w.Cold);
+        bool hungry = AnimalWork.Eats(world, w.Cold, w.Site.Position);
         bool due = world.GameHours >= hunt.Until;
         switch (hunt.Leg)
         {
-            case Leg.Resting when due && free:
+            case Leg.Resting when due && free && !hungry:
                 return Out(world, w, purpose) ?? (Leg.Resting, world.GameHours + 1);
             case Leg.Resting:
                 Pens.Keep(world, w.AsHitched, pens, purpose);
                 return hunt;
-            case Leg.Out when free || due:
+            case Leg.Out when free || due || hungry:
                 AnimalWork.Walk(world, w.Slot, w.Site.Position);
                 return (Leg.Back, world.GameHours + LegHours);
             case Leg.Back when free && AnimalWork.Away(world, w.Slot, w.Site.Position) <= AnimalWork.Reach * 1.5f:
@@ -225,12 +234,13 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
     }
 
     /// <summary>
-    /// The game hours an animal rests between hunts: 8 at Hunt 10, down to 2 at 100.
+    /// The game hours an animal rests between hunts: 8 at Hunt 10 (<see cref="CycleHours"/> less both legs), down to 2 at 100.
     /// </summary>
-    static double RestHours(Worker w)
+    internal static double RestHours(Worker w)
     {
+        const double longest = CycleHours - 2 * LegHours;
         float level = Math.Clamp(AnimalSkills.Level(w.Cold, AnimalSkills.Hunt), AnimalSkills.Unlocked, 100);
-        return 8 - 6 * (level - AnimalSkills.Unlocked) / (100 - AnimalSkills.Unlocked);
+        return longest - (longest - 2) * (level - AnimalSkills.Unlocked) / (100 - AnimalSkills.Unlocked);
     }
 
     /// <summary>
