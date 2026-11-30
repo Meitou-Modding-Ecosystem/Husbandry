@@ -21,15 +21,18 @@ namespace Husbandry.Tests;
 public sealed class HungryAnimalTests
 {
     /// <summary>
-    /// An empty stomach below the game's eating mark makes an animal hungry, and with a stocked feeder near it is not free for its job, though still
-    /// ready for it; a fed stomach, a hunger above the mark or no food near leaves it free. Catches the jobs walking a hungry animal away from its
-    /// food, or holding back one that does not eat or has nothing to eat (Matthew's Testers save 2026-11-30: the feeder empty, no lessons).
+    /// An empty stomach below 2 makes an animal hungry, and with a stocked feeder near it is not free for its job, though still ready for it; a fed
+    /// stomach, a hunger above 2 (2.45 too, just under the game's eating mark, where an animal that eats a little at a time hovers) or no food near
+    /// leaves it free. Catches the jobs walking a hungry animal away from its
+    /// food, or holding back one that does not eat or has nothing to eat (Matthew's Testers save 2026-11-30: the feeder empty, no lessons; the
+    /// fetching Gorillo at 2.4 to 2.55 idling half the time).
     /// </summary>
     [Theory]
     [InlineData(1.5f, 0f, true, true)]
     [InlineData(1.5f, 0f, false, false)]
     [InlineData(2.8f, 0f, true, false)]
     [InlineData(1.5f, 0.5f, true, false)]
+    [InlineData(2.45f, 0f, true, false)]
     public void Hunger_takes_an_animal_off_its_jobs_walks_while_food_is_near(float hunger, float fed, bool food, bool eats)
     {
         using var world = Empty();

@@ -79,11 +79,18 @@ public static class AnimalWork
         && (CharacterTask)world.Characters.Next[slot].Task == CharacterTask.Idle;
 
     /// <summary>
-    /// Whether an animal wants to eat: its stomach is empty and its hunger is below the game's eating mark (<see cref="FeedSystem.HungryBelow"/>,
-    /// where 243 Getting food from a feeder and 259 food on the ground start to weigh). Its jobs give way then, so no walk of theirs, a player-style
+    /// Whether an animal is hungry enough to leave its job: its stomach is empty and its hunger is below <see cref="HungryBelow"/> (its food goals,
+    /// 243 Getting food from a feeder and 259 food on the ground, weigh from 2.5). Its jobs give way then, so no walk of theirs, a player-style
     /// move order that outranks the food goals, carries it off, while it has food to go to (<see cref="Eats"/>).
     /// </summary>
-    public static bool Hungry(CharacterCold cold) => cold.Medical is { Dead: false, Fed: <= 0 } med && med.Hunger < FeedSystem.HungryBelow;
+    public static bool Hungry(CharacterCold cold) => cold.Medical is { Dead: false, Fed: <= 0 } med && med.Hunger < HungryBelow;
+
+    /// <summary>
+    /// The hunger below which an animal's jobs give way to its food goals: well under the game's eating mark (<see cref="FeedSystem.HungryBelow"/>,
+    /// 2.5), where an animal that eats a little at a time hovers for hours (Matthew's Testers save 2026-11-30: the fetching Gorillo sat between 2.40
+    /// and 2.55 and idled half the time). Above it the animal works and its food goals still win between its jobs' walks.
+    /// </summary>
+    public const float HungryBelow = 2;
 
     /// <summary>
     /// Whether a hungry animal (<see cref="Hungry"/>) has food to go to: a store near <paramref name="near"/> (<see cref="FoodNear"/>). Only then do
