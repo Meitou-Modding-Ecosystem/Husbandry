@@ -2,7 +2,7 @@
   "id": "husbandry",
   "version": "0.11.14",
   "apiVersion": 3,
-  "gameVersion": ">=0.24.3",
+  "gameVersion": ">=0.24.4",
   "dependencies": [
     {
       "id": "animal.behaviors",
