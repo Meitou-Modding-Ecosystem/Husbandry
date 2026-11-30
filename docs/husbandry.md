@@ -147,8 +147,9 @@ small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post
 - **Guard** (job 4521 "Guarding", **Guard here** on the Pet Station): the animal keeps to a pen round the station and, while within 2000 units
   of it (200 m), has the status effect **Guarding home** (+30 melee attack and defence). It trains 0.2 a game hour there, 2 in a fight.
 - **Hunt** (job 4522 "Hunting", **Hunt from here** on the Bone Pile): the animal rests in a pen round the pile, then runs to a walkable spot
-  1500 to 12000 units away (1200 m), turns back on arrival or after 3 game hours, and drops raw meat (the game's ITEM named "Raw Meat"; one
-  piece plus one per 25 Hunt) into the pile's output, on the ground by it what does not fit. It rests 8 game hours at Hunt 10, down to 2 at 100. +2 Hunt a hunt.
+  1500 to 12000 units away (1200 m), turns back on arrival or after 2 game hours, and drops raw meat (the game's ITEM named "Raw Meat"; one
+  piece plus one per 25 Hunt) into the pile's output, on the ground by it what does not fit. It rests 8 game hours at Hunt 10, down to 2 at 100,
+  so it is home at least every 12 game hours (`Hunting.CycleHours`). +2 Hunt a hunt.
   The pile has no storage of its own: it is a machine (BUILDING_FUNCTIONALITY `38-`, function 4 refinery, `production mult` 0 so it makes
   nothing by itself, `max operators` 0 so it is automatic) whose one output slot holds 20 Raw Meat (none when the game has no item named Raw
   Meat). Haulers and Fetch animals take from it as from any machine's output and never put anything in. Its output bar shows the furthest
@@ -167,6 +168,11 @@ Hunt job on a finished building of the player's, stands on that job's task (an I
 orders, which take over and hand back. On an engine whose HUD Goal line names a running mod job (upstream VlcekM/MeitouClient#1672, fork
 MeitouClientSandbox#137), the animal reads the job's name, e.g. "Training Fetch" or "Hunting", instead of Aimless; the trainer reads "Training
 animals" there too. A dependent's training type is that mod's claim, so its animals keep the old line.
+
+**Hunger**: a hungry animal (stomach empty, hunger below 2.5 of 3, engine `FeedSystem.HungryBelow`, where the game's 243 Getting food and
+259 food on the ground start to weigh; `AnimalWork.Hungry`) is sent nowhere by its job: it gets no lesson walk, no Fetch trip and no new hunt,
+and a hunter out on a run turns back to the pile. So no move order of a job outranks its food goals, and with the squad's Feed Animals on it
+walks to a stocked Animal Feeder of the player's (in the same player town, not inside another building) and eats.
 
 An animal standing still for a medic (its goal 62 Standing still, which first aid asks of a patient) is never sent anywhere by a job or
 the Training Post (`AnimalWork.Free`), so it can be treated.

@@ -6,6 +6,7 @@ using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Construction;
 using Meitou.Simulation.Factions;
+using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Production;
@@ -58,13 +59,25 @@ public static class AnimalWork
     }
 
     /// <summary>
-    /// Whether an animal can be sent somewhere: up, idle, out of a fight, holding no order of the player's and not standing still for a medic (its
-    /// AI's goal 62 Standing still, the request first aid files on its patient: it stands on an idle task, and a walk would carry the patient away
-    /// from the treatment).
+    /// Whether an animal can be sent somewhere: <see cref="Ready"/> and not <see cref="Hungry"/> (a hungry one is left to its food goals).
     /// </summary>
-    public static bool Free(World world, int slot, CharacterCold cold) =>
+    public static bool Free(World world, int slot, CharacterCold cold) => Ready(world, slot, cold) && !Hungry(cold);
+
+    /// <summary>
+    /// Whether an animal stands ready for its work: up, idle, out of a fight, holding no order of the player's and not standing still for a medic
+    /// (its AI's goal 62 Standing still, the request first aid files on its patient: it stands on an idle task, and a walk would carry the patient
+    /// away from the treatment).
+    /// </summary>
+    public static bool Ready(World world, int slot, CharacterCold cold) =>
         !Hitches.Down(cold) && !cold.InCombat && !PlayerOrders.Holds(world, slot) && cold.Ai?.Goal?.Task.Type != TaskType.StandStill
         && (CharacterTask)world.Characters.Next[slot].Task == CharacterTask.Idle;
+
+    /// <summary>
+    /// Whether an animal wants to eat: its stomach is empty and its hunger is below the game's eating mark (<see cref="FeedSystem.HungryBelow"/>,
+    /// where 243 Getting food from a feeder and 259 food on the ground start to weigh). Its jobs give way then, so no walk of theirs, a player-style
+    /// move order that outranks the food goals, carries it off.
+    /// </summary>
+    public static bool Hungry(CharacterCold cold) => cold.Medical is { Dead: false, Fed: <= 0 } med && med.Hunger < FeedSystem.HungryBelow;
 
     /// <summary>
     /// The distance on the ground between a character and a point.
