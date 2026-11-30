@@ -58,10 +58,12 @@ public static class AnimalWork
     }
 
     /// <summary>
-    /// Whether an animal can be sent somewhere: up, idle, out of a fight and holding no order of the player's.
+    /// Whether an animal can be sent somewhere: up, idle, out of a fight, holding no order of the player's and not standing still for a medic (its
+    /// AI's goal 62 Standing still, the request first aid files on its patient: it stands on an idle task, and a walk would carry the patient away
+    /// from the treatment).
     /// </summary>
     public static bool Free(World world, int slot, CharacterCold cold) =>
-        !Hitches.Down(cold) && !cold.InCombat && !PlayerOrders.Holds(world, slot)
+        !Hitches.Down(cold) && !cold.InCombat && !PlayerOrders.Holds(world, slot) && cold.Ai?.Goal?.Task.Type != TaskType.StandStill
         && (CharacterTask)world.Characters.Next[slot].Task == CharacterTask.Idle;
 
     /// <summary>
