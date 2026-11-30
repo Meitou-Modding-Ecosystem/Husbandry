@@ -132,7 +132,8 @@ public sealed class Fetching(PopulationSystem? population)
     }
 
     /// <summary>
-    /// Takes as much of a machine's output as the pack holds.
+    /// Takes as much of a machine's output as the pack holds. <c>Inventory.Add</c> places the item itself when every unit fits (its quantity then
+    /// stays as asked) and leaves only what did not fit in it otherwise.
     /// </summary>
     void Take(World world, Worker w, Machine from)
     {
@@ -140,8 +141,8 @@ public sealed class Fetching(PopulationSystem? population)
         if (population!.Data.Items.Create(output.Recipe.Item, output.Count) is not { } made) return;
 
         int asked = made.Quantity;
-        w.Cold.Inventory!.Add(made, mainShut: true);
-        int moved = asked - made.Quantity;
+        bool all = w.Cold.Inventory!.Add(made, mainShut: true);
+        int moved = all ? asked : asked - made.Quantity;
         _walks.Remove(Serial(w));
         if (moved <= 0)
         {

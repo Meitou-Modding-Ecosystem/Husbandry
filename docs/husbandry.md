@@ -172,8 +172,9 @@ orders, which take over and hand back. On an engine whose HUD Goal line names a 
 MeitouClientSandbox#137), the animal reads the job's name, e.g. "Training Fetch" or "Hunting", instead of Aimless; the trainer reads "Training
 animals" there too. A dependent's training type is that mod's claim, so its animals keep the old line.
 
-**Hunger**: a hungry animal (stomach empty, hunger below 2.5 of 3, engine `FeedSystem.HungryBelow`, where the game's 243 Getting food and
-259 food on the ground start to weigh; `AnimalWork.Hungry`) with food to go to is sent nowhere by its job: it gets no lesson walk, no Fetch
+**Hunger**: a hungry animal (stomach empty, hunger below 2 of 3, `AnimalWork.HungryBelow`; the game's 243 Getting food and 259 food on the
+ground weigh from 2.5, engine `FeedSystem.HungryBelow`, but an animal that eats a little at a time hovers round 2.5 for hours, so the jobs give
+way only lower; above it the food goals still win between the jobs' walks; `AnimalWork.Hungry`) with food to go to is sent nowhere by its job: it gets no lesson walk, no Fetch
 trip and no new hunt, and a hunter out on a run turns back to the pile. Food to go to is a finished storage of the player's standing on its own
 (the engine's animal food finder skips one inside another building) within 3000 units (300 m) of the animal, or of a hunter's pile, holding
 item function 3 food or 15 raw food, such as a stocked Animal Feeder (`AnimalWork.FoodNear`). So no move order of a job outranks its food

@@ -35,7 +35,12 @@ static class Feeders
         var store = new Inventory();
         if (count > 0) store.Items.Add(new ItemInstance { Record = "raw-meat", ItemFunction = FeedSystem.RawFoodFunction, Quantity = count });
         var machine = new Machine { Site = site.Id, Data = new MachineData { Id = "feeder", Name = "Animal Feeder" }, Position = at, Storage = store };
-        AddMachine.Invoke(world.Machines, [machine]);
+        Register(world, machine);
         return site;
     }
+
+    /// <summary>
+    /// Adds a machine to the world's registry.
+    /// </summary>
+    public static void Register(World world, Machine machine) => AddMachine.Invoke(world.Machines, [machine]);
 }
