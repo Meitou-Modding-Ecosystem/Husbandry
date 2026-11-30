@@ -294,8 +294,9 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         var lessons = TrainingPost.Run(world, _registry, pens, _purpose, hours, _hunting.MeatId, _pupils, _trainers);
         _drills.Pair(world, lessons);
         Guarding.Run(world, pens, _purpose, hours);
-        _fetching.Run(world);
-        _hunting.Run(world, pens, _purpose);
+        bool hourMark = AnimalWork.HourMark(world, hours);
+        _fetching.Run(world, hourMark);
+        _hunting.Run(world, pens, _purpose, hourMark);
         PassiveSkills.Run(world, hours);
 #if MEITOU_BUILDING_ROWS
         Status.Publish(world, lessons, _hunting, _breeding, _sexes, settings);

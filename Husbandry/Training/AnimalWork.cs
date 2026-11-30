@@ -137,13 +137,20 @@ public static class AnimalWork
         world.Floaters?.Enqueue(Floater.Label(world.Characters.Next[slot].Position + new Vector3(0, 20, 0), HusbandryText.Get(text)));
 
     /// <summary>
-    /// Takes a job off an animal that has not unlocked its skill, telling the player; true when it did.
+    /// Whether a check that covers the last <paramref name="hours"/> game hours passes a game hour mark.
     /// </summary>
-    public static bool Refused(World world, Worker w, ModSkill skill)
+    public static bool HourMark(World world, double hours) => Math.Floor(world.GameHours) > Math.Floor(world.GameHours - hours);
+
+    /// <summary>
+    /// Whether an animal holding a job has not unlocked its skill: it keeps the job and stands idle on it, telling the player at each game hour mark
+    /// (<paramref name="hourMark"/>) to train it at a Training Post. The job stays so a mod that hands jobs out (Fiefdom's town animals, which
+    /// gets the job back each check) does not loop on a refusal (Husbandry #143).
+    /// </summary>
+    public static bool Refused(World world, Worker w, ModSkill skill, bool hourMark)
     {
         if (AnimalSkills.Has(w.Cold, skill)) return false;
+        if (!hourMark) return true;
 
-        w.Cold.Jobs.RemoveAll(j => j.Type == w.Type);
         Say(world, w.Slot, HusbandryText.Format("Needs {1} {2}: train it at a Training Post", HusbandryText.Get(TrainableSkill.ShortOf(skill.Label)), (int)AnimalSkills.Unlocked));
         return true;
     }

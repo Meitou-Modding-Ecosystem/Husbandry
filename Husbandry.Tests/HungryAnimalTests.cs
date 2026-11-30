@@ -78,11 +78,11 @@ public sealed class HungryAnimalTests
         int slot = Hunter(world, pile, pile.Position + new Vector3(30, 0, 0));
         Feeders.Add(world, pile.Position + new Vector3(0, 0, 200));
         var hunting = Hunting();
-        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose);
+        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose, false);
         if (hungry) world.Characters.Cold(slot)!.Medical!.Hunger = 1.5f;
 
         world.GameHours += Training.Hunting.CycleHours;
-        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose);
+        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose, false);
 
         var walk = world.Characters.Cold(slot)!.OrderQueue.Front;
         if (hungry) Assert.Null(walk);
@@ -102,14 +102,14 @@ public sealed class HungryAnimalTests
         int slot = Hunter(world, pile, pile.Position + new Vector3(30, 0, 0));
         Feeders.Add(world, pile.Position + new Vector3(0, 0, 200));
         var hunting = Hunting();
-        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose);
+        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose, false);
         world.GameHours += Training.Hunting.CycleHours;
-        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose);
+        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose, false);
         var cold = world.Characters.Cold(slot)!;
         Assert.NotNull(cold.OrderQueue.Front);
 
         cold.Medical!.Hunger = 1.5f;
-        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose);
+        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose, false);
 
         var walk = cold.OrderQueue.Front;
         Assert.NotNull(walk);

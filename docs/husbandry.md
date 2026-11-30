@@ -94,8 +94,10 @@ kept in a pen behind the bar, and every animal pack.
 ## Training
 
 Animals learn six skills, each a mod skill in the stats window (`husbandry.fetch`, `.guard`, `.hunt`, `.scout`, `.pack`, `.tieup`; labels
-"Beast: ..."), 0 until trained. A skill is **unlocked at 10**; below that the animal refuses the work that needs it (the job comes off with a
-floating "Needs Fetch 10" line). Skills train on the game's curve (`ModSkill.Gain`), are saved and hashed by the engine with the character.
+"Beast: ..."), 0 until trained. A skill is **unlocked at 10**; below that the animal refuses the work that needs it: it keeps the job and stands
+idle on it, floating "Needs Fetch 10: train it at a Training Post" at each game hour mark (`AnimalWork.Refused`). The job stays so a mod that
+hands jobs out, such as Fiefdom 0.5.0's town animals (its Work tab lists every animal job offer, the Training Post's **Train: <skill>** among
+them), does not loop on the refusal. Skills train on the game's curve (`ModSkill.Gain`), are saved and hashed by the engine with the character.
 The **Animal Husbandry** research also unlocks the three buildings: Training Post `30-Husbandry.mod` (a storage for 20 Raw Meat, functionality `41-`), Pet Station `31-` (no
 function), Bone Pile `32-` (a Raw Meat machine, below). Each wears its own model when the deployed data has it, else a game building's (the stand-in):
 Training Post on Training Dummy, else Prisoner Pole; Pet Station on Bedroll, else Prisoner Pole; Bone Pile on Wooden Barrel, else Storage:
@@ -113,9 +115,10 @@ Prisoner Pole's build cost. Its textures stay at 4096 (`textureSize` in `hitchin
 small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post-*.png`.
 
 - **Training Post**: right-click it with animals selected and choose **Train: <skill>** (job types 4510 to 4515, "Training <skill>"; skills
-  of other mods offer their own). An animal whose race does not support training, or that a skill's race list leaves out, comes off the job
-  with a floating "A <race> can't learn <skill>" (Supported animals). A post takes **one animal**: the first sent keeps it while it trains
-  there; another sent to it comes off the job with a floating "This Training Post already has an animal" (`TrainingPost.Choose`; not saved,
+  of other mods offer their own). An animal whose race does not support training, or that a skill's race list leaves out, keeps the job
+  and stands idle, floating "A <race> can't learn <skill>" at each game hour mark (Supported animals). A post takes **one animal**: the first
+  sent keeps it while it trains there; another sent to it waits on the job, floating "This Training Post already has an animal" each game
+  hour, and takes the post once the first leaves (`TrainingPost.Choose`; not saved,
   so after a load the first in slot order keeps it). Without a trainer the animal keeps to a pen round the post as a hitched one does (Animal
   Behaviors' Pen radius and Grazing); while one works the post it stops grazing and, when free of the player's orders, walks to its spot
   30 units in front of the post and 20 to its right (`Trainers.PupilSpot`). It learns only while it and its trainer both stand within
@@ -142,7 +145,7 @@ small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post
 - **Fetch** (job 4520 "Fetching", offered on every storage building of the merged data as **Fetch for here**): an idle animal free of the
   player's orders carries the output of the player's finished machines within 3000 units of the storage that the storage takes, nearest machine
   first, into the storage. It carries in its pack only (a live animal's main grid takes nothing, engine `Inventory.Add` `mainShut`), so without a
-  pack the job comes off. At 80 units of a building's centre it is there; after three walks to one target that end short, that target is skipped
+  pack it stands idle on the job, floating "Needs a pack on to fetch" each game hour. At 80 units of a building's centre it is there; after three walks to one target that end short, that target is skipped
   for a game hour. +0.5 Fetch a load.
 - **Guard** (job 4521 "Guarding", **Guard here** on the Pet Station): the animal keeps to a pen round the station and, while within 2000 units
   of it (200 m), has the status effect **Guarding home** (+30 melee attack and defence). It trains 0.2 a game hour there, 2 in a fight.
