@@ -101,7 +101,7 @@ them), does not loop on the refusal. Skills train on the game's curve (`ModSkill
 The **Animal Husbandry** research also unlocks the three buildings: Training Post `30-Husbandry.mod` (a storage for 20 Raw Meat, functionality `41-`), Pet Station `31-` (no
 function), Bone Pile `32-` (a Raw Meat machine, below). Each wears its own model when the deployed data has it, else a game building's (the stand-in):
 Training Post on Training Dummy, else Prisoner Pole; Pet Station on Bedroll, else Prisoner Pole; Bone Pile on Wooden Barrel, else Storage:
-General. Build cost always comes from the stand-in (`TrainingData`). Checked once a game second; a job on a building
+General, else Prisoner Pole. Build cost always comes from the stand-in (`TrainingData`). Checked once a game second; a job on a building
 that is gone or not the player's comes off.
 
 Own models: `Husbandry/Structures/training-post.glb`, `pet-station.glb`, `bone-pile.glb`, each with a `.json` (`research` `none`, so only the
