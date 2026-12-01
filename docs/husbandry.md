@@ -94,7 +94,9 @@ kept in a pen behind the bar, and every animal pack.
 ## Training
 
 Animals learn six skills, each a mod skill in the stats window (`husbandry.fetch`, `.guard`, `.hunt`, `.scout`, `.pack`, `.tieup`; labels
-"Beast: ..."), 0 until trained. A skill is **unlocked at 10**; below that the animal refuses the work that needs it: it keeps the job and stands
+"Beast: ..."), 0 until trained. They and Animal Handling are listed together at the foot of the stats window's Thievery column
+(`AnimalSkills.Column`), under their own "-Beasts-" heading where Meitou has skill groups (`ModSkill.Group`, set by reflection so older Meitou
+still loads the mod). A skill is **unlocked at 10**; below that the animal refuses the work that needs it: it keeps the job and stands
 idle on it, floating "Needs Fetch 10: train it at a Training Post" at each game hour mark (`AnimalWork.Refused`). The job stays so a mod that
 hands jobs out, such as Fiefdom 0.5.0's town animals (its Work tab lists every animal job offer, the Training Post's **Train: <skill>** among
 them), does not loop on the refusal. Skills train on the game's curve (`ModSkill.Gain`), are saved and hashed by the engine with the character.

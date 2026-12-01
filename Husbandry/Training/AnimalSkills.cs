@@ -17,39 +17,49 @@ public static class AnimalSkills
     public const float Unlocked = 10;
 
     /// <summary>
+    /// The stats window column every Husbandry skill is listed in: the Thievery column, which has the most room (10 lines past the game's).
+    /// </summary>
+    public const SkillColumn Column = SkillColumn.Thievery;
+
+    /// <summary>
+    /// The heading Husbandry's skills share on the stats window, where Meitou has skill groups (<see cref="Grouped"/>).
+    /// </summary>
+    public const string Group = "Beasts";
+
+    /// <summary>
     /// Fetch: carries a storage's goods from its machines (<see cref="Fetching"/>).
     /// </summary>
-    public static readonly ModSkill Fetch = Skill("husbandry.fetch", "Beast: Fetch", SkillColumn.Sciences,
+    public static readonly ModSkill Fetch = Skill("husbandry.fetch", "Beast: Fetch", Column,
         "Carries goods from your machines to a storage, in its pack. Give it the Fetch job on a storage.", "Fetching goods");
 
     /// <summary>
     /// Guard: fights better near its Pet Station (<see cref="Guarding"/>).
     /// </summary>
-    public static readonly ModSkill Guard = Skill("husbandry.guard", "Beast: Guard", SkillColumn.Combat,
+    public static readonly ModSkill Guard = Skill("husbandry.guard", "Beast: Guard", Column,
         "Lives at a Pet Station and fights harder near it (+30 attack and defence within 2000 units).", "Guarding its station");
 
     /// <summary>
     /// Hunt: roams from a Bone Pile and brings meat back (<see cref="Hunting"/>).
     /// </summary>
-    public static readonly ModSkill Hunt = Skill("husbandry.hunt", "Beast: Hunt", SkillColumn.Sciences,
+    public static readonly ModSkill Hunt = Skill("husbandry.hunt", "Beast: Hunt", Column,
         "Works a Bone Pile: roams up to 12000 units from it and comes back with raw meat, more and more often as it learns.", "Hunting");
 
     /// <summary>
     /// Scout: may sneak, and sneaks better (<see cref="PassiveSkills"/>).
     /// </summary>
-    public static readonly ModSkill Scout = Skill("husbandry.scout", "Beast: Scout", SkillColumn.Thievery,
+    public static readonly ModSkill Scout = Skill("husbandry.scout", "Beast: Scout", Column,
         "Lets the animal sneak (untrained animals stop sneaking at once), with up to +30 stealth.", "Sneaking");
 
     /// <summary>
     /// Pack: carries more (<see cref="PassiveSkills"/>).
     /// </summary>
-    public static readonly ModSkill Pack = Skill("husbandry.pack", "Beast: Pack", SkillColumn.Sciences,
+    public static readonly ModSkill Pack = Skill("husbandry.pack", "Beast: Pack", Column,
         "Up to +30 strength, so it carries more and slows less under a load.", "Carrying a load");
 
     /// <summary>
     /// Tie up: its bites can knock a foe down for a moment (<see cref="TieUp"/>).
     /// </summary>
-    public static readonly ModSkill TieUp = Skill("husbandry.tieup", "Beast: Tie up", SkillColumn.Combat,
+    public static readonly ModSkill TieUp = Skill("husbandry.tieup", "Beast: Tie up", Column,
         "Its hits may knock the foe down for up to 2 seconds; the chance and the time grow with the skill.", "Landing hits in a fight");
 
     /// <summary>
@@ -136,10 +146,22 @@ public static class AnimalSkills
     /// A skill that starts at 0.
     /// </summary>
     static ModSkill Skill(string id, string label, SkillColumn column, string description, string trainedBy) =>
-        new(id, HusbandryText.Format("Beast: {1}", HusbandryText.Get(TrainableSkill.ShortOf(label))), column)
+        Grouped(new(id, HusbandryText.Format("Beast: {1}", HusbandryText.Get(TrainableSkill.ShortOf(label))), column)
         {
             Description = HusbandryText.Get(description),
             Training = [HusbandryText.Get("A Training Post"), HusbandryText.Get(trainedBy)],
             Start = 0,
-        };
+        });
+
+    /// <summary>
+    /// <paramref name="skill"/> in the <see cref="Group"/> group, where the running Meitou has skill groups (<c>ModSkill.Group</c>, set by
+    /// reflection so the mod still loads on a Meitou without them, where the skills just sit together at the foot of <see cref="Column"/>).
+    /// Call before the skill is added.
+    /// </summary>
+    public static ModSkill Grouped(ModSkill skill)
+    {
+        var group = typeof(ModSkill).GetProperty("Group", typeof(string));
+        if (group is { CanWrite: true }) group.SetValue(skill, HusbandryText.Get(Group));
+        return skill;
+    }
 }
