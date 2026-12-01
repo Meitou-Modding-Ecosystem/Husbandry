@@ -65,12 +65,12 @@ public sealed class Trainers(AnimalRegistry registry, Func<string> meat) : IJobS
     /// <summary>
     /// Animal Handling: a person's skill at training animals, from the game's start level 1; it sets <see cref="Rate"/>.
     /// </summary>
-    public static readonly ModSkill Handling = new("husbandry.handling", HusbandryText.Get("Animal Handling"), SkillColumn.Sciences)
+    public static readonly ModSkill Handling = AnimalSkills.Grouped(new("husbandry.handling", HusbandryText.Get("Animal Handling"), AnimalSkills.Column)
     {
         Description = HusbandryText.Get("How fast this person trains animals at a Training Post: an animal learns four times as fast from a trainer"
             + " at 50 as from one at 1."),
         Training = [HusbandryText.Get("A Training Post"), HusbandryText.Get("Training animals")],
-    };
+    });
 
     /// <summary>
     /// An animal's skill gained per game hour from a trainer at Animal Handling 1 and at <see cref="MasterLevel"/> or more, with treats: about two
