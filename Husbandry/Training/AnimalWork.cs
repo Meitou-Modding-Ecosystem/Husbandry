@@ -6,6 +6,7 @@ using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Construction;
 using Meitou.Simulation.Factions;
+using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Production;
@@ -58,11 +59,68 @@ public static class AnimalWork
     }
 
     /// <summary>
-    /// Whether an animal can be sent somewhere: up, idle, out of a fight and holding no order of the player's.
+    /// How far from a point a store with food counts as near it, in game units (300 m).
+    /// </summary>
+    public const float FoodReach = 3000;
+
+    /// <summary>
+    /// Whether an animal can be sent somewhere: <see cref="Ready"/> and not off to eat (<see cref="Eats"/>, from where it stands).
     /// </summary>
     public static bool Free(World world, int slot, CharacterCold cold) =>
-        !Hitches.Down(cold) && !cold.InCombat && !PlayerOrders.Holds(world, slot)
+        Ready(world, slot, cold) && !Eats(world, cold, world.Characters.Next[slot].Position);
+
+    /// <summary>
+    /// Whether an animal stands ready for its work: up, idle, out of a fight, holding no order of the player's and not standing still for a medic
+    /// (its AI's goal 62 Standing still, the request first aid files on its patient: it stands on an idle task, and a walk would carry the patient
+    /// away from the treatment).
+    /// </summary>
+    public static bool Ready(World world, int slot, CharacterCold cold) =>
+        !Hitches.Down(cold) && !cold.InCombat && !PlayerOrders.Holds(world, slot) && cold.Ai?.Goal?.Task.Type != TaskType.StandStill
         && (CharacterTask)world.Characters.Next[slot].Task == CharacterTask.Idle;
+
+    /// <summary>
+    /// Whether an animal is hungry enough to leave its job: its stomach is empty and its hunger is below <see cref="HungryBelow"/> (its food goals,
+    /// 243 Getting food from a feeder and 259 food on the ground, weigh from 2.5). Its jobs give way then, so no walk of theirs, a player-style
+    /// move order that outranks the food goals, carries it off, while it has food to go to (<see cref="Eats"/>).
+    /// </summary>
+    public static bool Hungry(CharacterCold cold) => cold.Medical is { Dead: false, Fed: <= 0 } med && med.Hunger < HungryBelow;
+
+    /// <summary>
+    /// The hunger below which an animal's jobs give way to its food goals: well under the game's eating mark (<see cref="FeedSystem.HungryBelow"/>,
+    /// 2.5), where an animal that eats a little at a time hovers for hours (Matthew's Testers save 2026-11-30: the fetching Gorillo sat between 2.40
+    /// and 2.55 and idled half the time). Above it the animal works and its food goals still win between its jobs' walks.
+    /// </summary>
+    public const float HungryBelow = 2;
+
+    /// <summary>
+    /// Whether a hungry animal (<see cref="Hungry"/>) has food to go to: a store near <paramref name="near"/> (<see cref="FoodNear"/>). Only then do
+    /// its jobs give way; with nothing to eat it keeps working (Matthew's Testers save 2026-11-30: with the feeder empty the training Gorillo stood
+    /// out of every lesson).
+    /// </summary>
+    public static bool Eats(World world, CharacterCold cold, Vector3 near) => Hungry(cold) && FoodNear(world, near);
+
+    /// <summary>
+    /// Whether a finished storage of the player's within <see cref="FoodReach"/> of <paramref name="near"/>, standing on its own (an animal's food
+    /// finder skips one inside another building, engine <c>TownDutySystem.Store</c>), holds food an animal eats (item function 3 food or 15 raw
+    /// food, engine <c>FeedSystem.FoodFunction</c> and <c>RawFoodFunction</c>), such as a stocked Animal Feeder.
+    /// </summary>
+    public static bool FoodNear(World world, Vector3 near)
+    {
+        foreach (var m in world.Machines.All)
+        {
+            if (m.Storage is not { } store || !store.Items.Exists(AnimalFood)) continue;
+            if (world.Buildings.Find(m.Site) is not { Complete: true, Parent: null } site || site.Owner != world.Player.Faction) continue;
+
+            if (Vector2.Distance(new Vector2(site.Position.X, site.Position.Z), new Vector2(near.X, near.Z)) <= FoodReach) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Whether an animal eats the item (function 3 food or 15 raw food).
+    /// </summary>
+    static bool AnimalFood(ItemInstance item) => item.ItemFunction is FeedSystem.FoodFunction or FeedSystem.RawFoodFunction;
 
     /// <summary>
     /// The distance on the ground between a character and a point.
@@ -86,13 +144,20 @@ public static class AnimalWork
         world.Floaters?.Enqueue(Floater.Label(world.Characters.Next[slot].Position + new Vector3(0, 20, 0), HusbandryText.Get(text)));
 
     /// <summary>
-    /// Takes a job off an animal that has not unlocked its skill, telling the player; true when it did.
+    /// Whether a check that covers the last <paramref name="hours"/> game hours passes a game hour mark.
     /// </summary>
-    public static bool Refused(World world, Worker w, ModSkill skill)
+    public static bool HourMark(World world, double hours) => Math.Floor(world.GameHours) > Math.Floor(world.GameHours - hours);
+
+    /// <summary>
+    /// Whether an animal holding a job has not unlocked its skill: it keeps the job and stands idle on it, telling the player at each game hour mark
+    /// (<paramref name="hourMark"/>) to train it at a Training Post. The job stays so a mod that hands jobs out (Fiefdom's town animals, which
+    /// gets the job back each check) does not loop on a refusal (Husbandry #143).
+    /// </summary>
+    public static bool Refused(World world, Worker w, ModSkill skill, bool hourMark)
     {
         if (AnimalSkills.Has(w.Cold, skill)) return false;
+        if (!hourMark) return true;
 
-        w.Cold.Jobs.RemoveAll(j => j.Type == w.Type);
         Say(world, w.Slot, HusbandryText.Format("Needs {1} {2}: train it at a Training Post", HusbandryText.Get(TrainableSkill.ShortOf(skill.Label)), (int)AnimalSkills.Unlocked));
         return true;
     }

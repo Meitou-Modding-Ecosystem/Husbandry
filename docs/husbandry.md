@@ -8,6 +8,7 @@ Needs Meitou 0.22.2 or later (nightlies included), below 0.23 (`gameVersion`; co
 engine fork's `fork` branch, the engine assemblies stamped 0.22.2.0 (`Directory.Build.rsp`). Uses the engine's mod jobs (`AddJobType`,
 `AddJobOffer`; task types 4510 to 4515, 4520 to 4523), mod skills and status effects, `PopulationSystem.SpawnIntoPlayerSquad` with an age and `SpawnPlatoon` (engine docs/modding.md "Mod jobs",
 "World hooks").
+Source art for animals not yet in the mod: [animals/README.md](../animals/README.md).
 
 ## Setting up a ranch
 
@@ -93,9 +94,11 @@ kept in a pen behind the bar, and every animal pack.
 ## Training
 
 Animals learn six skills, each a mod skill in the stats window (`husbandry.fetch`, `.guard`, `.hunt`, `.scout`, `.pack`, `.tieup`; labels
-"Beast: ..."), 0 until trained. A skill is **unlocked at 10**; below that the animal refuses the work that needs it (the job comes off with a
-floating "Needs Fetch 10" line). Skills train on the game's curve (`ModSkill.Gain`), are saved and hashed by the engine with the character.
-The **Animal Husbandry** research also unlocks the three buildings: Training Post `30-Husbandry.mod` (no function), Pet Station `31-` (no
+"Beast: ..."), 0 until trained. A skill is **unlocked at 10**; below that the animal refuses the work that needs it: it keeps the job and stands
+idle on it, floating "Needs Fetch 10: train it at a Training Post" at each game hour mark (`AnimalWork.Refused`). The job stays so a mod that
+hands jobs out, such as Fiefdom 0.5.0's town animals (its Work tab lists every animal job offer, the Training Post's **Train: <skill>** among
+them), does not loop on the refusal. Skills train on the game's curve (`ModSkill.Gain`), are saved and hashed by the engine with the character.
+The **Animal Husbandry** research also unlocks the three buildings: Training Post `30-Husbandry.mod` (a storage for 20 Raw Meat, functionality `41-`), Pet Station `31-` (no
 function), Bone Pile `32-` (a Raw Meat machine, below). Each wears its own model when the deployed data has it, else a game building's (the stand-in):
 Training Post on Training Dummy, else Prisoner Pole; Pet Station on Bedroll, else Prisoner Pole; Bone Pile on Wooden Barrel, else Storage:
 General. Build cost always comes from the stand-in (`TrainingData`). Checked once a game second; a job on a building
@@ -112,26 +115,44 @@ Prisoner Pole's build cost. Its textures stay at 4096 (`textureSize` in `hitchin
 small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post-*.png`.
 
 - **Training Post**: right-click it with animals selected and choose **Train: <skill>** (job types 4510 to 4515, "Training <skill>"; skills
-  of other mods offer their own). An animal whose race does not support training, or that a skill's race list leaves out, comes off the job
-  with a floating "A <race> can't learn <skill>" (Supported animals). The animal keeps to a pen round the post as a hitched one does (Animal Behaviors' Pen radius and Grazing) and learns only from a trainer.
+  of other mods offer their own). An animal whose race does not support training, or that a skill's race list leaves out, keeps the job
+  and stands idle, floating "A <race> can't learn <skill>" at each game hour mark (Supported animals). A post takes **one animal**: the first
+  sent keeps it while it trains there; another sent to it waits on the job, floating "This Training Post already has an animal" each game
+  hour, and takes the post once the first leaves (`TrainingPost.Choose`; not saved,
+  so after a load the first in slot order keeps it). Without a trainer the animal keeps to a pen round the post as a hitched one does (Animal
+  Behaviors' Pen radius and Grazing); while one works the post it stops grazing and, when free of the player's orders, walks to its spot
+  30 units in front of the post and 20 to its right (`Trainers.PupilSpot`). It learns only while it and its trainer both stand within
+  **50 units (5 m)** of the post (`Trainers.LessonReach`, `Lesson.Ready`).
 - **Trainers** (job 4523 "Training animals", **Train animals here** on the Training Post, people; `Trainers`): while an animal of the player's
-  holds a training job on the post, the trainer walks to 30 units in front of it and works there (a job of the chooser, `IJobSource`; it stands
-  down when no animal trains there). Each working trainer trains one animal of the post (animals and trainers in slot order); an animal without
-  one floats "Waiting for a trainer" each game hour. The animal gains, per game hour, 0.2 from a trainer at **Animal Handling** 1 (mod skill
+  holds a training job on the post, the trainer walks to its spot 30 units in front of it and 20 to its left (`Trainers.TrainerSpot`, 4 m from
+  the animal's) and works there once within 50 units of the post; one farther off does not teach (a job of the chooser, `IJobSource`; it
+  stands down when no animal trains there). A post takes **one trainer**: while one walks to it or works it on the job, the chooser refuses the job
+  to anyone else ("Another trainer works this post"). An animal without a trainer floats "Waiting for a trainer" each game hour.
+  **Drill** (`TrainingDrills`): from the check at which a trainer and its animal pair up (both at the post), the two face each other
+  (`CharacterHot.Yaw`, each serial step while each stands idle), and every 10 s the trainer plays the clip `husbandry_training_drill` (2.97 s)
+  once as a mod combat move (COMBAT_TECHNIQUE `40-`, `ThrowData.DrillTechnique`), looping while both stay on the post. A trainer above **30 Animal Handling**
+  (`TrainingDrills.AdvancedLevel`) plays `husbandry_training_advanced` (4.97 s, COMBAT_TECHNIQUE `42-`, `ThrowData.AdvancedTechnique`) instead:
+  the cat lady's HusbandryTrainingAdvanced, copied the same way; the pair's drill restarts when its trainer passes 30. The clip is Meshy's Cartographer as Kenshi
+  Races' library retargeted it, copied into Husbandry's own animation files (Data file); Husbandry does not depend on Kenshi Races. Not saved:
+  after a load the drill starts again. The animal gains, per game hour, 0.2 from a trainer at **Animal Handling** 1 (mod skill
   `husbandry.handling`, people start at 1) rising in a line to 0.8 at 50 or more: about two game days, or half a day, from 0 to 10. The
-  trainer gains 0.5 Animal Handling a game hour. **Treats** (`Treats`): at each game hour mark the trainer feeds one Raw Meat, from its own
-  inventory (and backpack) first, else from the nearest finished storage of the player's within 300 units of the post; with none at hand the
-  animal learns at half rate and the trainer floats "No Raw Meat for treats".
+  trainer gains 0.5 Animal Handling a game hour. **Treats** (`Treats`): Raw Meat kept in the post's own storage (Raw Meat only, one stack of 20,
+  `TrainingData.PostMeat`). At each game hour mark the trainer feeds one from it; once the post is empty it walks to the nearest finished
+  storage of the player's within 3000 units (300 m) of the post that holds Raw Meat, takes as much as the post has room for (less what it already
+  carries), walks back and puts it in the post, floating "Fetching Raw Meat for treats". With none near, it floats "No Raw Meat for treats
+  nearby: training at half speed" and keeps training. While the post has no treat the animal learns at half rate; while the trainer is away it
+  waits.
 - **Fetch** (job 4520 "Fetching", offered on every storage building of the merged data as **Fetch for here**): an idle animal free of the
   player's orders carries the output of the player's finished machines within 3000 units of the storage that the storage takes, nearest machine
   first, into the storage. It carries in its pack only (a live animal's main grid takes nothing, engine `Inventory.Add` `mainShut`), so without a
-  pack the job comes off. At 80 units of a building's centre it is there; after three walks to one target that end short, that target is skipped
+  pack it stands idle on the job, floating "Needs a pack on to fetch" each game hour. At 80 units of a building's centre it is there; after three walks to one target that end short, that target is skipped
   for a game hour. +0.5 Fetch a load.
 - **Guard** (job 4521 "Guarding", **Guard here** on the Pet Station): the animal keeps to a pen round the station and, while within 2000 units
   of it (200 m), has the status effect **Guarding home** (+30 melee attack and defence). It trains 0.2 a game hour there, 2 in a fight.
 - **Hunt** (job 4522 "Hunting", **Hunt from here** on the Bone Pile): the animal rests in a pen round the pile, then runs to a walkable spot
-  1500 to 12000 units away (1200 m), turns back on arrival or after 3 game hours, and drops raw meat (the game's ITEM named "Raw Meat"; one
-  piece plus one per 25 Hunt) into the pile's output, on the ground by it what does not fit. It rests 8 game hours at Hunt 10, down to 2 at 100. +2 Hunt a hunt.
+  1500 to 12000 units away (1200 m), turns back on arrival or after 2 game hours, and drops raw meat (the game's ITEM named "Raw Meat"; one
+  piece plus one per 25 Hunt) into the pile's output, on the ground by it what does not fit. It rests 8 game hours at Hunt 10, down to 2 at 100,
+  so it is home at least every 12 game hours (`Hunting.CycleHours`). +2 Hunt a hunt.
   The pile has no storage of its own: it is a machine (BUILDING_FUNCTIONALITY `38-`, function 4 refinery, `production mult` 0 so it makes
   nothing by itself, `max operators` 0 so it is automatic) whose one output slot holds 20 Raw Meat (none when the game has no item named Raw
   Meat). Haulers and Fetch animals take from it as from any machine's output and never put anything in. Its output bar shows the furthest
@@ -145,46 +166,96 @@ small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post
   in the next serial step. +0.05 Tie up a landed hit. Aiming at the legs and severing one need an engine hit hook (Husbandry #40, #41).
 - **Mount training**: not built; it belongs with Meitou Transport's riding.
 
+**Job tasks** (`AnimalJobs`, a job of the chooser, `IJobSource`): an idle animal up and out of a fight, holding a training, Fetch, Guard or
+Hunt job on a finished building of the player's, stands on that job's task (an Idle task from its job list). The jobs' own walks are move
+orders, which take over and hand back. On an engine whose HUD Goal line names a running mod job (upstream VlcekM/MeitouClient#1672, fork
+MeitouClientSandbox#137), the animal reads the job's name, e.g. "Training Fetch" or "Hunting", instead of Aimless; the trainer reads "Training
+animals" there too. A dependent's training type is that mod's claim, so its animals keep the old line.
+
+**Hunger**: a hungry animal (stomach empty, hunger below 2 of 3, `AnimalWork.HungryBelow`; the game's 243 Getting food and 259 food on the
+ground weigh from 2.5, engine `FeedSystem.HungryBelow`, but an animal that eats a little at a time hovers round 2.5 for hours, so the jobs give
+way only lower; above it the food goals still win between the jobs' walks; `AnimalWork.Hungry`) with food to go to is sent nowhere by its job: it gets no lesson walk, no Fetch
+trip and no new hunt, and a hunter out on a run turns back to the pile. Food to go to is a finished storage of the player's standing on its own
+(the engine's animal food finder skips one inside another building) within 3000 units (300 m) of the animal, or of a hunter's pile, holding
+item function 3 food or 15 raw food, such as a stocked Animal Feeder (`AnimalWork.FoodNear`). So no move order of a job outranks its food
+goals, and with the squad's Feed Animals on it walks to the feeder and eats. With nothing to eat near it keeps working.
+
+An animal standing still for a medic (its goal 62 Standing still, which first aid asks of a patient) is never sent anywhere by a job or
+the Training Post (`AnimalWork.Free`), so it can be treated.
+
 Trips (fetch walks, hunts) are not saved: after a load a hunter starts resting again.
 
 ## Beast Capsules
 
-ITEM `33-Husbandry.mod` **Beast Capsule** (500 cats, one inventory cell; a copy of the game's Fertiliser, else Leather or Hemp, for its
-weight and other fields). Its inventory icon is `Husbandry/items/icons/husbandry-beastcapsule.png` (`tools/make-icons.py` from
+ITEM `33-Husbandry.mod` **Beast Capsule**, the empty capsule (500 cats, one inventory cell, `stackable` 5; a copy of the game's Fertiliser,
+else Leather or Hemp, for its weight and other fields), and ITEM `39-` **Filled Beast Capsule** (`CapsuleData.Filled`: a copy of it with
+`stackable` 1, no recipe, and the icon `husbandry-beastcapsule-filled.png`, the same picture with a bright red outline, made by
+`tools/make-icons.py`). Its inventory icon is `Husbandry/items/icons/husbandry-beastcapsule.png` (`tools/make-icons.py` from
 `concept-art/beastcapsule-inventory.png`; record `icon`, `auto icon image` false), which Play copies into the deployed mod (`PlayDeployAssets`).
 Its look is its own model, `Husbandry/ItemModels/beast-capsule.glb` (`size` 0.11 m in `beast-capsule.json`, textures 1024): the import
 makes mesh `husbandry_beast_capsule.mesh` and MATERIAL_SPECS_CLOTHING `950000-Husbandry.mod` (`ItemModels/ids.json`), and when the data has
 that material the data phase sets the capsule's `mesh`, `ground mesh` and `material` to them (else it keeps the stand-in's look). The Beastmasters keep 5 in their shops after each fill.
 
-**Capsule Bench** (BUILDING `36-`, BUILDING_FUNCTIONALITY `37-Husbandry.mod`, build menu category HUSBANDRY, unlocked by Animal Husbandry) crafts capsules:
-two Iron Plates and one Leather (`ingredients` 200 / 100), 4 game hours each (`production time`). The game prices a crafted item at its
+**Capsule Bench** (BUILDING `36-`, BUILDING_FUNCTIONALITY `37-Husbandry.mod`, build menu category HUSBANDRY, unlocked by Animal Husbandry,
+which also enables the capsule's craft with `enable item`: a bench lists in the Crafting tab, and makes, only research-enabled crafts) crafts
+capsules: two Iron Plates and one Leather (`ingredients` 200 / 100), 4 game hours each (`production time`). The game prices a crafted item at its
 ingredients' worth times 1 + `profitability`, ignoring `value`, so the data phase sets `profitability` from the ingredients' worth in the loaded
 data to keep the capsule at 500 cats (`BenchData.AddRecipe`; 0.17 on the base game). Its functionality is the game's `medical crafting basic`
 with only the capsule listed and no Fabrics input; `use range` 10. Its look is `Husbandry/Structures/capsule-bench.glb` (1.2 m, textures 2048;
-building `900300-Husbandry.mod`) with a use node 10.4 units out at local +Z (the toolboard is at -Z); it keeps the Basic Medical Workbench's
+building `900300-Husbandry.mod`) with two use nodes 10.4 units out at local +Z (the toolboard is at -Z), 3 units either side of its middle (the
+game reads use nodes as the operator's spot only with two or more); it keeps the Basic Medical Workbench's
 build cost (3 Iron Plates) and power draw (5), and is that bench when the import has not run.
 
 - **Catch**: right-click an empty capsule in a character's own inventory (engine item use) within 40 units of an animal that is one of the
-  player's whose race supports summoning, or is knocked out (unconscious) and of a race that supports taming (Supported animals), not dead or
-  carried. The nearest goes in: what it carried drops where it lay,
-  and the character is removed from the world. One capsule of a stack is filled (split off; on the ground when the inventory has no room).
-- **Throw**: right-click a knocked-out beast a capsule may catch and choose **Throw Beast Capsule**: the first selected character holding an
-  empty capsule walks to within 300 units (30 m) of it (a move order, renewed every 2 s), plays the throw (1.7 s; the capsule lands 1.1 s in) and catches it as above
-  (`CapsuleThrows`), except 20% of the time (`BreakFreeChance`, rolled from the world seed, the beast and the tick): the beast breaks free, its
-  KO timer ends and its vital parts (flesh − stun + rig, stun first) and blood come up to 1, just enough that it stands and fights; the capsule
-  stays empty. Where it lands a pink mist rises for 3 s (the game's `Poison_Gas_White` particle system, tinted; display only, drawn by
-  `CapsuleUi` from the landings the system queues). The throw plays the clip `husbandry_capsule_throw` (a disabled COMBAT_TECHNIQUE, so no fight picks it, played as a mod
-  combat move; `ThrowData`) from `items/animations/husbandry_throw_male.skeleton` / `_female.skeleton`, an ANIMATION_FILE the data phase links to
-  every race whose `male mesh` is under `data/character/meshes/` (humans, shek, hivers, skeletons, fishmen: male_skeleton / female_skeleton
-  bodies; not the Hive Queen). The clip is Meshy's Ball_throw retargeted onto both skeletons with the Motion Lab
-  (Meitou-Modding-Ecosystem/PZAKenshiMotionLab, `rig --reference`, then `motionlab.kenshi_export`), cut to 0.5-2.2 s of the source, played in
-  place and turned so the hand lets go straight ahead, 0.9 s in. A throw ends with a line over the thrower when the beast gets up, is carried or leaves, the thrower
-  is down or has no empty capsule left, or after 2 minutes. Throws in progress are not saved.
-- **Summon**: right-click a full capsule: the animal comes out 15 units from the character as a new member of the character's squad
-  (`SpawnIntoPlayerSquad` at its age), with its name, sex, stored stats and mod skill levels, fully healed; the capsule is empty again. No room in
-  the squad or the faction: it stays in.
-- A full capsule's `ModTag` is `husbandry.capsule:<key>` (it stacks only with capsules of the same key); the animals are kept by key in the
-  sidecar. Debug row **Husbandry: capsules** lists them.
+  player's whose race supports summoning, or is knocked out (unconscious) and of a race that supports taming (Supported animals), not dead,
+  carried, wearing a backpack (it floats "Take <name>'s backpack off first") or already out of a capsule (one capsule per beast: one out of its
+  capsule floats "<name> already has a Beast Capsule"). The nearest
+  goes in with what it carries (nothing drops: a beast without a backpack carries only what its body is made with, such as the leather its
+  race drops when butchered, and a summon makes that again; `CapsuleSystem.GoIn`), one empty capsule of the stack is used up, a **Filled Beast Capsule** bound to it drops on the
+  ground where it lay, to be picked up, and the character leaves the world at the slow world of the same tick (`CapsuleSystem.Settle`: an item
+  use runs in the inputs phase, where `CharacterTable.Remove` throws); a recall does the same.
+- **Throw**: right-click a beast a capsule may catch (a knocked-out one, or one of the player's own as above) and choose **Throw Beast
+  Capsule**: the first selected character holding an
+  empty capsule walks to within 300 units (30 m) of it (a move order, renewed every 2 s), stops (a move order to where it stands) and plays
+  the throw: the clip is 1.7 s, the hand lets go 0.9 s in and the capsule flies at 300 units a second (`CapsuleThrows.LandAt`). Each tick until
+  the clip has ended and the capsule has landed the thrower is turned to face the beast (`CharacterHot.Yaw`). Before the landing, another
+  order (a new order in hand, or a goal more than 5 units from where it stopped) or a hit on the thrower (`ICombatHitObserver`) interrupts the
+  throw: it fails with "Throw interrupted" and the capsule is kept. In flight a red streak runs from the hand (`CapsuleThrows.Hand`, in the
+  thrower's frame) to the beast on an arc a fifth of the distance high (`CapsuleFlights`: one small puff of `Poison_Gas_White` tinted red a
+  tick, from `AddFrame`; display only: the engine has no way for a mod to draw a flying item). On landing it catches as above, except for a beast
+  not the player's 20% of the time (`BreakFreeChance`, rolled from the world seed, the beast and the tick; the player's own never break free): the beast breaks free, its KO timer ends and its vital parts
+  (flesh − stun + rig, stun first) and blood come up to 1, just enough that it stands and fights; the capsule is kept. Where it lands a pink
+  mist rises for 3 s (the same particle system tinted, drawn by `CapsuleUi` from the landings the system queues). The throw plays the clip
+  `husbandry_capsule_throw` (a disabled COMBAT_TECHNIQUE, so no fight picks it, played as a mod combat move; `ThrowData`) from
+  `items/animations/husbandry_anims_male.skeleton` / `_female.skeleton`, an ANIMATION_FILE the data phase links to every race on the human skeletons
+  (`ThrowData.OnHumanSkeleton`): a `male mesh` under `data/character/meshes/` (humans, shek, hivers, skeletons, fishmen: male_skeleton /
+  female_skeleton bodies; not the Hive Queen) or in any mod's `items/races/` (bodies fitted onto those skeletons, such as Kenshi Races'; read
+  from the data, no dependency). Only races loaded before Husbandry get it: a mod adding races goes above Husbandry in the mod list. The log
+  says how many races were linked.
+  The clip is Meshy's Ball_throw retargeted onto both skeletons with the Motion Lab (Meitou-Modding-Ecosystem/PZAKenshiMotionLab,
+  `rig --reference`, then `motionlab.kenshi_export`), cut to 0.5-2.2 s of the source, played in place and turned so the hand lets go straight
+  ahead. A throw also ends with a line over the thrower when the beast gets up, is carried or leaves, the thrower is down or has no empty
+  capsule left, or after 2 minutes. Throws in progress are not saved.
+- **Summon and recall**: a filled capsule stays bound to its beast. Right-click it while the beast is inside: the beast comes out 15 units
+  from the character as a new member of the character's squad (`SpawnIntoPlayerSquad` at its age), with its name, sex, stored stats (every
+  stat with storage), every registered mod skill's level (any mod's), its traits and every mod's character tag (`CharacterTags`), fully healed,
+  and the capsule keeps its body's lasting id (`LastingIds`). Right-click it while the beast is out and within 300 units (30 m): the beast goes
+  back in with all of that as it is now, so gains made while out are kept (nothing drops). Going in takes every tag off the old body
+  (`StoredBeast.Take`), so no mod finds a body that is in a capsule; the summon puts them on the new body (`StoredBeast.Restore`). A mod that
+  keeps its own data on an animal keeps it in a character tag, which travels with it. A beast that died or is gone
+  for good leaves the capsule unbound, and its next click turns it into an empty capsule. A capsule acts at most once a second
+  (`CapsuleSystem.SettleTicks`, 30 ticks): a click before then, or any further click while paused, says "Wait a moment" and does nothing.
+  No room in the squad or the faction: the beast stays in. The click acts at once, in the item use's serial step.
+- **Tooltip**: a filled capsule's tooltip (`CapsuleTooltip`, engine item tooltip lines) shows what it contains (name and kind), sex and age
+  (adult from 0.6), whether the beast is in or out, Str, Tough, Dex, Atk, Def and Ath, the mod skills trained to 1 or more and its traits.
+- **Beast traits**: unique qualities beyond a race's stats (id and value). A living animal's traits are its character tag `husbandry.traits`
+  (`BeastTraits.TagMod`: `id=value;id=value`, ids in ordinal order, values invariant round-trip floats), so any mod reads and changes them
+  on any animal with `BeastTraits.Of`, `Get` and `Set` (serial phases), and they are saved with the character. In a capsule they are
+  `StoredBeast.Traits`, saved with it and shown in its tooltip. `BeastTraits.Register(new BeastTrait(id, label, format))` names one for the
+  tooltip (an id holds no `=` or `;`); an unregistered one shows by its id. Nothing in Husbandry gives traits yet (rare catches, breeding and
+  specialised training will).
+- A filled capsule's `ModTag` is `husbandry.capsule:<key>`; the beasts are kept by key in the sidecar. An older save's full capsule (the empty
+  record with a key) still works, and becomes a Filled Beast Capsule at its first click. Debug row **Husbandry: capsules** lists them.
 
 ## Supported animals
 
@@ -215,6 +286,8 @@ Breeding, Days between tries (1 to 30), the three chances, and Beastmaster of Mo
 
 - **Husbandry: hitched animals**: each hitched animal's race, sex, age, hunger and next try, then the latest tries (also in the log).
 - **Husbandry: capsules**: each animal kept in a Beast Capsule.
+- **Husbandry: training drills**: whether the basic and advanced drill clips loaded (the log says so at start too), then each trainer and animal pair
+  and whether it is drilling or resting; a trainer whose race does not link Husbandry's animation file is marked "has no drill clip".
 - **Husbandry: Beastmaster**: where his pen is, whether he is placed, and each stock place (in the pen, filling, or sold and back at an hour).
 - **Husbandry: animal trader at settlement**: puts a Beastmaster with the same stock and shop as Mourn's at one of your settlements. Type the
   settlement's name in the row's field (any case), or its number in the list the row prints when the name is missing or shared (1 = the first
@@ -226,8 +299,9 @@ Breeding, Days between tries (1 to 30), the three chances, and Beastmaster of Mo
 ## Save data
 
 The sidecar holds each paired female's next try (game hours), the Beastmaster's six stock places (portrait serial, refill hour) and each
-settlement Beastmaster (settlement number, name, its six places) and the animals in Beast Capsules (next key; key, record, age, name, sex,
-stored stats, mod skill levels), version 5. Versions 1 to 4 also held the hitches (portrait serial, post id) and the set sexes (from version
+settlement Beastmaster (settlement number, name, its six places) and the beasts bound to Beast Capsules (next key; key, record, kind, age, name, sex,
+stored stats, mod skill levels, traits, every other mod's character tag, the lasting id of its body while out), version 7 (version 6 capsules
+have no tags; version 4 and 5 capsules have no kind, traits or tags and are all inside). Versions 1 to 4 also held the hitches (portrait serial, post id) and the set sexes (from version
 2); loading one hands them to Animal Behaviors, which saves them from then on. A version 3 sidecar loads with no capsule animals, a version 2
 with no settlement Beastmasters either, a version 1 with none of the last four. All of it is in the world's state hash. A stock platoon is
 found again by its tag (`husbandry.stock.N` in Mourn, `husbandry.stock.outpost.T.N` at settlement T); a place whose animal is not found after
@@ -237,7 +311,7 @@ a load adopts its platoon's animal again.
 
 Record ids `<n>-Husbandry.mod`: 1 the research, 2 the post (a copy of vanilla Prisoner Pole, `18913-small_changes_otto.mod`, without its cage
 function, category HUSBANDRY), 3 the Beastmaster, 4 his squad, 5 his conversation, 6 to 18 its lines and the DA 48 and DA 1 actions, 19 his
-shop's vendor list, 20 to 22 his stock's squads (Garru, Crab, Dog), 30 to 32 the training buildings, 33 the Beast Capsule, 34 the throw's COMBAT_TECHNIQUE, 35 its ANIMATION_FILE (linked into the humanoid races' `animation files`), 36 the Capsule Bench, 37 its functionality, 38 the Bone Pile's functionality. Every building (post, training buildings, bench) is in the build menu category
+shop's vendor list, 20 to 22 his stock's squads (Garru, Crab, Dog), 30 to 32 the training buildings, 33 the Beast Capsule, 34 the throw's COMBAT_TECHNIQUE, 35 the ANIMATION_FILE of both clips (linked into the humanoid races' `animation files`; files `items/animations/husbandry_anims_male.skeleton` / `_female.skeleton`: the game's skeleton bones, then the throw clip, then the drill clip and the advanced drill clip copied byte for byte from Kenshi Races' library with their names changed), 36 the Capsule Bench, 37 its functionality, 38 the Bone Pile's functionality, 39 the Filled Beast Capsule, 40 the trainer's drill COMBAT_TECHNIQUE, 41 the Training Post's storage functionality (function 2, `limit inventory` Raw Meat, `stackable bonus mult` so one stack holds 20), 42 the skilled trainer's advanced drill COMBAT_TECHNIQUE. Every building (post, training buildings, bench) is in the build menu category
 HUSBANDRY (`HusbandryData.Category`; the menu lists a category's name as written). The entry adds them
 in the data phase (`IModDataPhase.EditData`, engine docs/modding.md "Data phase") from the merged game data as it loads (`HusbandryData.Build`),
 so they follow the player's own game and mods and need no install at build time. The shipped `Husbandry.mod` is empty (release

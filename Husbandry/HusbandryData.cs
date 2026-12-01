@@ -39,6 +39,11 @@ public static class HusbandryData
     public const string Capsule = "33-" + FileName;
 
     /// <summary>
+    /// The filled Beast Capsule's record id (<see cref="Capsules.CapsuleData.Filled"/>): a capsule bound to the beast it holds.
+    /// </summary>
+    public const string FilledCapsule = "39-" + FileName;
+
+    /// <summary>
     /// The record number of the first stock SQUAD_TEMPLATE; one per kind of <see cref="Beastmaster.Kinds"/> follows in order.
     /// </summary>
     public const int FirstStockSquad = 20;
@@ -93,9 +98,10 @@ public static class HusbandryData
             Description = "Husbandry: hitching posts, breeding, animal training and the Beastmaster of Mourn. Generated; see docs/husbandry.md.",
         };
         var capsule = Capsules.CapsuleData.Build(game);
+        var filled = Capsules.CapsuleData.Filled(capsule);
         Capsules.BenchData.AddRecipe(game, capsule);
         file.Records.AddRange([ResearchRecord(), PostRecord(game, model), .. TraderData.Build(game), .. TrainingData.Build(game), capsule,
-            .. Capsules.ThrowData.Build(), .. Capsules.BenchData.Build(game)]);
+            .. Capsules.ThrowData.Build(), .. Capsules.BenchData.Build(game), filled]);
         for (int k = 0; k < file.Records.Count; k++) file.Records[k].Id = k + 1;
 
         file.NextId = file.Records.Count + 1;
@@ -114,9 +120,11 @@ public static class HusbandryData
                 .FirstOrDefault();
 
     /// <summary>
-    /// The research: level 1, no blueprint, in the Core list, as quick as the game's Item Storage.
+    /// The research: level 1, no blueprint, in the Core list, as quick as the game's Item Storage. It enables the Beast Capsule's craft
+    /// (<c>enable item</c>): a bench lists and makes only the crafts a finished research has enabled, so without it the Capsule Bench shows no
+    /// recipe in the Crafting tab.
     /// </summary>
-    static FcsRecord ResearchRecord()
+    internal static FcsRecord ResearchRecord()
     {
         var record = New(Research, FcsRecordType.Research, "Animal Husbandry");
         record.Ints["level"] = 1;
@@ -139,6 +147,7 @@ public static class HusbandryData
             new FcsReference(BonePile, 0, 0, 0),
             new FcsReference(Capsules.BenchData.Bench, 0, 0, 0),
         ];
+        record.References["enable item"] = [new FcsReference(Capsule, 0, 0, 0)];
         return record;
     }
 

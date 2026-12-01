@@ -3,6 +3,7 @@ using System.Text;
 using AnimalBehaviors;
 using Husbandry.Capsules;
 using Husbandry.Training;
+using Meitou.Data.Gameplay.Ai;
 using Meitou.Data.Gameplay.Combat;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -103,6 +104,21 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     readonly Trainers _trainers;
 
     /// <summary>
+    /// The animals' jobs as job tasks, for the chooser.
+    /// </summary>
+    readonly AnimalJobs _animalJobs = new();
+
+    /// <summary>
+    /// The trainers' drills at the Training Posts.
+    /// </summary>
+    readonly TrainingDrills _drills;
+
+    /// <summary>
+    /// Each Training Post's one animal, by post id (<see cref="TrainingPost.Choose"/>; not saved: a load picks again in slot order).
+    /// </summary>
+    readonly Dictionary<string, CharacterId> _pupils = [];
+
+    /// <summary>
     /// The Tie up knock-downs.
     /// </summary>
     readonly TieUp _tieUp;
@@ -146,7 +162,8 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     /// A system for one world.
     /// </summary>
     public HusbandrySystem(SystemBuildContext context, HusbandrySettings settings, AnimalSettings pens, IAnimalState animals, AnimalRegistry registry,
-        RngPurpose purpose, Action<string> log, CombatTechnique? throwMove)
+        RngPurpose purpose, Action<string> log, CombatTechnique? throwMove, DrillClip drill, DrillClip advanced,
+        IReadOnlySet<string> drillRaces)
     {
         _settings = settings;
         _pens = pens;
@@ -161,7 +178,8 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         _fetching = new Fetching(_population);
         _hunting = new Hunting(_population, log);
         _tieUp = new TieUp(purpose);
-        _trainers = new Trainers(registry);
+        _trainers = new Trainers(registry, () => _hunting.MeatId);
+        _drills = new TrainingDrills(drill, advanced, drillRaces);
         _capsules = new CapsuleSystem(_population, _sexes, registry, log);
         _throws = new CapsuleThrows(_capsules, HusbandryData.Capsule, throwMove, purpose);
     }
@@ -192,6 +210,11 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     public CapsuleThrows Throws => _throws;
 
     /// <summary>
+    /// The trainers' drills, for their animation.
+    /// </summary>
+    public TrainingDrills Drills => _drills;
+
+    /// <summary>
     /// The debug row's view of the capsules (written in the tick, read on the host's thread).
     /// </summary>
     public string CapsuleView => _capsuleView;
@@ -206,7 +229,18 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     /// </summary>
     volatile string _traderView = "Beastmaster: no world yet.";
 
-    public void Register(ChooserRegistry chooser) => chooser.Jobs(Trainers.Type, _trainers);
+    public void Register(ChooserRegistry chooser)
+    {
+        chooser.Jobs(Trainers.Type, _trainers);
+        foreach (var type in AnimalJobTypes(_registry)) chooser.Jobs(type, _animalJobs);
+    }
+
+    /// <summary>
+    /// The animals' job types Husbandry claimed: hunting, fetching, guarding and its own skills' training (a dependent's training type is that mod's
+    /// claim, which Husbandry's system may not register).
+    /// </summary>
+    internal static IEnumerable<TaskType> AnimalJobTypes(AnimalRegistry registry) =>
+        [Hunting.Type, Fetching.Type, Guarding.Type, .. registry.Skills.Where(s => s.Owner == HusbandryMod.Id).Select(s => s.TrainingType)];
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
@@ -223,8 +257,9 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         var settings = _settings.Copy();
         _tieUp.Apply(world);
         _trainers.Step(world);
-        _capsules.Run(world);
+        _drills.Step(world);
         _throws.Run(world);
+        _capsules.Settle(world);
         if (world.Tick % TraderEveryTicks == 0) RunTraders(world, settings);
         if (world.Tick % TraderEveryTicks == 0) RunTraining(world, settings);
 
@@ -256,10 +291,12 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         double hours = double.IsNaN(_workedAt) ? 0 : Math.Max(0, world.GameHours - _workedAt);
         _workedAt = world.GameHours;
         var pens = _pens.Copy();
-        var lessons = TrainingPost.Run(world, _registry, pens, _purpose, hours, _hunting.MeatId);
+        var lessons = TrainingPost.Run(world, _registry, pens, _purpose, hours, _hunting.MeatId, _pupils, _trainers);
+        _drills.Pair(world, lessons);
         Guarding.Run(world, pens, _purpose, hours);
-        _fetching.Run(world);
-        _hunting.Run(world, pens, _purpose);
+        bool hourMark = AnimalWork.HourMark(world, hours);
+        _fetching.Run(world, hourMark);
+        _hunting.Run(world, pens, _purpose, hourMark);
         PassiveSkills.Run(world, hours);
 #if MEITOU_BUILDING_ROWS
         Status.Publish(world, lessons, _hunting, _breeding, _sexes, settings);
@@ -267,7 +304,11 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         Roster.Publish(world, _animals, _breeding, pens.PenRadius);
     }
 
-    public void HitResolved(World world, in CombatHit hit) => _tieUp.Observe(world, hit);
+    public void HitResolved(World world, in CombatHit hit)
+    {
+        _tieUp.Observe(world, hit);
+        _throws.Observe(hit);
+    }
 
     /// <summary>
     /// The debug view: each hitched animal with its post, race, sex, age, hunger and next try, then the latest tries.
@@ -297,8 +338,9 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
 
     /// <summary>
     /// The sidecar layout's version. Version 5 moved the hitches and the set sexes to Animal Behaviors' sidecar; an older save's are handed to it.
+    /// Version 6 binds each capsule to its beast (its kind, traits and whether it is out).
     /// </summary>
-    public const int SaveVersion = 5;
+    public const int SaveVersion = 7;
 
     public void Write(Stream stream)
     {
@@ -332,7 +374,7 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         if (version < 5) ReadSexes(r);
         _beastmaster.Read(r);
         if (version >= 3) _outposts.Read(r);
-        if (version >= 4) _capsules.Read(r);
+        if (version >= 4) _capsules.Read(r, version);
     }
 
     /// <summary>

@@ -71,30 +71,30 @@ public sealed class Fetching(PopulationSystem? population)
             ModJobTakers.Animals);
 
     /// <summary>
-    /// One check of every fetching animal.
+    /// One check of every fetching animal; <paramref name="hourMark"/>: the check passes a game hour mark (<see cref="AnimalWork.Refused"/>).
     /// </summary>
-    public void Run(World world)
+    public void Run(World world, bool hourMark)
     {
         if (population is null) return;
 
         foreach (var w in AnimalWork.Holders(world, Types))
         {
-            if (AnimalWork.Refused(world, w, AnimalSkills.Fetch) || !AnimalWork.Free(world, w.Slot, w.Cold)) continue;
+            if (AnimalWork.Refused(world, w, AnimalSkills.Fetch, hourMark) || !AnimalWork.Free(world, w.Slot, w.Cold)) continue;
             if (world.Machines.Find(w.Site.Id) is not { Storage: not null } store || !store.Data.IsStorage) continue;
 
-            Step(world, w, store);
+            Step(world, w, store, hourMark);
         }
     }
 
     /// <summary>
-    /// One free animal: unloads at or walks to its storage while it carries what the storage takes, else takes or walks to the nearest goods.
+    /// One free animal: unloads at or walks to its storage while it carries what the storage takes, else takes or walks to the nearest goods. One
+    /// without a pack keeps the job and stands idle, saying so at each game hour mark (as <see cref="AnimalWork.Refused"/>).
     /// </summary>
-    void Step(World world, Worker w, Machine store)
+    void Step(World world, Worker w, Machine store, bool hourMark)
     {
         if (w.Cold.Inventory?.Backpack is not { Contents: { } pack })
         {
-            w.Cold.Jobs.RemoveAll(j => j.Type == Type);
-            AnimalWork.Say(world, w.Slot, "Needs a pack on to fetch");
+            if (hourMark) AnimalWork.Say(world, w.Slot, "Needs a pack on to fetch");
             return;
         }
 
@@ -132,7 +132,8 @@ public sealed class Fetching(PopulationSystem? population)
     }
 
     /// <summary>
-    /// Takes as much of a machine's output as the pack holds.
+    /// Takes as much of a machine's output as the pack holds. <c>Inventory.Add</c> places the item itself when every unit fits (its quantity then
+    /// stays as asked) and leaves only what did not fit in it otherwise.
     /// </summary>
     void Take(World world, Worker w, Machine from)
     {
@@ -140,8 +141,8 @@ public sealed class Fetching(PopulationSystem? population)
         if (population!.Data.Items.Create(output.Recipe.Item, output.Count) is not { } made) return;
 
         int asked = made.Quantity;
-        w.Cold.Inventory!.Add(made, mainShut: true);
-        int moved = asked - made.Quantity;
+        bool all = w.Cold.Inventory!.Add(made, mainShut: true);
+        int moved = all ? asked : asked - made.Quantity;
         _walks.Remove(Serial(w));
         if (moved <= 0)
         {

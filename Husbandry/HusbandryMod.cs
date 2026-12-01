@@ -57,6 +57,23 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
     CombatTechnique? _throwMove;
 
     /// <summary>
+    /// The trainers' drill COMBAT_TECHNIQUE (<see cref="ThrowData.DrillTechnique"/>); null when the data phase did not add it (trainers then only
+    /// turn to their animals).
+    /// </summary>
+    CombatTechnique? _drillMove;
+
+    /// <summary>
+    /// The skilled trainers' drill COMBAT_TECHNIQUE (<see cref="ThrowData.AdvancedTechnique"/>); null when the data phase did not add it (they
+    /// then play the basic drill).
+    /// </summary>
+    CombatTechnique? _advancedMove;
+
+    /// <summary>
+    /// The races that link Husbandry's animation file (the drill's debug row says whether a trainer's does).
+    /// </summary>
+    IReadOnlySet<string> _drillRaces = new HashSet<string>();
+
+    /// <summary>
     /// The mist where a thrown capsule lands: the game's white poison gas (EFFECT 62780-Newwworld.mod) tinted pink, for <see cref="MistSeconds"/>.
     /// </summary>
     const string MistEffect = "Poison_Gas_White";
@@ -72,13 +89,18 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
     const float MistSeconds = 3;
 
     /// <summary>
+    /// The thrown capsules' flights, drawn once a frame (none before <see cref="Initialize"/>).
+    /// </summary>
+    CapsuleFlights? _flights;
+
+    /// <summary>
     /// Adds the mod's records, built from the merged game data (docs/husbandry.md "Data file"). Throws, so the game leaves the mod out, when the
     /// game lacks a record they copy.
     /// </summary>
     public void EditData(ModDataContext c)
     {
         foreach (var record in HusbandryData.Build(c.Data).Records) c.Apply(record);
-        ThrowData.LinkRaces(c);
+        c.Log("husbandry: animations linked to " + ThrowData.LinkRaces(c) + " races on the human skeletons");
     }
 
     public void Initialize(ModContext c)
@@ -91,17 +113,29 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
         c.Harmony.PatchAll(typeof(HusbandryMod).Assembly);
         AddTraining(c);
         c.AddItemUse(HusbandryData.Capsule, use => _latest?.Capsules.Use(use) ?? false);
+        c.AddItemUse(HusbandryData.FilledCapsule, use => _latest?.Capsules.Use(use) ?? false);
         _throwMove = c.Data.Find(ThrowData.Technique) is { } move ? CombatTechnique.From(move) : null;
         c.AddCombatMove((world, id, tick) => _latest?.Throws.Move(world, id, tick));
+        _drillMove = c.Data.Find(ThrowData.DrillTechnique) is { } drill ? CombatTechnique.From(drill) : null;
+        c.Log(_drillMove is null
+            ? "husbandry: training drill technique " + ThrowData.DrillTechnique + " is missing: trainers only turn to their animals"
+            : "husbandry: training drill plays clip " + _drillMove.AnimName);
+        _advancedMove = c.Data.Find(ThrowData.AdvancedTechnique) is { } advanced ? CombatTechnique.From(advanced) : null;
+        if (_advancedMove is null) c.Log("husbandry: advanced drill technique " + ThrowData.AdvancedTechnique + " is missing: skilled trainers play the basic drill");
+        c.AddCombatMove((world, id, tick) => _latest?.Drills.Move(world, id, tick));
+        _drillRaces = ThrowData.LinkedRaces(c.Data);
 #if MEITOU_BUILDING_ROWS
         c.AddUi(new StatusUi(() => _latest?.Status));
 #endif
         c.AddUi(new HitchingPostWindow(() => _latest?.Roster));
-        c.AddUi(new CapsuleUi(() => _latest?.Throws, at => c.PlayEffect(MistEffect, at, MistSeconds, MistTint)));
+        c.AddUi(new CapsuleUi(() => _latest?.Throws, () => _latest?.Capsules, at => c.PlayEffect(MistEffect, at, MistSeconds, MistTint)));
+        _flights = new CapsuleFlights(at => c.PlayEffect(MistEffect, at, CapsuleFlights.PuffSeconds, CapsuleFlights.Tint));
+        c.AddFrame(frame => _flights.Draw(frame, _latest?.Throws));
         c.AddSystem("husbandry", ctx => _latest = Build(c, ctx), SystemAnchor.End);
         c.AddDebugCommand("Husbandry: hitched animals", _ => Told(c, _latest?.View ?? NoWorld));
         c.AddDebugCommand("Husbandry: Beastmaster", _ => Told(c, _latest?.TraderView ?? NoWorld));
         c.AddDebugCommand("Husbandry: capsules", _ => Told(c, _latest?.CapsuleView ?? NoWorld));
+        c.AddDebugCommand("Husbandry: training drills", _ => Told(c, _latest?.Drills.View ?? NoWorld));
         c.AddDebugCommand(SettlementTraderRow.Label, d => Told(c, SettlementTraderRow.Run(d, _latest?.Outposts)), hasField: true);
         c.AddDebugCommand("Husbandry: try breeding now", d =>
         {
@@ -117,7 +151,8 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
     {
         _registry.Freeze();
         var animals = _animals!.Current ?? throw new InvalidOperationException("Animal Behaviors built no state for this world.");
-        return new HusbandrySystem(context, Settings, _animals.Settings, animals, _registry, c.RngPurpose, c.Log, _throwMove);
+        return new HusbandrySystem(context, Settings, _animals.Settings, animals, _registry, c.RngPurpose, c.Log, _throwMove,
+            new DrillClip(_drillMove, ThrowData.DrillSeconds), new DrillClip(_advancedMove, ThrowData.AdvancedSeconds), _drillRaces);
     }
 
     /// <summary>

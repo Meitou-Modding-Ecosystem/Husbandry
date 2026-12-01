@@ -51,7 +51,7 @@ public static class Guarding
         var guarding = new HashSet<int>();
         foreach (var w in AnimalWork.Holders(world, Types))
         {
-            if (AnimalWork.Refused(world, w, AnimalSkills.Guard)) continue;
+            if (AnimalWork.Refused(world, w, AnimalSkills.Guard, AnimalWork.HourMark(world, hours))) continue;
 
             Pens.Keep(world, w.AsHitched, pens, purpose);
             if (AnimalWork.Away(world, w.Slot, w.Site.Position) > Range) continue;
