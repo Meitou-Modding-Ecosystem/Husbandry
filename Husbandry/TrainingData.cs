@@ -19,7 +19,7 @@ public static class TrainingData
     /// </summary>
     static readonly string[] PostModels = ["Training Dummy", HusbandryData.ModelName],
         StationModels = ["Bedroll", "Bed Roll", HusbandryData.ModelName],
-        PileModels = ["Wooden Barrel", "Storage: General"];
+        PileModels = ["Wooden Barrel", "Storage: General", HusbandryData.ModelName];
 
     /// <summary>
     /// The buildings the structure import makes from Structures/training-post.glb, pet-station.glb and bone-pile.glb: block 100 x n from 900000,
