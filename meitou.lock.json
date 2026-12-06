@@ -4,11 +4,11 @@
     {
       "id": "animal.behaviors",
       "repo": "Meitou-Modding-Ecosystem/AnimalBehaviors",
-      "tag": "animal-behaviors-0.2.2-beta.0ba336e",
-      "asset": "AnimalBehaviors-0.2.2-beta.0ba336e.zip",
-      "sha256": "020d27262345aa41ab76b64e6040598664c8a2dcb1e95865dc5fdf8c6f37d9af",
+      "tag": "animal-behaviors-0.2.2-beta.e57e00d",
+      "asset": "AnimalBehaviors-0.2.2-beta.e57e00d.zip",
+      "sha256": "697732f7455cc3bbeba603ca3eecce336e93161e517b8fdd900ba6f39a282105",
       "folder": "AnimalBehaviors",
-      "engine": "94f72248b46dfae9d194557499a142c02f6b9fe8"
+      "engine": "5e4589911cde4c7012dbfa55b1f07decb4777d6e"
     }
   ]
 }
