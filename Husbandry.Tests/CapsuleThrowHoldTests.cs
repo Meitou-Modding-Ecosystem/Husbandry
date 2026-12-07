@@ -94,7 +94,7 @@ public sealed class CapsuleThrowHoldTests
         var (world, throws, thrower, beast) = Scene(away: 100);
         using var _ = world;
 
-        throws.Take(world, new ThrowCapsuleCommand([thrower], beast));
+        throws.Take(world, new ThrowCapsuleCommand([thrower], beast) { Tick = world.Tick });
         throws.Run(world);
 
         Assert.True(throws.Busy(thrower));
@@ -114,7 +114,7 @@ public sealed class CapsuleThrowHoldTests
         var (world, throws, thrower, beast) = Scene(away: 2000);
         using var _ = world;
 
-        throws.Take(world, new ThrowCapsuleCommand([thrower], beast));
+        throws.Take(world, new ThrowCapsuleCommand([thrower], beast) { Tick = world.Tick });
         for (int i = 0; i < 3; i++) throws.Run(world);
 
         Assert.True(throws.Busy(thrower));
@@ -130,7 +130,7 @@ public sealed class CapsuleThrowHoldTests
         var (world, throws, thrower, beast) = Scene(away: 2000);
         using var _ = world;
 
-        throws.Take(world, new ThrowCapsuleCommand([thrower], beast));
+        throws.Take(world, new ThrowCapsuleCommand([thrower], beast) { Tick = world.Tick });
         throws.Run(world);
         throws.Observe(default(CombatHit) with { Victim = thrower });
         throws.Run(world);
@@ -148,7 +148,7 @@ public sealed class CapsuleThrowHoldTests
         var (world, throws, thrower, beast) = Scene(away: 100);
         using var _ = world;
 
-        throws.Take(world, new ThrowCapsuleCommand([thrower], beast));
+        throws.Take(world, new ThrowCapsuleCommand([thrower], beast) { Tick = world.Tick });
         throws.Run(world);
         throws.Observe(default(CombatHit) with { Victim = thrower });
         throws.Run(world);
@@ -166,7 +166,7 @@ public sealed class CapsuleThrowHoldTests
         var (world, throws, thrower, beast) = Scene(away: 2000);
         using var _ = world;
 
-        throws.Take(world, new ThrowCapsuleCommand([thrower], beast));
+        throws.Take(world, new ThrowCapsuleCommand([thrower], beast) { Tick = world.Tick });
         throws.Run(world);
         Assert.NotNull(Cold(world, thrower).OrderQueue.Front);
         world.GiveOrder(thrower, TaskType.MoveCusOrdered, point: BeastAt + new Vector3(-3000, 0, 0));
