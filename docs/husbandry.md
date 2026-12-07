@@ -94,14 +94,16 @@ kept in a pen behind the bar, and every animal pack.
 ## Training
 
 Animals learn six skills, each a mod skill in the stats window (`husbandry.fetch`, `.guard`, `.hunt`, `.scout`, `.pack`, `.tieup`; labels
-"Beast: ..."), 0 until trained. A skill is **unlocked at 10**; below that the animal refuses the work that needs it: it keeps the job and stands
+"Beast: ..."), 0 until trained. They and Animal Handling are listed together at the foot of the stats window's Thievery column
+(`AnimalSkills.Column`), under their own "-Beasts-" heading where Meitou has skill groups (`ModSkill.Group`, set by reflection so older Meitou
+still loads the mod). A skill is **unlocked at 10**; below that the animal refuses the work that needs it: it keeps the job and stands
 idle on it, floating "Needs Fetch 10: train it at a Training Post" at each game hour mark (`AnimalWork.Refused`). The job stays so a mod that
 hands jobs out, such as Fiefdom 0.5.0's town animals (its Work tab lists every animal job offer, the Training Post's **Train: <skill>** among
 them), does not loop on the refusal. Skills train on the game's curve (`ModSkill.Gain`), are saved and hashed by the engine with the character.
 The **Animal Husbandry** research also unlocks the three buildings: Training Post `30-Husbandry.mod` (a storage for 20 Raw Meat, functionality `41-`), Pet Station `31-` (no
 function), Bone Pile `32-` (a Raw Meat machine, below). Each wears its own model when the deployed data has it, else a game building's (the stand-in):
 Training Post on Training Dummy, else Prisoner Pole; Pet Station on Bedroll, else Prisoner Pole; Bone Pile on Wooden Barrel, else Storage:
-General. Build cost always comes from the stand-in (`TrainingData`). Checked once a game second; a job on a building
+General, else Prisoner Pole. Build cost always comes from the stand-in (`TrainingData`). Checked once a game second; a job on a building
 that is gone or not the player's comes off.
 
 Own models: `Husbandry/Structures/training-post.glb`, `pet-station.glb`, `bone-pile.glb`, each with a `.json` (`research` `none`, so only the
