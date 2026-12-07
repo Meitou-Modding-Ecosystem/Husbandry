@@ -6,8 +6,8 @@ using Meitou.Simulation.Population;
 namespace Husbandry;
 
 /// <summary>
-/// Breeding at the posts (docs/husbandry.md "Breeding"). Hitched adults of one race at one post pair up: a female and a male there that are both
-/// off cooldown try for a pup, and the try puts both on cooldown for <see cref="HusbandrySettings.DaysBetweenTries"/> game days. The cooldown is
+/// Breeding at the posts (docs/husbandry.md "Breeding"). Hitched adults of one race at one post pair up: a female and a male standing in its pen
+/// (Animal Behaviors' pen radius) that are both off cooldown try for a pup, and the try puts both on cooldown for <see cref="HusbandrySettings.DaysBetweenTries"/> game days. The cooldown is
 /// each animal's own and keeps running whatever it does: knocked out, unhitched, at another post or fighting. The chance follows the hungrier of
 /// the pair. A pup is born beside the mother: her record, aged <see cref="NewbornAge"/>, in her squad, hitched to her post when it has room
 /// (Animal Behaviors' hitch capacity), else left unhitched with a warning.
@@ -40,15 +40,16 @@ public sealed class Breeding(RngPurpose purpose, IAnimalState animals, AnimalReg
     public List<string> Recent { get; } = [];
 
     /// <summary>
-    /// One pass over the hitched animals: ended cooldowns dropped, then every ready pair tries (all pairs when <paramref name="now"/>). Serial step.
+    /// One pass over the hitched animals: ended cooldowns dropped, then every ready pair in its post's pen of <paramref name="penRadius"/> tries
+    /// (all pairs there, cooldowns or not, when <paramref name="now"/>). Serial step.
     /// </summary>
-    public void Run(World world, List<Hitched> hitched, HusbandrySettings settings, PopulationSystem? population, bool now)
+    public void Run(World world, List<Hitched> hitched, HusbandrySettings settings, PopulationSystem? population, bool now, float penRadius)
     {
         double hours = world.GameHours;
         foreach (uint done in ReadyAt.Where(e => e.Value <= hours).Select(e => e.Key).ToList()) ReadyAt.Remove(done);
 
         double period = settings.DaysBetweenTries * 24.0;
-        foreach (var group in Groups(hitched))
+        foreach (var group in Groups(world, hitched, penRadius))
         {
             var females = Breeders(group, female: true);
             var males = Breeders(group, female: false);
@@ -91,13 +92,28 @@ public sealed class Breeding(RngPurpose purpose, IAnimalState animals, AnimalReg
     }
 
     /// <summary>
-    /// The adults that can breed (of a race that supports it: docs/husbandry.md "Supported animals"), grouped by post and race.
+    /// The adults that can breed (of a race that supports it: docs/husbandry.md "Supported animals") standing in their post's pen, grouped by post
+    /// and race. A hitched animal away from its post (following its squad on the road) does not breed: its pup would be born far from the post
+    /// and walk there alone (Husbandry #175).
     /// </summary>
-    IEnumerable<List<Hitched>> Groups(List<Hitched> hitched) =>
+    IEnumerable<List<Hitched>> Groups(World world, List<Hitched> hitched, float penRadius) =>
         hitched
-            .Where(h => registry.Supports(h.Cold, AnimalSupport.Breeding) && Hitches.Adult(h.Cold) && h.Cold.PortraitSerial is not null && !Hitches.Down(h.Cold))
+            .Where(h => CanBreed(h) && InPen(world.Characters.Next[h.Slot].Position, h.Post.Position, penRadius))
             .GroupBy(h => (h.Post.Id, h.Cold.Race!.StringId))
             .Select(g => g.ToList());
+
+    /// <summary>
+    /// Whether a hitched animal may try: a supported race, adult, with a portrait serial, and up.
+    /// </summary>
+    bool CanBreed(Hitched h) =>
+        registry.Supports(h.Cold, AnimalSupport.Breeding) && Hitches.Adult(h.Cold) && h.Cold.PortraitSerial is not null && !Hitches.Down(h.Cold);
+
+    /// <summary>
+    /// Whether a spot lies in the pen of a post at <paramref name="post"/>: within <paramref name="penRadius"/> on the ground plane, as the pen
+    /// measures (Animal Behaviors' <c>Pens</c>).
+    /// </summary>
+    public static bool InPen(Vector3 at, Vector3 post, float penRadius) =>
+        Vector2.Distance(new Vector2(at.X, at.Z), new Vector2(post.X, post.Z)) <= penRadius;
 
     /// <summary>
     /// The chance in percent for the hungrier parent's hunger.

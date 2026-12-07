@@ -266,7 +266,7 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         if (!_breedNow && world.Tick % BreedEveryTicks != 0) return;
 
         var hitched = Hitches.All(world);
-        if (settings.Breeding) _breeding.Run(world, hitched, settings, _population, _breedNow);
+        if (settings.Breeding) _breeding.Run(world, hitched, settings, _population, _breedNow, _pens.PenRadius);
         _breedNow = false;
         _view = Describe(world, hitched);
     }
