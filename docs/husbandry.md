@@ -38,7 +38,8 @@ seventh away with "This post is full (6 animals)" over it.
   sold as (written to the framework's set sexes).
 - **Same kind**: same RACE. Pack Beast and Garru share Garru; Domesticated Bull and Pack / Wild Bull are different races. Only races that
   support breeding (Supported animals) breed: by default not robots (Iron and Security Spiders, the Cleanser).
-- **Tries**: a hitched adult female and an adult male of her race hitched to the same post try whenever both are off cooldown; each female
+- **Tries**: a hitched adult female and an adult male of her race hitched to the same post try whenever both stand in its pen (Animal
+  Behaviors' **Pen radius**) and are off cooldown; hitched animals following their squad away from the post do not try; each female
   in turn takes the best-fed free male. A try puts both on a cooldown of **Days between tries** (default 3) game days. The cooldown is each
   animal's own and keeps running whatever it does (knocked out, carried, unhitched, at another post, fighting); only the try needs the post,
   and an animal down at that moment waits. The chance follows the hungrier of the two: hunger 2 or more (well fed) 50 %, 1 to 2 (hungry)

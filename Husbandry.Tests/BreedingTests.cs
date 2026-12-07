@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Husbandry.Tests;
 
 /// <summary>
@@ -69,5 +71,22 @@ public sealed class BreedingTests
         var pairs = Breeding.Match([B(0, 1)], [B(1, 2)], null);
 
         Assert.Equal(new List<(int, int)> { (0, 0) }, pairs);
+    }
+
+    /// <summary>
+    /// An animal inside the pen counts, one on the road beyond it does not, and height is ignored as the pen ignores it. Catches hitched parents
+    /// breeding while they follow the squad, whose pup is then born far from the post and walks there alone (Husbandry #175).
+    /// </summary>
+    [Theory]
+    [InlineData(0f, 0f, 0f, true)]
+    [InlineData(60f, 300f, 80f, true)]
+    [InlineData(100f, 0f, 0f, true)]
+    [InlineData(100.5f, 0f, 0f, false)]
+    [InlineData(4000f, 0f, -2500f, false)]
+    public void Only_animals_in_the_pen_try(float dx, float dy, float dz, bool inPen)
+    {
+        var post = new Vector3(13325, 1033, 64575);
+
+        Assert.Equal(inPen, Breeding.InPen(post + new Vector3(dx, dy, dz), post, 100));
     }
 }
