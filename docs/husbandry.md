@@ -223,9 +223,11 @@ build cost (3 Iron Plates) and power draw (5), and is that bench when the import
   Capsule**: the first selected character holding an
   empty capsule walks to within 300 units (30 m) of it (a move order, renewed every 2 s), stops (a move order to where it stands) and plays
   the throw: the clip is 1.7 s, the hand lets go 0.9 s in and the capsule flies at 300 units a second (`CapsuleThrows.LandAt`). Each tick until
-  the clip has ended and the capsule has landed the thrower is turned to face the beast (`CharacterHot.Yaw`). Before the landing, another
-  order (a new order in hand, or a goal more than 5 units from where it stopped) or a hit on the thrower (`ICombatHitObserver`) interrupts the
-  throw: it fails with "Throw interrupted" and the capsule is kept. In flight a red streak runs from the hand (`CapsuleThrows.Hand`, in the
+  the clip has ended and the capsule has landed the thrower is turned to face the beast (`CharacterHot.Yaw`). Before the landing, only the
+  player's order (an order in hand that is not the throw's own walk, or in the throw a goal more than 5 units from where it stopped) or a hit on
+  the thrower (`ICombatHitObserver`), on the walk or in the throw, interrupts it: it fails with "Throw interrupted" and the capsule is kept.
+  Until the throw is over the thrower's jobs and goals weigh 0 (`CapsuleThrows.Desire`, a chooser desire filter), so First Aid or another job
+  can't take it off the throw (#177). In flight a red streak runs from the hand (`CapsuleThrows.Hand`, in the
   thrower's frame) to the beast on an arc a fifth of the distance high (`CapsuleFlights`: one small puff of `Poison_Gas_White` tinted red a
   tick, from `AddFrame`; display only: the engine has no way for a mod to draw a flying item). On landing it catches as above, except for a beast
   not the player's 20% of the time (`BreakFreeChance`, rolled from the world seed, the beast and the tick; the player's own never break free): the beast breaks free, its KO timer ends and its vital parts

@@ -232,6 +232,7 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     public void Register(ChooserRegistry chooser)
     {
         chooser.Jobs(Trainers.Type, _trainers);
+        chooser.DesireFilter(_throws);
         foreach (var type in AnimalJobTypes(_registry)) chooser.Jobs(type, _animalJobs);
     }
 
