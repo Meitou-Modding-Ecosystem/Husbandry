@@ -124,9 +124,8 @@ small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post
   and stands idle, floating "A <race> can't learn <skill>" at each game hour mark (Supported animals). A post takes **one animal**: the first
   sent keeps it while it trains there; another sent to it waits on the job, floating "This Training Post already has an animal" each game
   hour, and takes the post once the first leaves (`TrainingPost.Choose`; not saved,
-  so after a load the first in slot order keeps it). Only an animal **working** the job is in training (`TrainingPost.Working`): one whose
-  jobs switch is off, or that works another job of its list, is released (its place, pen, panel row and trainer go; a job task it still stood
-  on ends) until it is back on the job. Without a trainer the animal keeps to a pen round the post as a hitched one does (Animal
+  so after a load the first in slot order keeps it). Only an animal **working** the job is in training (Working, below): a released one gives
+  up its place, pen, panel row and trainer until it is back on the job. Without a trainer the animal keeps to a pen round the post as a hitched one does (Animal
   Behaviors' Pen radius and Grazing); while one works the post it stops grazing and, when free of the player's orders, walks to its spot
   30 units in front of the post and 20 to its right (`Trainers.PupilSpot`). It learns only while it and its trainer both stand within
   **50 units (5 m)** of the post (`Trainers.LessonReach`, `Lesson.Ready`).
@@ -178,6 +177,12 @@ Hunt job on a finished building of the player's, stands on that job's task (an I
 orders, which take over and hand back. On an engine whose HUD Goal line names a running mod job (upstream VlcekM/MeitouClient#1672, fork
 MeitouClientSandbox#137), the animal reads the job's name, e.g. "Training Fetch" or "Hunting", instead of Aimless; the trainer reads "Training
 animals" there too. A dependent's training type is that mod's claim, so its animals keep the old line.
+
+**Working** (`AnimalWork.Working`): the training, Fetch, Guard and Hunt jobs are work round the base. An animal works one only while its jobs
+switch is on and it stands on no other job of its list (a Bodyguard or Staying close, which run with the switch off, or a job higher in the
+list). Otherwise it is released (`AnimalWork.Release`): no pen, lesson, trip or Guard bonus, a job task it still stood on ends, and so does the
+job's last walk while that is its only order (a move of the player's is left alone); it is decided again at once and follows, bodyguards or
+does the rest of its list. It takes the job up again once back on it.
 
 **Hunger**: a hungry animal (stomach empty, hunger below 2 of 3, `AnimalWork.HungryBelow`; the game's 243 Getting food and 259 food on the
 ground weigh from 2.5, engine `FeedSystem.HungryBelow`, but an animal that eats a little at a time hovers round 2.5 for hours, so the jobs give

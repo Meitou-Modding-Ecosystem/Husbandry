@@ -288,7 +288,7 @@ public sealed class Trainers(AnimalRegistry registry, Func<string> meat) : IJobS
         world.Characters.Cold(slot)?.Running is { Source: TaskSource.Job, Row: Type } run && run.Job == k;
 
     /// <summary>
-    /// Whether a living animal of the player's holds a training job on the post and works it now (<see cref="TrainingPost.Working"/>; a read:
+    /// Whether a living animal of the player's holds a training job on the post and works it now (<see cref="AnimalWork.Working"/>; a read:
     /// <see cref="AnimalWork.Holders"/> changes job lists).
     /// </summary>
     bool HasPupils(World world, BuildSite post)
@@ -297,7 +297,7 @@ public sealed class Trainers(AnimalRegistry registry, Func<string> meat) : IJobS
         for (int s = 0; s < table.HighWater; s++)
         {
             if (!table.Next[s].Alive || table.Cold(s) is not { IsPlayer: true, DiedTick: < 0 } cold || !SquadRegistry.IsAnimal(cold)) continue;
-            if (cold.Jobs.Any(j => j.Site == post.Id && registry.TrainingTypes.Contains(j.Type) && TrainingPost.Working(cold, j.Type, post.Id))) return true;
+            if (cold.Jobs.Any(j => j.Site == post.Id && registry.TrainingTypes.Contains(j.Type) && AnimalWork.Working(cold, j.Type, post.Id))) return true;
         }
 
         return false;
