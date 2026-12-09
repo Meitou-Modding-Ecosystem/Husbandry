@@ -1,7 +1,9 @@
 using AnimalBehaviors;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation;
+using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Player;
 using Meitou.Simulation.Production;
 
 namespace Husbandry.Training;
@@ -83,20 +85,51 @@ public static class TrainingPost
     }
 
     /// <summary>
-    /// The animals holding a training job with a known skill that they may learn, in slot order (one that may not keeps the job and is told at
-    /// each game hour mark, <see cref="Refused"/>).
+    /// The animals working a training job with a known skill that they may learn, in slot order (one that may not keeps the job and is told at
+    /// each game hour mark, <see cref="Refused"/>; one not working it now is released, <see cref="Release"/>).
     /// </summary>
     static List<(Worker Worker, TrainableSkill Skill)> Learners(World world, AnimalRegistry registry, bool hourMark)
     {
         var learners = new List<(Worker, TrainableSkill)>();
         foreach (var w in AnimalWork.Holders(world, registry.TrainingTypes))
         {
+            if (!Working(w.Cold, w.Type, w.Site.Id))
+            {
+                Release(world, w);
+                continue;
+            }
+
             if (registry.SkillOf(w.Type) is not { } skill || Refused(world, registry, w, skill, hourMark)) continue;
 
             learners.Add((w, skill));
         }
 
         return learners;
+    }
+
+    /// <summary>
+    /// Whether an animal works its training job of <paramref name="type"/> on post <paramref name="post"/> now (Husbandry #181): its jobs switch
+    /// is on (a training job does not run with it off, engine <c>PermaJobs.IgnoresSwitch</c>) and it does not stand on another job of its list.
+    /// One that does not is no longer in training there: it gives up the post's one place, its pen, its row on the building panel and its trainer,
+    /// and takes them up again when it goes back to the job.
+    /// </summary>
+    public static bool Working(CharacterCold cold, TaskType type, string post)
+    {
+        if ((cold.Orders & CharacterOrders.Jobs) == 0) return false;
+        if (cold.Running is not { Source: TaskSource.Job } run || (uint)run.Job >= (uint)cold.Jobs.Count) return true;
+
+        return cold.Jobs[run.Job] is { } job && job.Type == type && job.Site == post;
+    }
+
+    /// <summary>
+    /// Releases an animal no longer working its training job: the job's task it still stands on (the jobs switch turned off under it) ends, so
+    /// its Goal line no longer names the job and it is decided again.
+    /// </summary>
+    static void Release(World world, Worker w)
+    {
+        if (w.Cold.Running is not { Source: TaskSource.Job } run || run.Row != w.Type || run.Site != w.Site.Id) return;
+
+        TaskStart.End(world, w.Slot, TaskEnd.Stopped);
     }
 
     /// <summary>

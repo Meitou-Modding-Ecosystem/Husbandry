@@ -12,6 +12,7 @@ using Meitou.Simulation.Combat;
 using Meitou.Simulation.Construction;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Player;
 using Meitou.Simulation.Production;
 
 namespace Husbandry.Tests;
@@ -231,6 +232,80 @@ public sealed class TrainingLessonTests
         var move = drills.Move(world, trainer, world.Tick);
         Assert.NotNull(move);
         Assert.Same(advanced ? skilled : basic, move.Value.Technique);
+    }
+
+    /// <summary>
+    /// An animal whose jobs switch is off is released from the post: no lesson, nothing learnt, the job's task it stood on ends and the trainer's
+    /// job no longer runs. Catches an animal still counted as in training with its jobs off (Husbandry #181).
+    /// </summary>
+    [Fact]
+    public void An_animal_with_its_jobs_off_is_released_from_the_post()
+    {
+        using var world = Empty();
+        var post = Post(world, Quaternion.Identity);
+        var registry = Registry();
+        var trainer = Trainer(world, post, Trainers.TrainerSpot(world, post));
+        var animal = Animal(world, post, Trainers.PupilSpot(world, post));
+        var cold = Cold(world, animal);
+        cold.Running = new RunningTask(CharacterTask.Idle, TrainType, TaskSource.Job, 0, CharacterId.None, post.Id, 0);
+        cold.Orders &= ~CharacterOrders.Jobs;
+
+        var lessons = Run(world, registry);
+
+        Assert.Empty(lessons);
+        Assert.Null(cold.Running);
+        Assert.Equal(Skill.Start, AnimalSkills.Level(cold, Skill));
+        Assert.False(new Trainers(registry, () => "").CanRun(world, Slot(world, trainer), 0).Can);
+    }
+
+    /// <summary>
+    /// With its jobs switch back on the animal takes its place at the post again and learns. Catches a release that sticks.
+    /// </summary>
+    [Fact]
+    public void An_animal_whose_jobs_come_back_on_trains_again()
+    {
+        using var world = Empty();
+        var post = Post(world, Quaternion.Identity);
+        var registry = Registry();
+        var trainer = Trainer(world, post, Trainers.TrainerSpot(world, post));
+        var animal = Animal(world, post, Trainers.PupilSpot(world, post));
+        var cold = Cold(world, animal);
+        cold.Orders &= ~CharacterOrders.Jobs;
+        Run(world, registry);
+
+        cold.Orders |= CharacterOrders.Jobs;
+        var lesson = Assert.Single(Run(world, registry));
+
+        Assert.True(lesson.Ready);
+        Assert.True(AnimalSkills.Level(cold, Skill) > Skill.Start);
+        Assert.True(new Trainers(registry, () => "").CanRun(world, Slot(world, trainer), 0).Can);
+    }
+
+    /// <summary>
+    /// An animal working another job of its list is released from the post, and the next animal sent there takes its place and learns. Catches
+    /// an animal off on other work holding the post's one place (Husbandry #181).
+    /// </summary>
+    [Fact]
+    public void An_animal_working_another_job_gives_up_the_post()
+    {
+        using var world = Empty();
+        var post = Post(world, Quaternion.Identity);
+        var registry = Registry();
+        Trainer(world, post, Trainers.TrainerSpot(world, post));
+        var busy = Animal(world, post, Trainers.PupilSpot(world, post));
+        var next = Animal(world, post, Trainers.PupilSpot(world, post));
+        var cold = Cold(world, busy);
+        const TaskType other = (TaskType)4520;
+        cold.Jobs.Insert(0, new PermaJob(other, "store"));
+        var running = new RunningTask(CharacterTask.Idle, other, TaskSource.Job, 0, CharacterId.None, "store", 0);
+        cold.Running = running;
+
+        var lesson = Assert.Single(Run(world, registry));
+
+        Assert.Equal(Slot(world, next), lesson.Animal.Slot);
+        Assert.True(lesson.Ready);
+        Assert.Same(running, cold.Running);
+        Assert.Equal(Skill.Start, AnimalSkills.Level(cold, Skill));
     }
 
     /// <summary>
