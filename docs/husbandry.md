@@ -124,7 +124,9 @@ small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post
   and stands idle, floating "A <race> can't learn <skill>" at each game hour mark (Supported animals). A post takes **one animal**: the first
   sent keeps it while it trains there; another sent to it waits on the job, floating "This Training Post already has an animal" each game
   hour, and takes the post once the first leaves (`TrainingPost.Choose`; not saved,
-  so after a load the first in slot order keeps it). Without a trainer the animal keeps to a pen round the post as a hitched one does (Animal
+  so after a load the first in slot order keeps it). Only an animal **working** the job is in training (`TrainingPost.Working`): one whose
+  jobs switch is off, or that works another job of its list, is released (its place, pen, panel row and trainer go; a job task it still stood
+  on ends) until it is back on the job. Without a trainer the animal keeps to a pen round the post as a hitched one does (Animal
   Behaviors' Pen radius and Grazing); while one works the post it stops grazing and, when free of the player's orders, walks to its spot
   30 units in front of the post and 20 to its right (`Trainers.PupilSpot`). It learns only while it and its trainer both stand within
   **50 units (5 m)** of the post (`Trainers.LessonReach`, `Lesson.Ready`).
