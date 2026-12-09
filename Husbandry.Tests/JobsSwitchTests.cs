@@ -23,7 +23,8 @@ namespace Husbandry.Tests;
 public sealed class JobsSwitchTests
 {
     /// <summary>
-    /// A guard at its Pet Station gets the Guard bonus with its jobs on and none with them off. Catches a guard still guarding with its jobs off.
+    /// A guard at its Pet Station guards (and learns Guard by the hour) with its jobs on and not with them off. Catches a guard still guarding with
+    /// its jobs off.
     /// </summary>
     [Theory]
     [InlineData(true)]
@@ -39,7 +40,7 @@ public sealed class JobsSwitchTests
 
         Guarding.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose, 1);
 
-        Assert.Equal(jobs, AnimalSkills.Guarding.On(world, world.Characters.IdOf(slot)) is not null);
+        Assert.Equal(jobs, AnimalSkills.Level(cold, AnimalSkills.Guard) > AnimalSkills.Unlocked);
     }
 
     /// <summary>
