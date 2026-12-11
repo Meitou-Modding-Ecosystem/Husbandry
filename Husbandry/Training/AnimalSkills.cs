@@ -42,7 +42,7 @@ public static class AnimalSkills
     /// Hunt: roams from a Bone Pile and brings meat back (<see cref="Hunting"/>).
     /// </summary>
     public static readonly ModSkill Hunt = Skill("husbandry.hunt", "Beast: Hunt", Column,
-        "Works a Bone Pile: roams up to 12000 units from it and comes back with raw meat, more and more often as it learns.", "Hunting");
+        "Works a Bone Pile: hunts just past the edge of its outpost and comes back with raw meat, more and more often as it learns.", "Hunting");
 
     /// <summary>
     /// Scout: may sneak, and sneaks better (<see cref="PassiveSkills"/>).

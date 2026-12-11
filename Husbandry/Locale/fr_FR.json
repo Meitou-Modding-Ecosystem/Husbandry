@@ -61,7 +61,7 @@
   "{1} has given birth to a pup at the hitching post.": "{1} a mis bas au poteau d’attache.",
   "Carries goods from your machines to a storage, in its pack. Give it the Fetch job on a storage.": "Transporte dans son sac les produits des machines jusqu’au dépôt. Assignez-lui le transport depuis un dépôt.",
   "Lives at a Pet Station and fights harder near it (+30 attack and defence within 2000 units).": "Vit au poste de garde animal. Dans un rayon de 2 000 unités, gagne +30 en attaque et en défense.",
-  "Works a Bone Pile: roams up to 12000 units from it and comes back with raw meat, more and more often as it learns.": "Chasse depuis le tas d’os dans un rayon de 12 000 unités et rapporte de la viande crue de plus en plus souvent avec l’expérience.",
+  "Works a Bone Pile: hunts just past the edge of its outpost and comes back with raw meat, more and more often as it learns.": "Chasse depuis le tas d’os juste au-delà des limites de son avant-poste et rapporte de la viande crue de plus en plus souvent avec l’expérience.",
   "Lets the animal sneak (untrained animals stop sneaking at once), with up to +30 stealth.": "Permet à l’animal de se déplacer furtivement, avec jusqu’à +30 en furtivité. Sans dressage, il cesse aussitôt de se faufiler.",
   "Up to +30 strength, so it carries more and slows less under a load.": "Jusqu’à +30 en force pour porter davantage et moins ralentir sous la charge.",
   "Its hits may knock the foe down for up to 2 seconds; the chance and the time grow with the skill.": "Ses coups peuvent renverser l’adversaire jusqu’à 2 secondes. Les chances et la durée augmentent avec le niveau.",

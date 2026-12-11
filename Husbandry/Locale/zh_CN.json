@@ -61,7 +61,7 @@
   "{1} has given birth to a pup at the hitching post.": "{1}在拴兽桩旁产下了幼崽。",
   "Carries goods from your machines to a storage, in its pack. Give it the Fetch job on a storage.": "将机器的产物装进驮包运往仓库。在仓库指派搬运工作。",
   "Lives at a Pet Station and fights harder near it (+30 attack and defence within 2000 units).": "住在守卫兽岗哨，在2000单位范围内攻击和防御各增加30。",
-  "Works a Bone Pile: roams up to 12000 units from it and comes back with raw meat, more and more often as it learns.": "以骨堆为据点，最远游荡12000单位并带回生肉。技能越高，带回的次数越多。",
+  "Works a Bone Pile: hunts just past the edge of its outpost and comes back with raw meat, more and more often as it learns.": "以骨堆为据点，在据点边界外不远处狩猎并带回生肉。技能越高，带回的次数越多。",
   "Lets the animal sneak (untrained animals stop sneaking at once), with up to +30 stealth.": "让动物可以潜行，潜行加成最高为30。未受训的动物会立即退出潜行。",
   "Up to +30 strength, so it carries more and slows less under a load.": "力量最多增加30，提高载重并减轻负重造成的减速。",
   "Its hits may knock the foe down for up to 2 seconds; the chance and the time grow with the skill.": "攻击有几率将敌人击倒最多2秒。几率和持续时间随技能提升。",
