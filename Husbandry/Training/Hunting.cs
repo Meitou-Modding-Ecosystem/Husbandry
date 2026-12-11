@@ -3,6 +3,7 @@ using AnimalBehaviors;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation;
+using Meitou.Simulation.Construction;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Production;
@@ -40,9 +41,22 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
     public const string Name = "Hunting";
 
     /// <summary>
-    /// How far from its pile a hunt goes at most, in game units (1200 m), and at least.
+    /// How far past its outpost's edge a hunt goes at most, in game units: 30 m (Husbandry #190).
     /// </summary>
-    public const float Range = 12000, MinRange = 1500;
+    public const float Margin = 300;
+
+    /// <summary>
+    /// How far from its pile a hunt goes at most, in game units: just past the edge of the player outpost the pile stands in, its radius plus
+    /// <see cref="Margin"/>. An outpost's radius is its farthest building plus 20 m, at least 125 m (engine <c>TownRefit</c>,
+    /// <see cref="ConstructionSystem.TownRadiusStart"/>); a pile in no outpost takes that 125 m.
+    /// </summary>
+    public static float Range(World world, BuildSite pile) =>
+        (world.Buildings.FindTown(pile.Town)?.Radius ?? ConstructionSystem.TownRadiusStart) + Margin;
+
+    /// <summary>
+    /// How far from its pile a hunt goes at least: half of <see cref="Range"/>.
+    /// </summary>
+    public static float MinRange(World world, BuildSite pile) => Range(world, pile) / 2;
 
     /// <summary>
     /// The meat: the game's "Raw Meat" ITEM, found by name.
@@ -203,7 +217,7 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
     (Leg, double)? Out(World world, Worker w, RngPurpose purpose)
     {
         ulong roll = Rng.Hash(world.Seed, w.Cold.PortraitSerial ?? (ulong)w.Slot, purpose, (ulong)world.Tick);
-        if (AnimalWork.Spot(world, w.Site.Position, MinRange, Range, roll) is not { } goal) return null;
+        if (AnimalWork.Spot(world, w.Site.Position, MinRange(world, w.Site), Range(world, w.Site), roll) is not { } goal) return null;
 
         AnimalWork.Walk(world, w.Slot, goal);
         return (Leg.Out, world.GameHours + LegHours);

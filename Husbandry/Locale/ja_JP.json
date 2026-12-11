@@ -61,7 +61,7 @@
   "{1} has given birth to a pup at the hitching post.": "つなぎ柱で{1}に子が生まれた。",
   "Carries goods from your machines to a storage, in its pack. Give it the Fetch job on a storage.": "機械の生産物を荷袋に入れて倉庫へ運ぶ。倉庫で運搬の仕事を割り当てよう。",
   "Lives at a Pet Station and fights harder near it (+30 attack and defence within 2000 units).": "番獣の持ち場に住み、半径2000単位以内では攻撃と防御が30上がる。",
-  "Works a Bone Pile: roams up to 12000 units from it and comes back with raw meat, more and more often as it learns.": "骨の山から最大12000単位まで出かけ、生肉を持ち帰る。上達するほど頻度が増す。",
+  "Works a Bone Pile: hunts just past the edge of its outpost and comes back with raw meat, more and more often as it learns.": "骨の山から拠点のすぐ外まで出かけ、生肉を持ち帰る。上達するほど頻度が増す。",
   "Lets the animal sneak (untrained animals stop sneaking at once), with up to +30 stealth.": "動物が隠密行動できるようになり、隠密に最大+30。未訓練の動物はすぐに隠密をやめる。",
   "Up to +30 strength, so it carries more and slows less under a load.": "筋力が最大30上がり、積載量が増え、荷物による減速が軽くなる。",
   "Its hits may knock the foe down for up to 2 seconds; the chance and the time grow with the skill.": "攻撃で敵を最大2秒間転倒させることがある。技能が上がるほど確率と時間が増す。",

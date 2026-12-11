@@ -61,7 +61,7 @@
   "{1} has given birth to a pup at the hitching post.": "매어 두는 말뚝에서 {1}의 새끼가 태어났다.",
   "Carries goods from your machines to a storage, in its pack. Give it the Fetch job on a storage.": "기계의 생산품을 짐가방에 넣어 저장고로 운반한다. 저장고에서 운반 임무를 배정하자.",
   "Lives at a Pet Station and fights harder near it (+30 attack and defence within 2000 units).": "경비 동물 초소에 살며 2000단위 이내에서 공격과 방어가 30 오른다.",
-  "Works a Bone Pile: roams up to 12000 units from it and comes back with raw meat, more and more often as it learns.": "뼈 무더기에서 최대 12000단위까지 나가 생고기를 가져온다. 숙련될수록 더 자주 돌아온다.",
+  "Works a Bone Pile: hunts just past the edge of its outpost and comes back with raw meat, more and more often as it learns.": "뼈 무더기에서 거점 경계 바로 바깥까지 나가 생고기를 가져온다. 숙련될수록 더 자주 돌아온다.",
   "Lets the animal sneak (untrained animals stop sneaking at once), with up to +30 stealth.": "동물이 은신할 수 있게 되며 은신이 최대 30 오른다. 훈련받지 않은 동물은 즉시 은신을 푼다.",
   "Up to +30 strength, so it carries more and slows less under a load.": "힘이 최대 30 올라 더 많이 나를 수 있고 짐을 져도 속도가 덜 줄어든다.",
   "Its hits may knock the foe down for up to 2 seconds; the chance and the time grow with the skill.": "공격이 적을 최대 2초간 넘어뜨릴 수 있다. 숙련도에 따라 확률과 시간이 증가한다.",

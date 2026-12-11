@@ -156,7 +156,9 @@ small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post
 - **Guard** (job 4521 "Guarding", **Guard here** on the Pet Station): the animal keeps to a pen round the station and, while within 2000 units
   of it (200 m), has the status effect **Guarding home** (+30 melee attack and defence). It trains 0.2 a game hour there, 2 in a fight.
 - **Hunt** (job 4522 "Hunting", **Hunt from here** on the Bone Pile): the animal rests in a pen round the pile, then runs to a walkable spot
-  1500 to 12000 units away (1200 m), turns back on arrival or after 2 game hours, and drops raw meat (the game's ITEM named "Raw Meat"; one
+  just past the edge of the player outpost the pile stands in: at most its radius plus 30 m, at least half that (`Hunting.Range`; an
+  outpost's radius is its farthest building plus 20 m, at least 125 m, engine `TownRefit`; a pile in no outpost takes 125 m). It turns back
+  on arrival or after 2 game hours, and drops raw meat (the game's ITEM named "Raw Meat"; one
   piece plus one per 25 Hunt) into the pile's output, on the ground by it what does not fit. It rests 8 game hours at Hunt 10, down to 2 at 100,
   so it is home at least every 12 game hours (`Hunting.CycleHours`). +2 Hunt a hunt.
   The pile has no storage of its own: it is a machine (BUILDING_FUNCTIONALITY `38-`, function 4 refinery, `production mult` 0 so it makes
