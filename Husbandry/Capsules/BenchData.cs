@@ -35,6 +35,11 @@ public static class BenchData
         [("42159-gamedata.base", "Iron Plates", 200), ("2292-gamedata.base", "Leather", 100)];
 
     /// <summary>
+    /// The names the game's Electrical Components may go by.
+    /// </summary>
+    static readonly string[] Electrical = ["Electrical Components", "Electrical Component"];
+
+    /// <summary>
     /// The other capsules' ingredients by record id (by id, else by the first of the names the game has): the Blue Beast Capsule an Iron Plate
     /// and an Electrical Component, the Gold Beast Capsule a Steel Bar and an Electrical Component.
     /// </summary>
@@ -43,11 +48,6 @@ public static class BenchData
         [HusbandryData.BlueCapsule] = [("42159-gamedata.base", ["Iron Plates", "Iron Plate"], 100), ("", Electrical, 100)],
         [HusbandryData.GoldCapsule] = [("", ["Steel Bars", "Steel Bar"], 100), ("", Electrical, 100)],
     };
-
-    /// <summary>
-    /// The names the game's Electrical Components may go by.
-    /// </summary>
-    static readonly string[] Electrical = ["Electrical Components", "Electrical Component"];
 
     /// <summary>
     /// Game hours to make one capsule (an item craft's <c>production time</c>).
