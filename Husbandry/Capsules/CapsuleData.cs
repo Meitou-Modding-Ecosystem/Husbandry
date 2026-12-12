@@ -44,6 +44,17 @@ public static class CapsuleData
     public const int EmptyStack = 5;
 
     /// <summary>
+    /// The ITEM field that makes an item an empty capsule: its capture chance, 0 to 1 (docs/husbandry.md "Beast Capsules"). Any mod's ITEM with
+    /// it catches beasts as the Beast Capsule does, at its own chance.
+    /// </summary>
+    public const string CaptureField = "husbandry capture chance";
+
+    /// <summary>
+    /// The Beast Capsule's capture chance: it fails 40% of the time.
+    /// </summary>
+    public const float CaptureChance = 0.6f;
+
+    /// <summary>
     /// Its text, shown as the tooltip hint.
     /// </summary>
     const string Text = "A lacquered capsule bound with cord. Right-click a knocked-out beast and choose Throw Beast Capsule, or right-click the"
@@ -75,6 +86,7 @@ public static class CapsuleData
         record.Ints["stackable"] = EmptyStack;
         record.Filenames["icon"] = Icon;
         record.Bools["auto icon image"] = false;
+        record.Floats[CaptureField] = CaptureChance;
         if (game.Find(Material) is not null) WearOwnModel(record);
         return record;
     }
@@ -101,7 +113,21 @@ public static class CapsuleData
         record.References.Remove("ingredients");
         record.Ints.Remove("production time");
         record.Floats.Remove("profitability");
+        record.Floats.Remove(CaptureField);
         return record;
+    }
+
+    /// <summary>
+    /// Every empty capsule item's capture chance by record id: each ITEM with <see cref="CaptureField"/>, clamped to 0..1, and the Beast Capsule
+    /// at <see cref="CaptureChance"/> when the data lacks its field.
+    /// </summary>
+    public static Dictionary<string, float> Chances(GameDatabase game)
+    {
+        var chances = game.OfType(FcsRecordType.Item)
+            .Where(r => r.Floats.ContainsKey(CaptureField))
+            .ToDictionary(r => r.StringId, r => Math.Clamp(r.GetFloat(CaptureField), 0, 1), StringComparer.Ordinal);
+        chances.TryAdd(HusbandryData.Capsule, CaptureChance);
+        return chances;
     }
 
     /// <summary>

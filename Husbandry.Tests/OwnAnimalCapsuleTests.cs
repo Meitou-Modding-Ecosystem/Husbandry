@@ -68,7 +68,7 @@ public sealed class OwnAnimalCapsuleTests
     {
         using var world = Empty();
         var capsules = Capsules();
-        var throws = new CapsuleThrows(capsules, HusbandryData.Capsule, null, Sexes.Purpose);
+        var throws = new CapsuleThrows(capsules, null);
         var own = Spawn(world, animal: true, player: true);
         var cold = Cold(world, own);
         cold.Inventory = new Inventory();
@@ -91,7 +91,7 @@ public sealed class OwnAnimalCapsuleTests
     {
         using var world = Empty();
         var capsules = Capsules();
-        var throws = new CapsuleThrows(capsules, HusbandryData.Capsule, null, Sexes.Purpose);
+        var throws = new CapsuleThrows(capsules, null);
         var own = Spawn(world, animal: true, player: true);
         var wild = Spawn(world, animal: true, player: false);
 
