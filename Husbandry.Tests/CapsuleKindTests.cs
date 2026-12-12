@@ -13,13 +13,15 @@ public sealed class CapsuleKindTests
     /// <summary>
     /// The game items the records are made from, and the kinds' model materials when <paramref name="withModels"/>.
     /// </summary>
-    static GameDatabase Game(bool withModels)
+    static GameDatabase Game(bool withModels, bool withSteel = true)
     {
         var file = new FcsFile();
+        file.Records.Add(Record("1966-gamedata.base", "Basic Medical Workbench", FcsRecordType.Building));
+        file.Records.Add(Record("2268-gamedata.base", "medical crafting basic", FcsRecordType.BuildingFunctionality));
         file.Records.Add(Record("1-gamedata.base", "Fertiliser", FcsRecordType.Item));
         file.Records.Add(Record("42159-gamedata.base", "Iron Plates", FcsRecordType.Item));
         file.Records.Add(Record("2-gamedata.base", "Electrical Components", FcsRecordType.Item));
-        file.Records.Add(Record("3-gamedata.base", "Steel Bar", FcsRecordType.Item));
+        if (withSteel) file.Records.Add(Record("3-gamedata.base", "Steel Bars", FcsRecordType.Item));
         file.Records.Add(Record("4-gamedata.base", "Book", FcsRecordType.Item));
         file.Records.Add(Record("5-gamedata.base", "Ancient Science Book", FcsRecordType.Item));
         file.Records.Add(Record("6-gamedata.base", "Engineering Research", FcsRecordType.Item));
@@ -125,6 +127,42 @@ public sealed class CapsuleKindTests
         Assert.Equal(HusbandryData.AdvancedCapture, preCollapse.References["requirements"].Single().TargetStringId);
         Assert.Equal([("4-gamedata.base", 4), ("6-gamedata.base", 1)], preCollapse.References["cost"].Select(r => (r.TargetStringId, r.Value0)));
         Assert.True(preCollapse.Ints["level"] > advanced.Ints["level"]);
+    }
+
+    /// <summary>
+    /// A game without an ingredient (here Steel Bars, as under a mod that renamed it) still gets its records: that capsule has no recipe and the
+    /// bench doesn't list it, the others are unchanged. Catches the whole mod failing to load over one missing item.
+    /// </summary>
+    [Fact]
+    public void A_missing_ingredient_leaves_only_that_capsule_uncraftable()
+    {
+        var game = Game(withModels: false, withSteel: false);
+        var gold = CapsuleData.Variant(game, CapsuleData.Build(game), CapsuleData.Gold);
+        var blue = Made(game, CapsuleData.Blue);
+
+        BenchData.AddKindRecipe(game, gold);
+        var bench = BenchData.Build(game).Single(r => r.StringId == BenchData.Work);
+
+        Assert.False(gold.References.ContainsKey("ingredients"));
+        Assert.True(blue.References.ContainsKey("ingredients"));
+        Assert.DoesNotContain(bench.References["item crafts"], r => r.TargetStringId == HusbandryData.GoldCapsule);
+        Assert.Contains(bench.References["item crafts"], r => r.TargetStringId == HusbandryData.BlueCapsule);
+    }
+
+    /// <summary>
+    /// A game without the rarer research book still gets the research, costing only the Books. Catches the mod failing to load over it.
+    /// </summary>
+    [Fact]
+    public void A_missing_research_book_is_left_out_of_the_cost()
+    {
+        var file = new FcsFile();
+        file.Records.Add(Record("4-gamedata.base", "Book", FcsRecordType.Item));
+        var game = new GameDatabase();
+        game.Apply(file, "test.mod");
+
+        var researches = CaptureResearch.Build(game).ToList();
+
+        Assert.All(researches, r => Assert.Equal([("4-gamedata.base", 4)], r.References["cost"].Select(c => (c.TargetStringId, c.Value0))));
     }
 
     /// <summary>

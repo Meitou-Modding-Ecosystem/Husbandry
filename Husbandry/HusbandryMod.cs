@@ -1,5 +1,6 @@
 using System.Numerics;
 using AnimalBehaviors;
+using GutenStructure.WhatsNew;
 using Husbandry.Capsules;
 using Husbandry.Training;
 using Meitou.Data.Fcs;
@@ -112,7 +113,7 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
     {
         _animals = c.Dependency<IAnimalBehaviorsApi>(AnimalBehaviorsMod.Id)
             ?? throw new InvalidOperationException("Husbandry needs Animal Behaviors (animal.behaviors).");
-        c.AddSettings(Settings);
+        WhatsNewWindow.Add(c, c.AddSettings(Settings));
         if (c.Data.Find(HusbandryData.Capsule) is null) c.LogError("Husbandry's records are missing: the data phase did not add them (see the log).");
 
         c.Harmony.PatchAll(typeof(HusbandryMod).Assembly);
