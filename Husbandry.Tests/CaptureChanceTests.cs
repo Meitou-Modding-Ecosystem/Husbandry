@@ -1,3 +1,4 @@
+using System.Numerics;
 using AnimalBehaviors;
 using Husbandry.Capsules;
 using Meitou.Data;
@@ -5,6 +6,8 @@ using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Combat;
+using Meitou.Simulation.Items;
 
 namespace Husbandry.Tests;
 
@@ -106,8 +109,8 @@ public sealed class CaptureChanceTests
 
         Assert.Equal(CapsuleData.CaptureChance, capsules.Chances[HusbandryData.Capsule]);
         Assert.Single(capsules.Chances);
-        Assert.True(capsules.Empty(new Meitou.Simulation.Items.ItemInstance { Record = HusbandryData.Capsule }));
-        Assert.False(capsules.Empty(new Meitou.Simulation.Items.ItemInstance { Record = HusbandryData.FilledCapsule }));
+        Assert.True(capsules.Empty(new ItemInstance { Record = HusbandryData.Capsule }));
+        Assert.False(capsules.Empty(new ItemInstance { Record = HusbandryData.FilledCapsule }));
     }
 
     /// <summary>
@@ -130,6 +133,44 @@ public sealed class CaptureChanceTests
         Assert.Equal(1f, chances["2-spheres.mod"]);
         Assert.False(chances.ContainsKey("3-spheres.mod"));
         Assert.Equal(CapsuleData.CaptureChance, chances[HusbandryData.Capsule]);
+    }
+
+    /// <summary>
+    /// A capsule that fails is used up all the same, and the beast stays in the world, awake. Catches a failed capture that keeps the capsule.
+    /// </summary>
+    [Fact]
+    public void A_failed_capture_uses_up_the_capsule()
+    {
+        using var world = Empty();
+        var capsules = Capsules(new() { ["dud"] = 0 });
+        var user = Spawn(world, "Beep", animal: false, player: true);
+        var beast = Spawn(world, "Grumble", animal: true, player: false);
+        var inventory = new Inventory();
+        var capsule = new ItemInstance { Record = "dud", Quantity = 2 };
+        inventory.Items.Add(capsule);
+
+        world.Characters.TryResolveNext(user, out int userSlot);
+        world.Characters.TryResolveNext(beast, out int beastSlot);
+        capsules.CatchThrown(world, userSlot, capsule, inventory, beastSlot);
+
+        Assert.Equal(1, capsule.Quantity);
+        Assert.True(world.Characters.IsAlive(beast));
+    }
+
+    /// <summary>
+    /// A character at the middle of the map: an animal when <paramref name="animal"/>, the player's when <paramref name="player"/>.
+    /// </summary>
+    static CharacterId Spawn(World world, string name, bool animal, bool player)
+    {
+        var cold = new CharacterCold
+        {
+            Name = name,
+            IsPlayer = player,
+            Race = new RaceData { StringId = "12-gamedata.base", Name = "Gorillo" },
+            Fighter = animal ? new Fighter(null) { IsAnimal = true } : null,
+            Medical = new MedicalState([]),
+        };
+        return world.Characters.Spawn(new CharacterHot { Position = new Vector3(1000, 0, 1000) }, cold, world.Tick);
     }
 
     /// <summary>
