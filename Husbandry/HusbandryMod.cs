@@ -57,6 +57,11 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
     CombatTechnique? _throwMove;
 
     /// <summary>
+    /// Every empty capsule item's capture chance by record id (<see cref="CapsuleData.Chances"/>), read at <see cref="Initialize"/>.
+    /// </summary>
+    Dictionary<string, float>? _capsuleChances;
+
+    /// <summary>
     /// The trainers' drill COMBAT_TECHNIQUE (<see cref="ThrowData.DrillTechnique"/>); null when the data phase did not add it (trainers then only
     /// turn to their animals).
     /// </summary>
@@ -112,7 +117,8 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
 
         c.Harmony.PatchAll(typeof(HusbandryMod).Assembly);
         AddTraining(c);
-        c.AddItemUse(HusbandryData.Capsule, use => _latest?.Capsules.Use(use) ?? false);
+        _capsuleChances = CapsuleData.Chances(c.Data);
+        foreach (string capsule in _capsuleChances.Keys) c.AddItemUse(capsule, use => _latest?.Capsules.Use(use) ?? false);
         c.AddItemUse(HusbandryData.FilledCapsule, use => _latest?.Capsules.Use(use) ?? false);
         _throwMove = c.Data.Find(ThrowData.Technique) is { } move ? CombatTechnique.From(move) : null;
         c.AddCombatMove((world, id, tick) => _latest?.Throws.Move(world, id, tick));
@@ -152,7 +158,8 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
         _registry.Freeze();
         var animals = _animals!.Current ?? throw new InvalidOperationException("Animal Behaviors built no state for this world.");
         return new HusbandrySystem(context, Settings, _animals.Settings, animals, _registry, c.RngPurpose, c.Log, _throwMove,
-            new DrillClip(_drillMove, ThrowData.DrillSeconds), new DrillClip(_advancedMove, ThrowData.AdvancedSeconds), _drillRaces);
+            new DrillClip(_drillMove, ThrowData.DrillSeconds), new DrillClip(_advancedMove, ThrowData.AdvancedSeconds), _drillRaces,
+            _capsuleChances);
     }
 
     /// <summary>

@@ -163,7 +163,7 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     /// </summary>
     public HusbandrySystem(SystemBuildContext context, HusbandrySettings settings, AnimalSettings pens, IAnimalState animals, AnimalRegistry registry,
         RngPurpose purpose, Action<string> log, CombatTechnique? throwMove, DrillClip drill, DrillClip advanced,
-        IReadOnlySet<string> drillRaces)
+        IReadOnlySet<string> drillRaces, IReadOnlyDictionary<string, float>? capsuleChances = null)
     {
         _settings = settings;
         _pens = pens;
@@ -180,8 +180,8 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         _tieUp = new TieUp(purpose);
         _trainers = new Trainers(registry, () => _hunting.MeatId);
         _drills = new TrainingDrills(drill, advanced, drillRaces);
-        _capsules = new CapsuleSystem(_population, _sexes, registry, log);
-        _throws = new CapsuleThrows(_capsules, HusbandryData.Capsule, throwMove, purpose);
+        _capsules = new CapsuleSystem(_population, _sexes, registry, log, capsuleChances, purpose);
+        _throws = new CapsuleThrows(_capsules, throwMove);
     }
 
     /// <summary>

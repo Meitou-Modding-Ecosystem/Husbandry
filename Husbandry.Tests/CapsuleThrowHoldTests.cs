@@ -44,7 +44,7 @@ public sealed class CapsuleThrowHoldTests
     {
         var world = Empty();
         var capsules = new CapsuleSystem(null, new Sexes(), new AnimalRegistry(_ => (AnimalSupport)~0), _ => { });
-        var throws = new CapsuleThrows(capsules, HusbandryData.Capsule, null, Sexes.Purpose);
+        var throws = new CapsuleThrows(capsules, null);
         var beast = Spawn(world, BeastAt, animal: true);
         var thrower = Spawn(world, BeastAt + new Vector3(away, 0, 0), animal: false);
         var cold = Cold(world, thrower);

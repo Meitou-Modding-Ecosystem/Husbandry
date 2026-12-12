@@ -55,6 +55,7 @@ public sealed class CapsuleTests
         empty.Ints["value"] = Capsules.CapsuleData.Price;
         empty.Filenames["icon"] = Capsules.CapsuleData.Icon;
         empty.References["ingredients"] = [new FcsReference("42159-gamedata.base", 200, 0, 0)];
+        empty.Floats[Capsules.CapsuleData.CaptureField] = Capsules.CapsuleData.CaptureChance;
 
         var filled = Capsules.CapsuleData.Filled(empty);
 
@@ -65,6 +66,7 @@ public sealed class CapsuleTests
         Assert.Equal(Capsules.CapsuleData.Price, filled.Ints["value"]);
         Assert.False(filled.References.ContainsKey("ingredients"));
         Assert.False(filled.Ints.ContainsKey("production time"));
+        Assert.False(filled.Floats.ContainsKey(Capsules.CapsuleData.CaptureField));
         Assert.Equal(Capsules.CapsuleData.EmptyStack, empty.Ints["stackable"]);
     }
 

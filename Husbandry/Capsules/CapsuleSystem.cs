@@ -5,6 +5,7 @@ using System.Text;
 using AnimalBehaviors;
 using Husbandry.Training;
 using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Population;
 
@@ -65,11 +66,40 @@ public sealed record BeastView(StoredBeast Beast, bool Out);
 /// next to it): the beast leaves the world and a filled capsule bound to it drops where it lay. Right-clicking the filled capsule calls the beast
 /// out as one of the player's, with the same name, sex, stats, skills and traits; right-clicking it again calls that same beast back in. A capsule
 /// acts at most once per <see cref="SettleTicks"/>, so a second click before the first has settled (or any while paused) does nothing. A filled
-/// capsule's <see cref="ItemInstance.ModTag"/> holds its key; the beasts are saved in the mod's sidecar. Item uses run in the player system's
-/// serial step; the rest in serial steps.
+/// capsule's <see cref="ItemInstance.ModTag"/> holds its key; the beasts are saved in the mod's sidecar. A catch of a beast not the player's
+/// fails at the capsule's chance (<see cref="Chances"/>, <see cref="Escapes"/>). Item uses run in the player system's serial step; the rest in
+/// serial steps.
 /// </summary>
-public sealed class CapsuleSystem(PopulationSystem? population, Sexes sexes, AnimalRegistry registry, Action<string> log)
+/// <param name="chances">
+/// Each empty capsule item's capture chance by record id (<see cref="CapsuleData.Chances"/>); null for the Beast Capsule alone.
+/// </param>
+/// <param name="purpose">
+/// The purpose of the capture rolls.
+/// </param>
+public sealed class CapsuleSystem(
+    PopulationSystem? population,
+    Sexes sexes,
+    AnimalRegistry registry,
+    Action<string> log,
+    IReadOnlyDictionary<string, float>? chances = null,
+    RngPurpose purpose = default)
 {
+    /// <summary>
+    /// The salt of the capture roll.
+    /// </summary>
+    const ulong EscapeSalt = 0xCA75;
+
+    /// <summary>
+    /// What the blood of a beast that breaks free is brought up to, at least: just above where it would stay down.
+    /// </summary>
+    const float FreedBlood = 1;
+
+    /// <summary>
+    /// Each empty capsule item's capture chance (0 to 1) by record id.
+    /// </summary>
+    public IReadOnlyDictionary<string, float> Chances { get; } =
+        chances ?? new Dictionary<string, float> { [HusbandryData.Capsule] = CapsuleData.CaptureChance };
+
     /// <summary>
     /// The start of a filled capsule's tag; its key follows.
     /// </summary>
@@ -120,6 +150,11 @@ public sealed class CapsuleSystem(PopulationSystem? population, Sexes sexes, Ani
     /// Whether a capsule holds a beast: a filled capsule, or an old save's capsule carrying a key.
     /// </summary>
     public static bool Full(ItemInstance capsule) => capsule.Record == HusbandryData.FilledCapsule || Key(capsule.ModTag) is not null;
+
+    /// <summary>
+    /// Whether an item is an empty capsule: one of the capsule items (<see cref="Chances"/>) holding no beast.
+    /// </summary>
+    public bool Empty(ItemInstance item) => Chances.ContainsKey(item.Record) && !Full(item);
 
     /// <summary>
     /// The key a tag holds, or null.
@@ -199,7 +234,7 @@ public sealed class CapsuleSystem(PopulationSystem? population, Sexes sexes, Ani
     {
         if (Target(world, user) is { } target)
         {
-            Put(world, user, capsule, inventory, target);
+            CatchOrFree(world, user, capsule, inventory, target);
             return;
         }
 
@@ -215,8 +250,64 @@ public sealed class CapsuleSystem(PopulationSystem? population, Sexes sexes, Ani
     /// </summary>
     public void CatchThrown(World world, int user, ItemInstance capsule, Inventory inventory, int target)
     {
-        Put(world, user, capsule, inventory, target);
+        CatchOrFree(world, user, capsule, inventory, target);
         Publish();
+    }
+
+    /// <summary>
+    /// Catches the beast (<see cref="Put"/>), unless it escapes (<see cref="Escapes"/>): then it breaks free (<see cref="Free"/>) and the capsule
+    /// is kept.
+    /// </summary>
+    void CatchOrFree(World world, int user, ItemInstance capsule, Inventory inventory, int target)
+    {
+        var table = world.Characters;
+        if (Escapes(world, capsule.Record, table.IdOf(target), table.Cold(target)!)) Free(world, user, target);
+        else Put(world, user, capsule, inventory, target);
+    }
+
+    /// <summary>
+    /// Whether a beast escapes a capsule: one not the player's, at one minus the capsule item's chance (<see cref="Chances"/>), rolled from the
+    /// world's seed, the beast and the tick. The player's own never escape.
+    /// </summary>
+    public bool Escapes(World world, string capsule, CharacterId beast, CharacterCold cold)
+    {
+        if (cold.IsPlayer) return false;
+
+        ulong entity = ((ulong)(uint)beast.Slot << 32) | (uint)beast.Generation;
+        float roll = Rng.Float(Rng.Hash(world.Seed, entity, purpose, EscapeSalt ^ (ulong)world.Tick));
+        return roll >= Chances.GetValueOrDefault(capsule, CapsuleData.CaptureChance);
+    }
+
+    /// <summary>
+    /// The beast breaks free: its knock-out ends, its blood comes up to at least <see cref="FreedBlood"/> and every part is healed to at least half
+    /// its maximum (<see cref="HealToHalf"/>).
+    /// </summary>
+    static void Free(World world, int user, int beast)
+    {
+        var cold = world.Characters.Cold(beast)!;
+        if (cold.Medical is not { } medical) return;
+
+        medical.KoTimer = 0;
+        medical.Blood = Math.Max(medical.Blood, FreedBlood);
+        foreach (var part in medical.Parts) HealToHalf(part);
+
+        AnimalWork.Say(world, user, HusbandryText.Format("{1} broke free!", cold.Name));
+    }
+
+    /// <summary>
+    /// Brings a part's health (flesh - stun + rig) up to half its maximum, its stun first, then its flesh; a part already there, a crushed part
+    /// (it does not heal) and a stump are left alone.
+    /// </summary>
+    public static void HealToHalf(HealthPart part)
+    {
+        if (part.Limb is LimbState.Crushed or LimbState.Stump) return;
+
+        float lack = part.MaxHp / 2 - (part.Flesh - part.Stun + part.Rig);
+        if (lack <= 0) return;
+
+        float unstun = Math.Min(part.Stun, lack);
+        part.Stun -= unstun;
+        part.Flesh += lack - unstun;
     }
 
     /// <summary>

@@ -24,27 +24,11 @@ public sealed record ThrowCapsuleCommand(IReadOnlyList<CharacterId> Throwers, Ch
 /// held facing it until the clip ends and the capsule has landed. Only the player's order or a hit on the thrower before then interrupts the throw,
 /// on the walk or in the throw, which then fails (the capsule is kept): while it lasts the thrower's jobs and goals are passed over
 /// (<see cref="Desire"/>), so a job (First Aid, a medic's round) does not take it away. The capsule flies from the hand (<see cref="Flights"/>, drawn by the interface) and catches the beast as a
-/// right click on the capsule beside it would, unless a beast not the player's breaks free (<see cref="BreakFreeChance"/>): it comes to, healed
-/// just enough to stand, and the capsule is kept. The player's own animals never break free. Throws in progress are not saved. Serial steps, except <see cref="Move"/> and the published views.
+/// right click on the capsule beside it would, breaking free as often (<see cref="CapsuleSystem.Escapes"/>). Throws in progress are not saved. Serial steps, except <see cref="Move"/> and the published views.
 /// </summary>
-public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, CombatTechnique? throwMove, RngPurpose purpose)
+public sealed class CapsuleThrows(CapsuleSystem capsules, CombatTechnique? throwMove)
     : IGoalDesireFilter
 {
-    /// <summary>
-    /// The chance in 100 that a thrown capsule's beast breaks free instead of being caught.
-    /// </summary>
-    public const int BreakFreeChance = 20;
-
-    /// <summary>
-    /// The salt of the break-free roll.
-    /// </summary>
-    const ulong BreakFreeSalt = 0xCA75;
-
-    /// <summary>
-    /// What a vital part and the blood are brought up to when a beast breaks free: just above where it would stay down (h - s + rig at 0).
-    /// </summary>
-    const float RousedHealth = 1;
-
     /// <summary>
     /// How near the beast the thrower must be, in game units (30 m).
     /// </summary>
@@ -311,8 +295,7 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, 
         if (Seconds(world, t) < t.LandSeconds) return true;
 
         if (Landed.Count < MaxLanded) Landed.Enqueue(world.Characters.Next[beast].Position);
-        if (!table.Cold(beast)!.IsPlayer && BreaksFree(world, t)) Rouse(world, thrower, beast);
-        else capsules.CatchThrown(world, thrower, capsule, cold.Inventory!, beast);
+        capsules.CatchThrown(world, thrower, capsule, cold.Inventory!, beast);
         t.Landed = true;
         return true;
     }
@@ -362,43 +345,6 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, 
     /// How long a started throw has played, in seconds.
     /// </summary>
     static float Seconds(World world, Throw t) => (world.Tick - t.StartedAt) * world.TickSeconds;
-
-    /// <summary>
-    /// The break-free roll of a landed throw (<see cref="BreakFreeChance"/>), from the world's seed, the beast and the tick.
-    /// </summary>
-    bool BreaksFree(World world, Throw t)
-    {
-        ulong entity = ((ulong)(uint)t.Target.Slot << 32) | (uint)t.Target.Generation;
-        return Rng.Float(Rng.Hash(world.Seed, entity, purpose, BreakFreeSalt ^ (ulong)world.Tick)) * 100 < BreakFreeChance;
-    }
-
-    /// <summary>
-    /// The beast breaks free: its knock-out ends and its vital parts and blood come up just enough that the medical tick lets it stand.
-    /// </summary>
-    static void Rouse(World world, int thrower, int beast)
-    {
-        var cold = world.Characters.Cold(beast)!;
-        if (cold.Medical is not { } medical) return;
-
-        medical.KoTimer = 0;
-        medical.Blood = Math.Max(medical.Blood, RousedHealth);
-        foreach (var part in medical.Parts.Where(p => p.IsVital)) RaisePart(part);
-
-        AnimalWork.Say(world, thrower, HusbandryText.Format("{1} broke free!", cold.Name));
-    }
-
-    /// <summary>
-    /// Brings a vital part's h - s + rig up to <see cref="RousedHealth"/>: its stun first, then its flesh.
-    /// </summary>
-    static void RaisePart(HealthPart part)
-    {
-        float lack = RousedHealth - (part.Flesh - part.Stun + part.Rig);
-        if (lack <= 0) return;
-
-        float unstun = Math.Min(part.Stun, lack);
-        part.Stun -= unstun;
-        part.Flesh += lack - unstun;
-    }
 
     /// <summary>
     /// Walks the thrower towards the beast until it is in range, then starts the throw; always true.
@@ -458,7 +404,7 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, 
     /// An empty capsule in a character's own inventory, or null.
     /// </summary>
     ItemInstance? EmptyCapsule(World world, int slot) =>
-        world.Characters.Cold(slot)?.Inventory?.All().FirstOrDefault(i => i.Record == capsuleRecord && !CapsuleSystem.Full(i));
+        world.Characters.Cold(slot)?.Inventory?.All().FirstOrDefault(capsules.Empty);
 
     /// <summary>
     /// The flight of a started throw whose capsule has not landed: from the thrower's hand at the release to the beast's middle.

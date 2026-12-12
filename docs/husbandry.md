@@ -228,6 +228,13 @@ build cost (3 Iron Plates) and power draw (5), and is that bench when the import
   race drops when butchered, and a summon makes that again; `CapsuleSystem.GoIn`), one empty capsule of the stack is used up, a **Filled Beast Capsule** bound to it drops on the
   ground where it lay, to be picked up, and the character leaves the world at the slow world of the same tick (`CapsuleSystem.Settle`: an item
   use runs in the inputs phase, where `CharacterTable.Remove` throws); a recall does the same.
+- **Failed captures**: a catch of a beast not the player's (by hand or thrown) fails at one minus the capsule item's float field
+  `husbandry capture chance` (`CapsuleData.CaptureField`; the Beast Capsule's is 0.6, so it fails 40% of the time; rolled from the world seed,
+  the beast and the tick, `CapsuleSystem.Escapes`). The player's own animals are always caught. On a failure the beast breaks free ("<name>
+  broke free!"): its KO timer ends, its blood comes up to at least 1 and every part not crushed or cut off comes up to at least half its
+  maximum health (flesh − stun + rig, stun first; a head of 400 at −80 comes back at 200; `CapsuleSystem.HealToHalf`); the capsule is kept.
+  Any mod's ITEM with that field is an empty capsule at its own chance (clamped to 0..1, `CapsuleData.Chances`, read at load): it catches,
+  is thrown and fills like the Beast Capsule, and an emptied filled capsule comes back as a Beast Capsule.
 - **Throw**: right-click a beast a capsule may catch (a knocked-out one, or one of the player's own as above) and choose **Throw Beast
   Capsule**: the first selected character holding an
   empty capsule walks to within 300 units (30 m) of it (a move order, renewed every 2 s), stops (a move order to where it stands) and plays
@@ -238,9 +245,7 @@ build cost (3 Iron Plates) and power draw (5), and is that bench when the import
   Until the throw is over the thrower's jobs and goals weigh 0 (`CapsuleThrows.Desire`, a chooser desire filter), so First Aid or another job
   can't take it off the throw (#177). In flight a red streak runs from the hand (`CapsuleThrows.Hand`, in the
   thrower's frame) to the beast on an arc a fifth of the distance high (`CapsuleFlights`: one small puff of `Poison_Gas_White` tinted red a
-  tick, from `AddFrame`; display only: the engine has no way for a mod to draw a flying item). On landing it catches as above, except for a beast
-  not the player's 20% of the time (`BreakFreeChance`, rolled from the world seed, the beast and the tick; the player's own never break free): the beast breaks free, its KO timer ends and its vital parts
-  (flesh − stun + rig, stun first) and blood come up to 1, just enough that it stands and fights; the capsule is kept. Where it lands a pink
+  tick, from `AddFrame`; display only: the engine has no way for a mod to draw a flying item). On landing it catches as above (failed captures included). Where it lands a pink
   mist rises for 3 s (the same particle system tinted, drawn by `CapsuleUi` from the landings the system queues). The throw plays the clip
   `husbandry_capsule_throw` (a disabled COMBAT_TECHNIQUE, so no fight picks it, played as a mod combat move; `ThrowData`) from
   `items/animations/husbandry_anims_male.skeleton` / `_female.skeleton`, an ANIMATION_FILE the data phase links to every race on the human skeletons
