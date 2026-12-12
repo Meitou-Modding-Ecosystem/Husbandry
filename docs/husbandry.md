@@ -232,7 +232,7 @@ build cost (3 Iron Plates) and power draw (5), and is that bench when the import
   `husbandry capture chance` (`CapsuleData.CaptureField`; the Beast Capsule's is 0.6, so it fails 40% of the time; rolled from the world seed,
   the beast and the tick, `CapsuleSystem.Escapes`). The player's own animals are always caught. On a failure the beast breaks free ("<name>
   broke free!"): its KO timer ends, its blood comes up to at least 1 and every part not crushed or cut off comes up to at least half its
-  maximum health (flesh − stun + rig, stun first; a head of 400 at −80 comes back at 200; `CapsuleSystem.HealToHalf`); the capsule is kept.
+  maximum health (flesh − stun + rig, stun first; a head of 400 at −80 comes back at 200; `CapsuleSystem.HealToHalf`); the capsule is used up all the same.
   Any mod's ITEM with that field is an empty capsule at its own chance (clamped to 0..1, `CapsuleData.Chances`, read at load): it catches,
   is thrown and fills like the Beast Capsule, and an emptied filled capsule comes back as a Beast Capsule.
 - **Throw**: right-click a beast a capsule may catch (a knocked-out one, or one of the player's own as above) and choose **Throw Beast

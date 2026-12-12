@@ -256,13 +256,19 @@ public sealed class CapsuleSystem(
 
     /// <summary>
     /// Catches the beast (<see cref="Put"/>), unless it escapes (<see cref="Escapes"/>): then it breaks free (<see cref="Free"/>) and the capsule
-    /// is kept.
+    /// is used up all the same.
     /// </summary>
     void CatchOrFree(World world, int user, ItemInstance capsule, Inventory inventory, int target)
     {
         var table = world.Characters;
-        if (Escapes(world, capsule.Record, table.IdOf(target), table.Cold(target)!)) Free(world, user, target);
-        else Put(world, user, capsule, inventory, target);
+        if (!Escapes(world, capsule.Record, table.IdOf(target), table.Cold(target)!))
+        {
+            Put(world, user, capsule, inventory, target);
+            return;
+        }
+
+        UseOne(capsule, inventory);
+        Free(world, user, target);
     }
 
     /// <summary>
