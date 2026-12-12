@@ -15,6 +15,7 @@ public sealed class ResearchTests
 
         Assert.Contains(ResearchData.EnableFields, f => f.Field == "enable item" && f.Kind == CraftKind.Item);
         Assert.Contains(research.References["enable item"], r => r.TargetStringId == HusbandryData.Capsule);
+        Assert.Contains(research.References["enable item"], r => r.TargetStringId == HusbandryData.BlueCapsule);
     }
 
     [Fact]

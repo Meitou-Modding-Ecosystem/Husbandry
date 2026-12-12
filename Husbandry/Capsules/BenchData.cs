@@ -35,6 +35,12 @@ public static class BenchData
         [("42159-gamedata.base", "Iron Plates", 200), ("2292-gamedata.base", "Leather", 100)];
 
     /// <summary>
+    /// The Blue Beast Capsule's ingredients: an Iron Plate and an Electrical Component (found by name when no id is given).
+    /// </summary>
+    static readonly (string Id, string Name, int Hundredths)[] BlueIngredients =
+        [("42159-gamedata.base", "Iron Plates", 100), ("", "Electrical Components", 100)];
+
+    /// <summary>
     /// Game hours to make one capsule (an item craft's <c>production time</c>).
     /// </summary>
     const int CraftHours = 4;
@@ -60,8 +66,8 @@ public static class BenchData
     /// <summary>
     /// The build menu text.
     /// </summary>
-    const string Text = "A workbench for making Beast Capsules from two Iron Plates and a Leather each. Give one of your people its operate job"
-        + " and keep it stocked.";
+    const string Text = "A workbench for making Beast Capsules from two Iron Plates and a Leather each, and Blue Beast Capsules from an Iron"
+        + " Plate and an Electrical Component each. Give one of your people its operate job and keep it stocked.";
 
     /// <summary>
     /// The functionality and the bench. Throws when the game lacks the stand-in or its functionality.
@@ -80,14 +86,32 @@ public static class BenchData
             worth += ItemValue.Of(game, Model(game, FcsRecordType.Item, id, name), 50, true, prices) * hundredths / 100f;
         if (worth <= 0) return;
 
-        capsule.References["ingredients"] = [.. Ingredients.Select(i => new FcsReference(Model(game, FcsRecordType.Item, i.Id, i.Name).StringId,
-            i.Hundredths, 0, 0))];
-        capsule.Ints["production time"] = CraftHours;
+        SetIngredients(game, capsule, Ingredients);
         capsule.Floats["profitability"] = Math.Max(CapsuleData.Price / worth - 1, 0);
     }
 
     /// <summary>
-    /// The functionality: the model's, crafting only Beast Capsules (the model's Fabrics input is dropped: a craft draws its item's ingredients).
+    /// Gives the Blue Beast Capsule its recipe (<see cref="BlueIngredients"/>); it sells for what the game makes of its ingredients' worth (no
+    /// <c>profitability</c> of its own).
+    /// </summary>
+    public static void AddBlueRecipe(GameDatabase game, FcsRecord capsule)
+    {
+        capsule.Floats.Remove("profitability");
+        SetIngredients(game, capsule, BlueIngredients);
+    }
+
+    /// <summary>
+    /// Sets an item's ingredients and its craft time.
+    /// </summary>
+    static void SetIngredients(GameDatabase game, FcsRecord item, (string Id, string Name, int Hundredths)[] ingredients)
+    {
+        item.References["ingredients"] = [.. ingredients.Select(i => new FcsReference(Model(game, FcsRecordType.Item, i.Id, i.Name).StringId,
+            i.Hundredths, 0, 0))];
+        item.Ints["production time"] = CraftHours;
+    }
+
+    /// <summary>
+    /// The functionality: the model's, crafting only Beast Capsules and Blue Beast Capsules (the model's Fabrics input is dropped: a craft draws its item's ingredients).
     /// </summary>
     static FcsRecord WorkRecord(GameDatabase game)
     {
@@ -97,7 +121,8 @@ public static class BenchData
         foreach (string list in model.ReferenceLists.Where(l => l != "consumes"))
             record.References[list] = [.. model.GetReferences(list).Select(HusbandryData.Link)];
 
-        record.References["item crafts"] = [new FcsReference(HusbandryData.Capsule, 5, 0, 0)];
+        record.References["item crafts"] =
+            [new FcsReference(HusbandryData.Capsule, 5, 0, 0), new FcsReference(HusbandryData.BlueCapsule, 5, 0, 0)];
         record.Floats["use range"] = OperatorReach;
         return record;
     }

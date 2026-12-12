@@ -34,7 +34,7 @@
   "Teaches animals skills. Select your animals, right-click the post and choose what to train: Fetch, Guard, Hunt, Scout, Pack or Tie up. Then give one of your people Train animals here: an animal learns only while a trainer works the post with it, faster as the trainer's Animal Handling grows, and twice as fast with Raw Meat for treats in the post, which the trainer restocks from your storage. At level 10 it can do the work.": "教动物技能。选中你的动物，右键点击训练桩并选择训练内容：搬运、守卫、狩猎、侦察、负重或牵制。然后给你的一名成员分配“在此训练动物”：只有训练者在训练桩陪它练习时，动物才会学习；训练者的驯兽越高学得越快，训练桩里有生肉作零食时速度翻倍（训练者会从你的仓库补充）。达到 10 级即可工作。",
   "A home for a guard animal. Select an animal with Guard 10 or more, right-click the station and choose Guard here: it keeps near the station and fights with +30 attack and defence within 2000 units of it.": "守卫兽的驻地。选中守卫达到10级的动物，右键点击岗哨并选择“在此守卫”。它会留在附近，在2000单位范围内战斗时攻击和防御各增加30。",
   "Where a hunting animal brings its kills. Select an animal with Hunt 10 or more, right-click the pile and choose Hunt from here: it runs out far into the wilds and comes back with raw meat, more often and with more as it learns.": "狩猎动物带回猎物的地方。选中狩猎达到10级的动物，右键点击骨堆并选择“以此为据点狩猎”。它会跑到远处的荒野，带回生肉。技能越高，返回越频繁，带回的肉也越多。",
-  "A workbench for making Beast Capsules from two Iron Plates and a Leather each. Give one of your people its operate job and keep it stocked.": "制造捕兽胶囊的工作台。每个胶囊需要两块铁板和一张皮革。指派工人操作，并备足材料。",
+  "A workbench for making Beast Capsules from two Iron Plates and a Leather each, and Blue Beast Capsules from an Iron Plate and an Electrical Component each. Give one of your people its operate job and keep it stocked.": "制造捕兽胶囊的工作台。捕兽胶囊需要两块铁板和一张皮革，蓝色捕兽胶囊需要一块铁板和一个电子元件。指派工人操作，并备足材料。",
   "Soft-skin. You stand before the Beastmaster. The wild things of this world, this one breaks them and makes them serve. Garru. Crab. Bonedog. All kneel now. The pen behind this place is full.": "软皮人。站在你面前的是驯兽师。这世上的野兽，本虫驯服它们，让它们效力。加鲁兽。螃蟹。骨犬。如今全都低头了。后面的兽栏已满。",
   "Soft-skin. This one has beasts in the pen out back. Strong ones. You want?": "软皮人。本虫在后院养了些野兽。都是壮实的。你要？",
   "This one was hatched a soldier, to guard the Prince. The Prince looked out at the wild lands and said: the Hive needs backs to carry, jaws to guard. So this one walked out alone with a pole and no fear. Every beast in the pen, this one fought it until it stopped fighting. The ones the Hive does not need, this one sells.": "本虫破壳时就是士兵，职责是保护王子。王子望向荒野，说：蜂巢需要能驮货的脊背，也需要守卫的利齿。于是本虫提一根长杆，独自上路，无所畏惧。栏里的每头兽，本虫都跟它斗过，直到它不再反抗。蜂巢用不着的，本虫就卖掉。",
@@ -145,5 +145,7 @@
   "{1}, come back!": "{1}，回来！",
   "{1} is gone; the capsule is empty": "{1}已经不在了；胶囊空了",
   "Wait a moment": "请稍等",
-  "Beasts": "兽类"
+  "Beasts": "兽类",
+  "Blue Beast Capsule": "蓝色捕兽胶囊",
+  "A capsule of blue lacquer over an iron shell, with a small charged coil in the seal. It holds a struggling beast far better than a plain Beast Capsule. Throw it or use it as you would a Beast Capsule.": "铁壳外涂着蓝漆的胶囊，封口里藏着一个充了电的小线圈。比普通捕兽胶囊更能困住挣扎的野兽。像捕兽胶囊一样投掷或使用。"
 }
