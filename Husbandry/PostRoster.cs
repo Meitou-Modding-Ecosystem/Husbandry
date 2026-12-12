@@ -58,7 +58,7 @@ public sealed class PostRoster
     /// </summary>
     static PostAnimal Row(World world, Hitched h, Sexes sexes, Breeding breeding, int penRadius)
     {
-        double? next = h.Cold.PortraitSerial is { } serial && breeding.NextTry.TryGetValue(serial, out double at)
+        double? next = h.Cold.PortraitSerial is { } serial && breeding.ReadyAt.TryGetValue(serial, out double at)
             ? Math.Max(0, at - world.GameHours)
             : null;
         string race = h.Cold.Race?.Name ?? "";

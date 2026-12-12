@@ -5,6 +5,7 @@ using AnimalBehaviors;
 using Husbandry.Training;
 using Meitou.Data.Gameplay.Combat;
 using Meitou.Simulation;
+using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
@@ -20,28 +21,14 @@ public sealed record ThrowCapsuleCommand(IReadOnlyList<CharacterId> Throwers, Ch
 /// Throwing a Beast Capsule (docs/husbandry.md "Beast Capsules"): the player right-clicks a beast a capsule may catch (<see
 /// cref="CapsuleSystem.Catchable"/>: a knocked-out one, or one of the player's own not bound to a capsule) and chooses Throw Beast Capsule; the
 /// first selected character holding an empty capsule walks to within <see cref="Range"/> of it, stops, turns to face it and plays the throw,
-/// held facing it until the clip ends and the capsule has landed. Another order or a hit on the thrower before then interrupts the throw, which
-/// then fails (the capsule is kept). The capsule flies from the hand (<see cref="Flights"/>, drawn by the interface) and catches the beast as a
-/// right click on the capsule beside it would, unless a beast not the player's breaks free (<see cref="BreakFreeChance"/>): it comes to, healed
-/// just enough to stand, and the capsule is kept. The player's own animals never break free. Throws in progress are not saved. Serial steps, except <see cref="Move"/> and the published views.
+/// held facing it until the clip ends and the capsule has landed. Only the player's order or a hit on the thrower before then interrupts the throw,
+/// on the walk or in the throw, which then fails (the capsule is kept): while it lasts the thrower's jobs and goals are passed over
+/// (<see cref="Desire"/>), so a job (First Aid, a medic's round) does not take it away. The capsule flies from the hand (<see cref="Flights"/>, drawn by the interface) and catches the beast as a
+/// right click on the capsule beside it would, breaking free as often (<see cref="CapsuleSystem.Escapes"/>). Throws in progress are not saved. Serial steps, except <see cref="Move"/> and the published views.
 /// </summary>
-public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, CombatTechnique? throwMove, RngPurpose purpose)
+public sealed class CapsuleThrows(CapsuleSystem capsules, CombatTechnique? throwMove)
+    : IGoalDesireFilter
 {
-    /// <summary>
-    /// The chance in 100 that a thrown capsule's beast breaks free instead of being caught.
-    /// </summary>
-    public const int BreakFreeChance = 20;
-
-    /// <summary>
-    /// The salt of the break-free roll.
-    /// </summary>
-    const ulong BreakFreeSalt = 0xCA75;
-
-    /// <summary>
-    /// What a vital part and the blood are brought up to when a beast breaks free: just above where it would stay down (h - s + rig at 0).
-    /// </summary>
-    const float RousedHealth = 1;
-
     /// <summary>
     /// How near the beast the thrower must be, in game units (30 m).
     /// </summary>
@@ -118,12 +105,12 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, 
         public Vector2 StoppedAt { get; set; }
 
         /// <summary>
-        /// The order in hand when the throw started: another one is another order.
+        /// The order in hand when the throw started, or the last walk given on the way (null before the first): another one is another order.
         /// </summary>
         public object? Front { get; set; }
 
         /// <summary>
-        /// Whether a hit landed on the thrower during the throw.
+        /// Whether a hit landed on the thrower before the capsule landed.
         /// </summary>
         public bool Hit { get; set; }
     }
@@ -162,6 +149,11 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, 
     /// The throwers in their throw and the tick it started, published after each serial step for <see cref="Move"/>.
     /// </summary>
     volatile FrozenDictionary<CharacterId, long> _throwing = FrozenDictionary<CharacterId, long>.Empty;
+
+    /// <summary>
+    /// Every thrower with a throw in progress, walking or throwing, published after each serial step for <see cref="Desire"/>.
+    /// </summary>
+    volatile FrozenSet<CharacterId> _busy = FrozenSet<CharacterId>.Empty;
 
     /// <summary>
     /// The knocked-out beasts a capsule may catch, published for the right-click menu.
@@ -219,14 +211,30 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, 
     }
 
     /// <summary>
-    /// A resolved hit: a thrower hit during its throw has it interrupted.
+    /// A resolved hit: a thrower hit on its walk or in its throw, before the capsule landed, has it interrupted.
     /// </summary>
     public void Observe(in CombatHit hit)
     {
         var victim = hit.Victim;
         foreach (var t in _throws)
-            if (t.Thrower == victim && t.StartedAt >= 0 && !t.Landed) t.Hit = true;
+            if (t.Thrower == victim && !t.Landed) t.Hit = true;
     }
+
+    /// <summary>
+    /// Whether a character has a throw in progress, walking or throwing (as of the last serial step).
+    /// </summary>
+    public bool Busy(CharacterId id) => _busy.Contains(id);
+
+    /// <summary>
+    /// The chooser's desire filter: a thrower's jobs and goals weigh 0 while its throw lasts, so a job of its list (First Aid, repairs) or a goal
+    /// does not take it off the throw; its orders are left alone (the player's order interrupts the throw). Any thread, a pure read.
+    /// </summary>
+    public float Desire(World world, in GoalDesireAsk ask) => Holds(ask.Kind) && Busy(ask.Character) ? 0 : ask.Desire;
+
+    /// <summary>
+    /// Whether a thrower's desire of this kind is passed over during a throw: its jobs and its goals.
+    /// </summary>
+    public static bool Holds(GoalDesireKind kind) => kind is GoalDesireKind.Job or GoalDesireKind.Goal;
 
     /// <summary>
     /// When a capsule thrown at a beast <paramref name="distance"/> away lands, in seconds into the throw.
@@ -279,31 +287,39 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, 
         if (world.Tick - t.ChosenAt > GiveUpTicks) return Said(world, thrower, "Gave up the throw");
         if (!table.TryResolveNext(t.Target, out int beast) || !capsules.Catchable(table.Cold(beast)!)) return Said(world, thrower, "The beast got away");
         if (EmptyCapsule(world, thrower) is not { } capsule) return Said(world, thrower, "No empty Beast Capsule");
+        if (Interrupted(world, t, thrower, cold)) return Said(world, thrower, "Throw interrupted");
 
         if (t.StartedAt < 0) return Approach(world, t, thrower, beast);
-        if (Interrupted(world, t, thrower, cold)) return Said(world, thrower, "Throw interrupted");
 
         Face(world, thrower, beast);
         if (Seconds(world, t) < t.LandSeconds) return true;
 
         if (Landed.Count < MaxLanded) Landed.Enqueue(world.Characters.Next[beast].Position);
-        if (!table.Cold(beast)!.IsPlayer && BreaksFree(world, t)) Rouse(world, thrower, beast);
-        else capsules.CatchThrown(world, thrower, capsule, cold.Inventory!, beast);
+        capsules.CatchThrown(world, thrower, capsule, cold.Inventory!, beast);
         t.Landed = true;
         return true;
     }
 
     /// <summary>
-    /// Whether the throw was interrupted before the capsule landed: the thrower was hit, given another order (a new order in hand) or sent
-    /// elsewhere (a goal away from where it stopped).
+    /// Whether the throw was interrupted before the capsule landed: the thrower was hit or given another order (an order in hand that is not the
+    /// walk the throw gave), or, in the throw, sent elsewhere (a goal away from where it stopped). Its jobs and goals cannot do it
+    /// (<see cref="Desire"/>).
     /// </summary>
     static bool Interrupted(World world, Throw t, int thrower, CharacterCold cold)
     {
         if (t.Hit) return true;
-        if (cold.OrderQueue.Front is { } front && !ReferenceEquals(front, t.Front)) return true;
+        if (OtherOrder(cold.OrderQueue.Front, t)) return true;
+        if (t.StartedAt < 0) return false;
 
         return Vector2.Distance(world.Characters.Next[thrower].Goal, t.StoppedAt) > NewGoal;
     }
+
+    /// <summary>
+    /// Whether <paramref name="front"/>, the thrower's order in hand, is another order than the throw's own: one there that is not the walk or stop
+    /// the throw last gave. Before the first walk any order in hand is the one the throw replaces.
+    /// </summary>
+    static bool OtherOrder(object? front, Throw t) =>
+        front is not null && (t.StartedAt >= 0 || t.Front is not null) && !ReferenceEquals(front, t.Front);
 
     /// <summary>
     /// Turns the thrower to face the beast.
@@ -331,43 +347,6 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, 
     static float Seconds(World world, Throw t) => (world.Tick - t.StartedAt) * world.TickSeconds;
 
     /// <summary>
-    /// The break-free roll of a landed throw (<see cref="BreakFreeChance"/>), from the world's seed, the beast and the tick.
-    /// </summary>
-    bool BreaksFree(World world, Throw t)
-    {
-        ulong entity = ((ulong)(uint)t.Target.Slot << 32) | (uint)t.Target.Generation;
-        return Rng.Float(Rng.Hash(world.Seed, entity, purpose, BreakFreeSalt ^ (ulong)world.Tick)) * 100 < BreakFreeChance;
-    }
-
-    /// <summary>
-    /// The beast breaks free: its knock-out ends and its vital parts and blood come up just enough that the medical tick lets it stand.
-    /// </summary>
-    static void Rouse(World world, int thrower, int beast)
-    {
-        var cold = world.Characters.Cold(beast)!;
-        if (cold.Medical is not { } medical) return;
-
-        medical.KoTimer = 0;
-        medical.Blood = Math.Max(medical.Blood, RousedHealth);
-        foreach (var part in medical.Parts.Where(p => p.IsVital)) RaisePart(part);
-
-        AnimalWork.Say(world, thrower, HusbandryText.Format("{1} broke free!", cold.Name));
-    }
-
-    /// <summary>
-    /// Brings a vital part's h - s + rig up to <see cref="RousedHealth"/>: its stun first, then its flesh.
-    /// </summary>
-    static void RaisePart(HealthPart part)
-    {
-        float lack = RousedHealth - (part.Flesh - part.Stun + part.Rig);
-        if (lack <= 0) return;
-
-        float unstun = Math.Min(part.Stun, lack);
-        part.Stun -= unstun;
-        part.Flesh += lack - unstun;
-    }
-
-    /// <summary>
     /// Walks the thrower towards the beast until it is in range, then starts the throw; always true.
     /// </summary>
     static bool Approach(World world, Throw t, int thrower, int beast)
@@ -379,7 +358,10 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, 
             return true;
         }
 
-        if ((world.Tick - t.ChosenAt) % WalkEveryTicks == 0) AnimalWork.Walk(world, thrower, StopShort(world, thrower, target));
+        if ((world.Tick - t.ChosenAt) % WalkEveryTicks != 0) return true;
+
+        AnimalWork.Walk(world, thrower, StopShort(world, thrower, target));
+        t.Front = world.Characters.Cold(thrower)!.OrderQueue.Front;
         return true;
     }
 
@@ -422,7 +404,7 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, 
     /// An empty capsule in a character's own inventory, or null.
     /// </summary>
     ItemInstance? EmptyCapsule(World world, int slot) =>
-        world.Characters.Cold(slot)?.Inventory?.All().FirstOrDefault(i => i.Record == capsuleRecord && !CapsuleSystem.Full(i));
+        world.Characters.Cold(slot)?.Inventory?.All().FirstOrDefault(capsules.Empty);
 
     /// <summary>
     /// The flight of a started throw whose capsule has not landed: from the thrower's hand at the release to the beast's middle.
@@ -448,6 +430,7 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, string capsuleRecord, 
     void Publish(World world)
     {
         _throwing = _throws.Where(t => t.StartedAt >= 0).ToFrozenDictionary(t => t.Thrower, t => t.StartedAt);
+        _busy = _throws.Select(t => t.Thrower).ToFrozenSet();
         _flights = [.. _throws.Select(t => FlightOf(world, t)).OfType<Flight>()];
         if (world.Tick % ViewEveryTicks != 0) return;
 

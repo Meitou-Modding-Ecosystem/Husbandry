@@ -38,9 +38,12 @@ seventh away with "This post is full (6 animals)" over it.
   sold as (written to the framework's set sexes).
 - **Same kind**: same RACE. Pack Beast and Garru share Garru; Domesticated Bull and Pack / Wild Bull are different races. Only races that
   support breeding (Supported animals) breed: by default not robots (Iron and Security Spiders, the Cleanser).
-- **Tries**: each hitched adult female with an adult male of her race at the same post tries every **Days between tries** (default 3) game
-  days, the first try that long after she is paired; she loses her clock when unpaired. The chance follows the hungrier of her and the best-fed
-  male: hunger 2 or more (well fed) 50 %, 1 to 2 (hungry) 25 %, below 1 (starving) 10 % (settings).
+- **Tries**: a hitched adult female and an adult male of her race hitched to the same post try whenever both stand in its pen (Animal
+  Behaviors' **Pen radius**) and are off cooldown; hitched animals following their squad away from the post do not try; each female
+  in turn takes the best-fed free male. A try puts both on a cooldown of **Days between tries** (default 3) game days. The cooldown is each
+  animal's own and keeps running whatever it does (knocked out, carried, unhitched, at another post, fighting); only the try needs the post,
+  and an animal down at that moment waits. The chance follows the hungrier of the two: hunger 2 or more (well fed) 50 %, 1 to 2 (hungry)
+  25 %, below 1 (starving) 10 % (settings).
 - **Birth**: at once, no pregnancy. The pup is the mother's record, aged 0.05, born 12 units from her in her squad (a player character),
   hitched to her post, and "<mother> has given birth to a pup at the hitching post." is posted. None while the faction is at its head cap.
   When the post already holds 6 animals the pup stays unhitched, "This post is full (6 animals)" floats over it and "<mother>'s pup could
@@ -121,7 +124,8 @@ small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post
   and stands idle, floating "A <race> can't learn <skill>" at each game hour mark (Supported animals). A post takes **one animal**: the first
   sent keeps it while it trains there; another sent to it waits on the job, floating "This Training Post already has an animal" each game
   hour, and takes the post once the first leaves (`TrainingPost.Choose`; not saved,
-  so after a load the first in slot order keeps it). Without a trainer the animal keeps to a pen round the post as a hitched one does (Animal
+  so after a load the first in slot order keeps it). Only an animal **working** the job is in training (Working, below): a released one gives
+  up its place, pen, panel row and trainer until it is back on the job. Without a trainer the animal keeps to a pen round the post as a hitched one does (Animal
   Behaviors' Pen radius and Grazing); while one works the post it stops grazing and, when free of the player's orders, walks to its spot
   30 units in front of the post and 20 to its right (`Trainers.PupilSpot`). It learns only while it and its trainer both stand within
   **50 units (5 m)** of the post (`Trainers.LessonReach`, `Lesson.Ready`).
@@ -152,7 +156,9 @@ small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post
 - **Guard** (job 4521 "Guarding", **Guard here** on the Pet Station): the animal keeps to a pen round the station and, while within 2000 units
   of it (200 m), has the status effect **Guarding home** (+30 melee attack and defence). It trains 0.2 a game hour there, 2 in a fight.
 - **Hunt** (job 4522 "Hunting", **Hunt from here** on the Bone Pile): the animal rests in a pen round the pile, then runs to a walkable spot
-  1500 to 12000 units away (1200 m), turns back on arrival or after 2 game hours, and drops raw meat (the game's ITEM named "Raw Meat"; one
+  just past the edge of the player outpost the pile stands in: at most its radius plus 30 m, at least half that (`Hunting.Range`; an
+  outpost's radius is its farthest building plus 20 m, at least 125 m, engine `TownRefit`; a pile in no outpost takes 125 m). It turns back
+  on arrival or after 2 game hours, and drops raw meat (the game's ITEM named "Raw Meat"; one
   piece plus one per 25 Hunt) into the pile's output, on the ground by it what does not fit. It rests 8 game hours at Hunt 10, down to 2 at 100,
   so it is home at least every 12 game hours (`Hunting.CycleHours`). +2 Hunt a hunt.
   The pile has no storage of its own: it is a machine (BUILDING_FUNCTIONALITY `38-`, function 4 refinery, `production mult` 0 so it makes
@@ -173,6 +179,12 @@ Hunt job on a finished building of the player's, stands on that job's task (an I
 orders, which take over and hand back. On an engine whose HUD Goal line names a running mod job (upstream VlcekM/MeitouClient#1672, fork
 MeitouClientSandbox#137), the animal reads the job's name, e.g. "Training Fetch" or "Hunting", instead of Aimless; the trainer reads "Training
 animals" there too. A dependent's training type is that mod's claim, so its animals keep the old line.
+
+**Working** (`AnimalWork.Working`): the training, Fetch, Guard and Hunt jobs are work round the base. An animal works one only while its jobs
+switch is on and it stands on no other job of its list (a Bodyguard or Staying close, which run with the switch off, or a job higher in the
+list). Otherwise it is released (`AnimalWork.Release`): no pen, lesson, trip or Guard bonus, a job task it still stood on ends, and so does the
+job's last walk while that is its only order (a move of the player's is left alone); it is decided again at once and follows, bodyguards or
+does the rest of its list. It takes the job up again once back on it.
 
 **Hunger**: a hungry animal (stomach empty, hunger below 2 of 3, `AnimalWork.HungryBelow`; the game's 243 Getting food and 259 food on the
 ground weigh from 2.5, engine `FeedSystem.HungryBelow`, but an animal that eats a little at a time hovers round 2.5 for hours, so the jobs give
@@ -196,14 +208,27 @@ else Leather or Hemp, for its weight and other fields), and ITEM `39-` **Filled 
 `concept-art/beastcapsule-inventory.png`; record `icon`, `auto icon image` false), which Play copies into the deployed mod (`PlayDeployAssets`).
 Its look is its own model, `Husbandry/ItemModels/beast-capsule.glb` (`size` 0.11 m in `beast-capsule.json`, textures 1024): the import
 makes mesh `husbandry_beast_capsule.mesh` and MATERIAL_SPECS_CLOTHING `950000-Husbandry.mod` (`ItemModels/ids.json`), and when the data has
-that material the data phase sets the capsule's `mesh`, `ground mesh` and `material` to them (else it keeps the stand-in's look). The Beastmasters keep 5 in their shops after each fill.
+that material the data phase sets the capsule's `mesh`, `ground mesh` and `material` to them (else it keeps the stand-in's look). The Beastmasters keep 5 Beast Capsules in their shops after each fill.
+ITEMs `43-` **Blue Beast Capsule** and `44-` **Gold Beast Capsule** (`CapsuleData.Kinds`, `CapsuleKind`; each a copy of the Beast
+Capsule with its own name, text and `husbandry capture chance`):
+
+| Capsule | Fails | Crafted from (Capsule Bench, 4 h) | Research | Model (`ItemModels/`, block) | Icon |
+| --- | --- | --- | --- | --- | --- |
+| Blue | 20% (0.8) | 1 Iron Plates, 1 Electrical Components | `45-` Advanced Capture: level 2, 4 h, after Animal Husbandry, 4 Book + 1 Ancient Science Book | `blue-capsule.glb`, 1 | `husbandry-bluecapsule.png` |
+| Gold | 5% (0.95) | 1 Steel Bar, 1 Electrical Components | `46-` Pre-Collapse Capture: level 3, 10 h, after Advanced Capture, 4 Book + 1 Engineering Research | `gold-capsule.glb`, 2 | `husbandry-goldcapsule.png` |
+
+Ingredients and research books are found by name (`BenchData.KindIngredients`, `CaptureResearch`). Each wears its own model (mesh
+`husbandry_<model>.mesh`, material `950000 + 100 × block`) when the data has its material, else the Beast Capsule's look. Their icons are the
+Beast Capsule's art with the red lacquer above the iron band turned blue or gold (`tools/make-icons.py`, `RECOLOURED`). They sell for what the
+game makes of their ingredients (no `profitability` of their own). Emptied filled capsules come back as plain Beast Capsules. A throw uses the
+first empty capsule of any kind in the thrower's inventory.
 
 **Capsule Bench** (BUILDING `36-`, BUILDING_FUNCTIONALITY `37-Husbandry.mod`, build menu category HUSBANDRY, unlocked by Animal Husbandry,
 which also enables the capsule's craft with `enable item`: a bench lists in the Crafting tab, and makes, only research-enabled crafts) crafts
 capsules: two Iron Plates and one Leather (`ingredients` 200 / 100), 4 game hours each (`production time`). The game prices a crafted item at its
 ingredients' worth times 1 + `profitability`, ignoring `value`, so the data phase sets `profitability` from the ingredients' worth in the loaded
 data to keep the capsule at 500 cats (`BenchData.AddRecipe`; 0.17 on the base game). Its functionality is the game's `medical crafting basic`
-with only the capsule listed and no Fabrics input; `use range` 10. Its look is `Husbandry/Structures/capsule-bench.glb` (1.2 m, textures 2048;
+with only the three capsules listed and no Fabrics input; `use range` 10. Its look is `Husbandry/Structures/capsule-bench.glb` (1.2 m, textures 2048;
 building `900300-Husbandry.mod`) with two use nodes 10.4 units out at local +Z (the toolboard is at -Z), 3 units either side of its middle (the
 game reads use nodes as the operator's spot only with two or more); it keeps the Basic Medical Workbench's
 build cost (3 Iron Plates) and power draw (5), and is that bench when the import has not run.
@@ -216,17 +241,24 @@ build cost (3 Iron Plates) and power draw (5), and is that bench when the import
   race drops when butchered, and a summon makes that again; `CapsuleSystem.GoIn`), one empty capsule of the stack is used up, a **Filled Beast Capsule** bound to it drops on the
   ground where it lay, to be picked up, and the character leaves the world at the slow world of the same tick (`CapsuleSystem.Settle`: an item
   use runs in the inputs phase, where `CharacterTable.Remove` throws); a recall does the same.
+- **Failed captures**: a catch of a beast not the player's (by hand or thrown) fails at one minus the capsule item's float field
+  `husbandry capture chance` (`CapsuleData.CaptureField`; the Beast Capsule's is 0.6, so it fails 40% of the time; rolled from the world seed,
+  the beast and the tick, `CapsuleSystem.Escapes`). The player's own animals are always caught. On a failure the beast breaks free ("<name>
+  broke free!"): its KO timer ends, its blood comes up to at least 1 and every part not crushed or cut off comes up to at least half its
+  maximum health (flesh − stun + rig, stun first; a head of 400 at −80 comes back at 200; `CapsuleSystem.HealToHalf`); the capsule is used up all the same.
+  Any mod's ITEM with that field is an empty capsule at its own chance (clamped to 0..1, `CapsuleData.Chances`, read at load): it catches,
+  is thrown and fills like the Beast Capsule, and an emptied filled capsule comes back as a Beast Capsule.
 - **Throw**: right-click a beast a capsule may catch (a knocked-out one, or one of the player's own as above) and choose **Throw Beast
   Capsule**: the first selected character holding an
   empty capsule walks to within 300 units (30 m) of it (a move order, renewed every 2 s), stops (a move order to where it stands) and plays
   the throw: the clip is 1.7 s, the hand lets go 0.9 s in and the capsule flies at 300 units a second (`CapsuleThrows.LandAt`). Each tick until
-  the clip has ended and the capsule has landed the thrower is turned to face the beast (`CharacterHot.Yaw`). Before the landing, another
-  order (a new order in hand, or a goal more than 5 units from where it stopped) or a hit on the thrower (`ICombatHitObserver`) interrupts the
-  throw: it fails with "Throw interrupted" and the capsule is kept. In flight a red streak runs from the hand (`CapsuleThrows.Hand`, in the
+  the clip has ended and the capsule has landed the thrower is turned to face the beast (`CharacterHot.Yaw`). Before the landing, only the
+  player's order (an order in hand that is not the throw's own walk, or in the throw a goal more than 5 units from where it stopped) or a hit on
+  the thrower (`ICombatHitObserver`), on the walk or in the throw, interrupts it: it fails with "Throw interrupted" and the capsule is kept.
+  Until the throw is over the thrower's jobs and goals weigh 0 (`CapsuleThrows.Desire`, a chooser desire filter), so First Aid or another job
+  can't take it off the throw (#177). In flight a red streak runs from the hand (`CapsuleThrows.Hand`, in the
   thrower's frame) to the beast on an arc a fifth of the distance high (`CapsuleFlights`: one small puff of `Poison_Gas_White` tinted red a
-  tick, from `AddFrame`; display only: the engine has no way for a mod to draw a flying item). On landing it catches as above, except for a beast
-  not the player's 20% of the time (`BreakFreeChance`, rolled from the world seed, the beast and the tick; the player's own never break free): the beast breaks free, its KO timer ends and its vital parts
-  (flesh − stun + rig, stun first) and blood come up to 1, just enough that it stands and fights; the capsule is kept. Where it lands a pink
+  tick, from `AddFrame`; display only: the engine has no way for a mod to draw a flying item). On landing it catches as above (failed captures included). Where it lands a pink
   mist rises for 3 s (the same particle system tinted, drawn by `CapsuleUi` from the landings the system queues). The throw plays the clip
   `husbandry_capsule_throw` (a disabled COMBAT_TECHNIQUE, so no fight picks it, played as a mod combat move; `ThrowData`) from
   `items/animations/husbandry_anims_male.skeleton` / `_female.skeleton`, an ANIMATION_FILE the data phase links to every race on the human skeletons
@@ -276,7 +308,7 @@ a game second; at most 6 bars a building, the engine's cap). The hook is only in
   for a trainer"; under it "Trainer <name>" with Animal Handling (out of 100).
 - **Bone Pile**: per hunter "<name>: Resting / Out hunting / Coming back", its cycle as the output bar shows it, and its Hunt.
 - **Pet Station**: each guard's Guard.
-- **Hitching Post**: each hitched female's "next litter", filled over the breeding period, hours left as the value.
+- **Hitching Post**: each hitched female's "next litter", filled as her cooldown runs (full when ready), hours left as the value.
 - **Capsule Bench**: the current capsule's progress, and "Crafter <name>" with the bench's `stat used` while someone works it ("No one at
   the bench" otherwise).
 
@@ -286,7 +318,7 @@ Breeding, Days between tries (1 to 30), the three chances, and Beastmaster of Mo
 
 ## Debug rows (F10)
 
-- **Husbandry: hitched animals**: each hitched animal's race, sex, age, hunger and next try, then the latest tries (also in the log).
+- **Husbandry: hitched animals**: each hitched animal's race, sex, age, hunger and cooldown left, then the latest tries (also in the log).
 - **Husbandry: capsules**: each animal kept in a Beast Capsule.
 - **Husbandry: training drills**: whether the basic and advanced drill clips loaded (the log says so at start too), then each trainer and animal pair
   and whether it is drilling or resting; a trainer whose race does not link Husbandry's animation file is marked "has no drill clip".
@@ -296,11 +328,11 @@ Breeding, Days between tries (1 to 30), the three chances, and Beastmaster of Mo
   founded); leave it empty when you have one settlement. His pen is the first patch of even, walkable ground on rings 100 to 300 units round the
   settlement's centre, he stands between it and the centre, and both appear while you are there. His platoons are homed at the town site nearest
   the settlement, which the buying window needs. One per settlement; he runs whatever the "Beastmaster of Mourn" setting says.
-- **Husbandry: try breeding now**: every paired female tries at the next check.
+- **Husbandry: try breeding now**: every pair tries at the next check, cooldowns ignored.
 
 ## Save data
 
-The sidecar holds each paired female's next try (game hours), the Beastmaster's six stock places (portrait serial, refill hour) and each
+The sidecar holds each animal's breeding cooldown (portrait serial, game hour it ends; before 0.11.20 only paired females' next tries), the Beastmaster's six stock places (portrait serial, refill hour) and each
 settlement Beastmaster (settlement number, name, its six places) and the beasts bound to Beast Capsules (next key; key, record, kind, age, name, sex,
 stored stats, mod skill levels, traits, every other mod's character tag, the lasting id of its body while out), version 7 (version 6 capsules
 have no tags; version 4 and 5 capsules have no kind, traits or tags and are all inside). Versions 1 to 4 also held the hitches (portrait serial, post id) and the set sexes (from version

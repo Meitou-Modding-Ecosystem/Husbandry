@@ -6,10 +6,11 @@ using Meitou.Simulation.Population;
 namespace Husbandry;
 
 /// <summary>
-/// Breeding at the posts (docs/husbandry.md "Breeding"). Hitched adults of one race at one post pair up: each female with a male there tries for a
-/// pup every <see cref="HusbandrySettings.DaysBetweenTries"/> game days, the first try that long after she is paired. The chance follows the
-/// hungrier of her and the best-fed male. A pup is born beside her: her record, aged <see cref="NewbornAge"/>, in her squad, hitched to her post
-/// when it has room (Animal Behaviors' hitch capacity), else left unhitched with a warning.
+/// Breeding at the posts (docs/husbandry.md "Breeding"). Hitched adults of one race at one post pair up: a female and a male standing in its pen
+/// (Animal Behaviors' pen radius) that are both off cooldown try for a pup, and the try puts both on cooldown for <see cref="HusbandrySettings.DaysBetweenTries"/> game days. The cooldown is
+/// each animal's own and keeps running whatever it does: knocked out, unhitched, at another post or fighting. The chance follows the hungrier of
+/// the pair. A pup is born beside the mother: her record, aged <see cref="NewbornAge"/>, in her squad, hitched to her post when it has room
+/// (Animal Behaviors' hitch capacity), else left unhitched with a warning.
 /// </summary>
 public sealed class Breeding(RngPurpose purpose, IAnimalState animals, AnimalRegistry registry, Action<string> log)
 {
@@ -29,9 +30,9 @@ public sealed class Breeding(RngPurpose purpose, IAnimalState animals, AnimalReg
     const ulong TrySalt = 0xB12D;
 
     /// <summary>
-    /// Each paired female's next try, in game hours, by her portrait serial.
+    /// Each animal on cooldown: the game hour it may try again, by its portrait serial. An animal not listed is off cooldown.
     /// </summary>
-    public SortedDictionary<uint, double> NextTry { get; } = [];
+    public SortedDictionary<uint, double> ReadyAt { get; } = [];
 
     /// <summary>
     /// A line for each try since the last call (for the debug row).
@@ -39,58 +40,80 @@ public sealed class Breeding(RngPurpose purpose, IAnimalState animals, AnimalReg
     public List<string> Recent { get; } = [];
 
     /// <summary>
-    /// One pass over the hitched animals: pairs noted, due females try. Serial step.
+    /// One pass over the hitched animals: ended cooldowns dropped, then every ready pair in its post's pen of <paramref name="penRadius"/> tries
+    /// (all pairs there, cooldowns or not, when <paramref name="now"/>). Serial step.
     /// </summary>
-    public void Run(World world, List<Hitched> hitched, HusbandrySettings settings, PopulationSystem? population, bool now)
+    public void Run(World world, List<Hitched> hitched, HusbandrySettings settings, PopulationSystem? population, bool now, float penRadius)
     {
-        var paired = new HashSet<uint>();
-        foreach (var group in Groups(hitched))
-        {
-            var males = group.Where(h => !animals.Sexes.Female(h.Cold)).ToList();
-            if (males.Count == 0) continue;
+        double hours = world.GameHours;
+        foreach (uint done in ReadyAt.Where(e => e.Value <= hours).Select(e => e.Key).ToList()) ReadyAt.Remove(done);
 
-            foreach (var female in group.Where(h => animals.Sexes.Female(h.Cold)))
+        double period = settings.DaysBetweenTries * 24.0;
+        foreach (var group in Groups(world, hitched, penRadius))
+        {
+            var females = Breeders(group, female: true);
+            var males = Breeders(group, female: false);
+            foreach (var (f, m) in Match(females, males, now ? null : ReadyAt))
             {
-                uint serial = female.Cold.PortraitSerial!.Value;
-                paired.Add(serial);
-                if (Due(world, serial, settings, now)) Try(world, female, Best(males), settings, population);
+                ReadyAt[females[f].Serial] = hours + period;
+                ReadyAt[males[m].Serial] = hours + period;
+                Try(world, group[females[f].Index], group[males[m].Index], settings, population);
             }
         }
-
-        foreach (uint gone in NextTry.Keys.Where(k => !paired.Contains(k)).ToList()) NextTry.Remove(gone);
     }
 
     /// <summary>
-    /// The adults that can breed (of a race that supports it: docs/husbandry.md "Supported animals"), grouped by post and race.
+    /// The females or the males of a group as <see cref="Match"/> reads them, in group order.
     /// </summary>
-    IEnumerable<List<Hitched>> Groups(List<Hitched> hitched) =>
+    List<Breeder> Breeders(List<Hitched> group, bool female) =>
+        Enumerable.Range(0, group.Count)
+            .Where(i => animals.Sexes.Female(group[i].Cold) == female)
+            .Select(i => new Breeder(i, group[i].Cold.PortraitSerial!.Value, Hitches.Hunger(group[i].Cold)))
+            .ToList();
+
+    /// <summary>
+    /// The pairs that try, as indexes into <paramref name="females"/> and <paramref name="males"/>: in order, each female off cooldown takes the
+    /// best-fed male off cooldown that no earlier female took. With no cooldowns given (try breeding now) every animal counts as off cooldown.
+    /// </summary>
+    public static List<(int Female, int Male)> Match(List<Breeder> females, List<Breeder> males, IReadOnlyDictionary<uint, double>? readyAt)
+    {
+        var free = Enumerable.Range(0, males.Count).Where(m => readyAt is null || !readyAt.ContainsKey(males[m].Serial)).ToList();
+        var pairs = new List<(int, int)>();
+        for (int f = 0; f < females.Count && free.Count > 0; f++)
+        {
+            if (readyAt is not null && readyAt.ContainsKey(females[f].Serial)) continue;
+
+            int best = free.MaxBy(m => males[m].Hunger);
+            free.Remove(best);
+            pairs.Add((f, best));
+        }
+
+        return pairs;
+    }
+
+    /// <summary>
+    /// The adults that can breed (of a race that supports it: docs/husbandry.md "Supported animals") standing in their post's pen, grouped by post
+    /// and race. A hitched animal away from its post (following its squad on the road) does not breed: its pup would be born far from the post
+    /// and walk there alone (Husbandry #175).
+    /// </summary>
+    IEnumerable<List<Hitched>> Groups(World world, List<Hitched> hitched, float penRadius) =>
         hitched
-            .Where(h => registry.Supports(h.Cold, AnimalSupport.Breeding) && Hitches.Adult(h.Cold) && h.Cold.PortraitSerial is not null && !Hitches.Down(h.Cold))
+            .Where(h => CanBreed(h) && InPen(world.Characters.Next[h.Slot].Position, h.Post.Position, penRadius))
             .GroupBy(h => (h.Post.Id, h.Cold.Race!.StringId))
             .Select(g => g.ToList());
 
     /// <summary>
-    /// The best-fed male.
+    /// Whether a hitched animal may try: a supported race, adult, with a portrait serial, and up.
     /// </summary>
-    static Hitched Best(List<Hitched> males) => males.MaxBy(m => Hitches.Hunger(m.Cold));
+    bool CanBreed(Hitched h) =>
+        registry.Supports(h.Cold, AnimalSupport.Breeding) && Hitches.Adult(h.Cold) && h.Cold.PortraitSerial is not null && !Hitches.Down(h.Cold);
 
     /// <summary>
-    /// Whether the female's try is due; a newly paired female's clock starts now. A due try moves her clock on by the period.
+    /// Whether a spot lies in the pen of a post at <paramref name="post"/>: within <paramref name="penRadius"/> on the ground plane, as the pen
+    /// measures (Animal Behaviors' <c>Pens</c>).
     /// </summary>
-    bool Due(World world, uint serial, HusbandrySettings settings, bool now)
-    {
-        double period = settings.DaysBetweenTries * 24.0;
-        if (!NextTry.TryGetValue(serial, out double next))
-        {
-            NextTry[serial] = world.GameHours + period;
-            return now;
-        }
-
-        if (!now && world.GameHours < next) return false;
-
-        NextTry[serial] = Math.Max(next + period, world.GameHours + period / 2);
-        return true;
-    }
+    public static bool InPen(Vector3 at, Vector3 post, float penRadius) =>
+        Vector2.Distance(new Vector2(at.X, at.Z), new Vector2(post.X, post.Z)) <= penRadius;
 
     /// <summary>
     /// The chance in percent for the hungrier parent's hunger.
@@ -99,7 +122,7 @@ public sealed class Breeding(RngPurpose purpose, IAnimalState animals, AnimalReg
         hunger >= 2 ? settings.ChanceWellFed : hunger >= 1 ? settings.ChanceHungry : settings.ChanceStarving;
 
     /// <summary>
-    /// One try: the roll, and on success the birth.
+    /// One try of a pair: the roll, and on success the birth.
     /// </summary>
     void Try(World world, Hitched female, Hitched male, HusbandrySettings settings, PopulationSystem? population)
     {
@@ -145,3 +168,8 @@ public sealed class Breeding(RngPurpose purpose, IAnimalState animals, AnimalReg
         log("husbandry: " + line);
     }
 }
+
+/// <summary>
+/// An animal of one post and race as the pairing reads it: its place in the group, its portrait serial and its hunger.
+/// </summary>
+public readonly record struct Breeder(int Index, uint Serial, float Hunger);

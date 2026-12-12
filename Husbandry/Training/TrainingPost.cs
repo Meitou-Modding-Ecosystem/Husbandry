@@ -83,8 +83,8 @@ public static class TrainingPost
     }
 
     /// <summary>
-    /// The animals holding a training job with a known skill that they may learn, in slot order (one that may not keeps the job and is told at
-    /// each game hour mark, <see cref="Refused"/>).
+    /// The animals working a training job with a known skill that they may learn, in slot order (one that may not keeps the job and is told at
+    /// each game hour mark, <see cref="Refused"/>; one not working it now is released, <see cref="AnimalWork.Release"/>).
     /// </summary>
     static List<(Worker Worker, TrainableSkill Skill)> Learners(World world, AnimalRegistry registry, bool hourMark)
     {

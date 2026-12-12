@@ -44,6 +44,16 @@ public static class HusbandryData
     public const string FilledCapsule = "39-" + FileName;
 
     /// <summary>
+    /// The Blue and Gold Beast Capsules' record ids (<see cref="Capsules.CapsuleData.Kinds"/>): dearer capsules that fail less often.
+    /// </summary>
+    public const string BlueCapsule = "43-" + FileName, GoldCapsule = "44-" + FileName;
+
+    /// <summary>
+    /// The researches that enable them (<see cref="Capsules.CaptureResearch"/>): Advanced Capture and Pre-Collapse Capture.
+    /// </summary>
+    public const string AdvancedCapture = "45-" + FileName, PreCollapseCapture = "46-" + FileName;
+
+    /// <summary>
     /// The record number of the first stock SQUAD_TEMPLATE; one per kind of <see cref="Beastmaster.Kinds"/> follows in order.
     /// </summary>
     public const int FirstStockSquad = 20;
@@ -99,9 +109,12 @@ public static class HusbandryData
         };
         var capsule = Capsules.CapsuleData.Build(game);
         var filled = Capsules.CapsuleData.Filled(capsule);
+        var kinds = Capsules.CapsuleData.Kinds.Select(k => Capsules.CapsuleData.Variant(game, capsule, k)).ToList();
         Capsules.BenchData.AddRecipe(game, capsule);
+        foreach (var kind in kinds) Capsules.BenchData.AddKindRecipe(game, kind);
         file.Records.AddRange([ResearchRecord(), PostRecord(game, model), .. TraderData.Build(game), .. TrainingData.Build(game), capsule,
-            .. Capsules.ThrowData.Build(), .. Capsules.BenchData.Build(game), filled]);
+            .. Capsules.ThrowData.Build(), .. Capsules.BenchData.Build(game), filled, .. kinds,
+            .. Capsules.CaptureResearch.Build(game)]);
         for (int k = 0; k < file.Records.Count; k++) file.Records[k].Id = k + 1;
 
         file.NextId = file.Records.Count + 1;
