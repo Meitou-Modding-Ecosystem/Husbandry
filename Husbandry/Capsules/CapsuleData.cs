@@ -55,6 +55,25 @@ public static class CapsuleData
     public const float CaptureChance = 0.6f;
 
     /// <summary>
+    /// The Blue Beast Capsule: fails 20% of the time, made from an Iron Plate and an Electrical Component after Advanced Capture.
+    /// </summary>
+    public static readonly CapsuleKind Blue = new(HusbandryData.BlueCapsule, "Blue Beast Capsule", "blue_capsule", 1, "bluecapsule", 0.8f,
+        "A capsule of blue lacquer over an iron shell, with a small charged coil in the seal. It holds a struggling beast far better than a"
+        + " plain Beast Capsule. Throw it or use it as you would a Beast Capsule.");
+
+    /// <summary>
+    /// The Gold Beast Capsule: fails 5% of the time, made from a Steel Bar and an Electrical Component after Pre-Collapse Capture.
+    /// </summary>
+    public static readonly CapsuleKind Gold = new(HusbandryData.GoldCapsule, "Gold Beast Capsule", "gold_capsule", 2, "goldcapsule", 0.95f,
+        "A capsule gilded over a steel shell, its seal worked from salvaged circuitry of the old world. Almost nothing breaks out of it. Throw it"
+        + " or use it as you would a Beast Capsule.");
+
+    /// <summary>
+    /// The capsules made from the Beast Capsule, each at its own capture chance.
+    /// </summary>
+    public static readonly CapsuleKind[] Kinds = [Blue, Gold];
+
+    /// <summary>
     /// Its text, shown as the tooltip hint.
     /// </summary>
     const string Text = "A lacquered capsule bound with cord. Right-click a knocked-out beast and choose Throw Beast Capsule, or right-click the"
@@ -87,7 +106,22 @@ public static class CapsuleData
         record.Filenames["icon"] = Icon;
         record.Bools["auto icon image"] = false;
         record.Floats[CaptureField] = CaptureChance;
-        if (game.Find(Material) is not null) WearOwnModel(record);
+        if (game.Find(Material) is not null) WearOwnModel(record, Mesh, Material);
+        return record;
+    }
+
+    /// <summary>
+    /// A capsule kind made from the empty one (<see cref="Build"/>, before its recipe is added): its own id, name, text, capture chance and
+    /// inventory icon, and its own model from ItemModels when the import made it (else the Beast Capsule's look). Its recipe is
+    /// <see cref="BenchData.AddKindRecipe"/>.
+    /// </summary>
+    public static FcsRecord Variant(GameDatabase game, FcsRecord empty, CapsuleKind kind)
+    {
+        var record = Copy(empty, kind.Id, kind.Name);
+        record.Strings["description"] = HusbandryText.Get(kind.Text);
+        record.Floats[CaptureField] = kind.Chance;
+        record.Filenames["icon"] = kind.Icon;
+        if (game.Find(kind.Material) is not null) WearOwnModel(record, kind.Mesh, kind.Material);
         return record;
     }
 
@@ -97,16 +131,7 @@ public static class CapsuleData
     /// </summary>
     public static FcsRecord Filled(FcsRecord empty)
     {
-        var record = HusbandryData.New(HusbandryData.FilledCapsule, FcsRecordType.Item, "Filled Beast Capsule");
-        foreach (var (key, value) in empty.Bools) record.Bools[key] = value;
-        foreach (var (key, value) in empty.Floats) record.Floats[key] = value;
-        foreach (var (key, value) in empty.Ints) record.Ints[key] = value;
-        foreach (var (key, value) in empty.Strings) record.Strings[key] = value;
-        foreach (var (key, value) in empty.Filenames) record.Filenames[key] = value;
-        foreach (var (key, value) in empty.Vector3S) record.Vector3S[key] = value;
-        foreach (var (key, value) in empty.Vector4S) record.Vector4S[key] = value;
-        foreach (var (list, links) in empty.References) record.References[list] = [.. links];
-
+        var record = Copy(empty, HusbandryData.FilledCapsule, "Filled Beast Capsule");
         record.Strings["description"] = HusbandryText.Get(FilledText);
         record.Ints["stackable"] = 1;
         record.Filenames["icon"] = FilledIcon;
@@ -131,15 +156,32 @@ public static class CapsuleData
     }
 
     /// <summary>
-    /// Points the capsule at its own mesh and material, in place of its stand-in's look (an item's own texture map would win over its material).
+    /// A copy of a capsule record under another id and name: every field and link.
     /// </summary>
-    static void WearOwnModel(FcsRecord record)
+    static FcsRecord Copy(FcsRecord from, string id, string name)
     {
-        record.Filenames["mesh"] = Mesh;
-        record.Filenames["ground mesh"] = Mesh;
+        var record = HusbandryData.New(id, FcsRecordType.Item, name);
+        foreach (var (key, value) in from.Bools) record.Bools[key] = value;
+        foreach (var (key, value) in from.Floats) record.Floats[key] = value;
+        foreach (var (key, value) in from.Ints) record.Ints[key] = value;
+        foreach (var (key, value) in from.Strings) record.Strings[key] = value;
+        foreach (var (key, value) in from.Filenames) record.Filenames[key] = value;
+        foreach (var (key, value) in from.Vector3S) record.Vector3S[key] = value;
+        foreach (var (key, value) in from.Vector4S) record.Vector4S[key] = value;
+        foreach (var (list, links) in from.References) record.References[list] = [.. links];
+        return record;
+    }
+
+    /// <summary>
+    /// Points a capsule at its own mesh and material, in place of its stand-in's look (an item's own texture map would win over its material).
+    /// </summary>
+    static void WearOwnModel(FcsRecord record, string mesh, string material)
+    {
+        record.Filenames["mesh"] = mesh;
+        record.Filenames["ground mesh"] = mesh;
         record.Filenames["texture map"] = "";
         record.Filenames["normal map"] = "";
-        record.References["material"] = [new FcsReference(Material, 0, 0, 0)];
+        record.References["material"] = [new FcsReference(material, 0, 0, 0)];
     }
 
     /// <summary>
