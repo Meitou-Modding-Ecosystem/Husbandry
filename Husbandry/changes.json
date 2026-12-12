@@ -1,0 +1,15 @@
+[
+  {
+    "version": "0.11.30",
+    "lines": [
+      "Blue and Gold Beast Capsules, each with its own research.",
+      "A capsule capture fails 40% of the time, uses up the capsule and heals the beast to half.",
+      "Jobs no longer interrupt a capsule throw. Only your order or a hit stops it.",
+      "Hunts reach just past the edge of your outpost.",
+      "Animals are released from Guard, Hunt and Fetch when their jobs switch is off, and from the Training Post once they stop training.",
+      "Only animals standing in their post's pen breed, and each animal's breeding cooldown keeps running.",
+      "Steel Bars are found by their game name, and a missing ingredient no longer stops the mod.",
+      "A What's new window lists what changed since the version you last played, once per update."
+    ]
+  }
+]

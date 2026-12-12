@@ -88,16 +88,16 @@ public sealed class BuildingStatus
     }
 
     /// <summary>
-    /// Each hitched female's way to her next breeding try, on her post (a male has no clock).
+    /// Each hitched female's way off her breeding cooldown, on her post: full when she is ready (a male's cooldown shows in the post's roster).
     /// </summary>
     static void Breeders(World world, Dictionary<string, List<UiBuildingRow>> rows, Breeding breeding, Sexes sexes, HusbandrySettings settings)
     {
         double period = settings.DaysBetweenTries * 24.0;
         foreach (var h in Hitches.All(world))
         {
-            if (!sexes.Female(h.Cold) || h.Cold.PortraitSerial is not { } serial || !breeding.NextTry.TryGetValue(serial, out double next)) continue;
+            if (!sexes.Female(h.Cold) || h.Cold.PortraitSerial is not { } serial) continue;
 
-            double left = Math.Max(0, next - world.GameHours);
+            double left = breeding.ReadyAt.TryGetValue(serial, out double next) ? Math.Max(0, next - world.GameHours) : 0;
             float done = period <= 0 ? 1 : (float)Math.Clamp(1 - left / period, 0, 1);
             string hours = HusbandryText.Format("{1} h", Whole((float)left));
             string name = HusbandryText.Format("{1}: next litter", h.Cold.Name);

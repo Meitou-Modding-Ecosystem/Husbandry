@@ -89,8 +89,8 @@ public sealed class HungryAnimalTests
 
         var walk = world.Characters.Cold(slot)!.OrderQueue.Front;
         if (hungry) Assert.Null(walk);
-        else Assert.InRange(Flat(Assert.IsType<Meitou.Simulation.Player.OrderEntry>(walk).Point, pile.Position), Training.Hunting.MinRange - 1,
-            Training.Hunting.Range + 1);
+        else Assert.InRange(Flat(Assert.IsType<Meitou.Simulation.Player.OrderEntry>(walk).Point, pile.Position),
+            Training.Hunting.MinRange(world, pile) - 1, Training.Hunting.Range(world, pile) + 1);
     }
 
     /// <summary>
@@ -118,6 +118,35 @@ public sealed class HungryAnimalTests
         Assert.NotNull(walk);
         Assert.InRange(Flat(walk.Point, pile.Position), 0, 1);
         Assert.Equal("Coming back", Assert.Single(hunting.Views).Doing);
+    }
+
+    /// <summary>
+    /// A hunt goes just past the edge of the pile's outpost: at most its radius plus 30 m, at least half that; a pile in no outpost takes a new
+    /// outpost's 125 m. Catches hunters running hundreds of metres out into the wild (Husbandry #190).
+    /// </summary>
+    [Theory]
+    [InlineData(false, 1250f)]
+    [InlineData(true, 2000f)]
+    public void A_hunt_goes_just_past_the_outposts_edge(bool outpost, float radius)
+    {
+        using var world = Empty();
+        var pile = Pile(world);
+        if (outpost)
+        {
+            var town = world.Buildings.AddTown(pile.Position, 0);
+            town.Override = radius;
+            pile.Town = town.Number;
+        }
+
+        int slot = Hunter(world, pile, pile.Position + new Vector3(30, 0, 0));
+        var hunting = Hunting();
+        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose, false);
+        world.GameHours += Training.Hunting.CycleHours;
+        hunting.Run(world, new AnimalSettings { Grazing = false }, Sexes.Purpose, false);
+
+        Assert.Equal(radius + Training.Hunting.Margin, Training.Hunting.Range(world, pile));
+        var walk = Assert.IsType<Meitou.Simulation.Player.OrderEntry>(world.Characters.Cold(slot)!.OrderQueue.Front);
+        Assert.InRange(Flat(walk.Point, pile.Position), (radius + Training.Hunting.Margin) / 2 - 1, radius + Training.Hunting.Margin + 1);
     }
 
     /// <summary>

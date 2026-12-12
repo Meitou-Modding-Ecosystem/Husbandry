@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using AnimalBehaviors;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation;
@@ -36,8 +37,8 @@ public static class AnimalWork
     public const float Reach = 80;
 
     /// <summary>
-    /// The living player animals holding a job of one of <paramref name="types"/> on a finished building of the player's; a job on a building that
-    /// is gone or not the player's is taken off.
+    /// The living player animals working a job of one of <paramref name="types"/> on a finished building of the player's (<see cref="Working"/>; one
+    /// holding it but not working it is released, <see cref="Release"/>); a job on a building that is gone or not the player's is taken off.
     /// </summary>
     public static List<Worker> Holders(World world, IReadOnlySet<TaskType> types)
     {
@@ -49,14 +50,60 @@ public static class AnimalWork
 
             foreach (var job in cold.Jobs.Where(j => types.Contains(j.Type)).ToList())
             {
-                if (job.Site is { } id && world.Buildings.Find(id) is { Complete: true } site && site.Owner == world.Player.Faction)
-                    list.Add(new Worker(s, cold, site, job.Type));
-                else cold.Jobs.Remove(job);
+                if (job.Site is not { } id || world.Buildings.Find(id) is not { Complete: true } site || site.Owner != world.Player.Faction)
+                {
+                    cold.Jobs.Remove(job);
+                    continue;
+                }
+
+                var worker = new Worker(s, cold, site, job.Type);
+                if (Working(cold, job.Type, id)) list.Add(worker);
+                else Release(world, worker);
             }
         }
 
         return list;
     }
+
+    /// <summary>
+    /// Whether an animal works its job of <paramref name="type"/> on building <paramref name="site"/> now (Husbandry #181, #183): its jobs switch is
+    /// on (an animal job, like work round the base, does not run with it off, engine <c>PermaJobs.IgnoresSwitch</c>) and it does not stand on
+    /// another job of its list (a Bodyguard or Staying close the switch leaves running, or a job higher in its list). One that does not is released:
+    /// it leaves the job's pen, post, bonus and panel row and does the rest of its list, until it is back on the job.
+    /// </summary>
+    public static bool Working(CharacterCold cold, TaskType type, string site)
+    {
+        if ((cold.Orders & CharacterOrders.Jobs) == 0) return false;
+        if (cold.Running is not { Source: TaskSource.Job } run || (uint)run.Job >= (uint)cold.Jobs.Count) return true;
+
+        return cold.Jobs[run.Job] is { } job && job.Type == type && job.Site == site;
+    }
+
+    /// <summary>
+    /// Releases an animal no longer working its job: the job's task it still stands on (the jobs switch turned off under it) ends, and so does a
+    /// walk the job sent it on (<see cref="Walk"/>) that is still its only order, so it is decided again at once and takes up the rest of its list.
+    /// </summary>
+    public static void Release(World world, Worker w)
+    {
+        bool onJob = w.Cold.Running is { Source: TaskSource.Job } run && run.Row == w.Type && run.Site == w.Site.Id;
+        bool walking = OnJobWalk(w.Cold);
+        if (!onJob && !walking) return;
+
+        if (walking) w.Cold.OrderQueue.Clear();
+        JobWalks.Remove(w.Cold);
+        TaskStart.End(world, w.Slot, TaskEnd.Stopped);
+    }
+
+    /// <summary>
+    /// Whether the animal's only order is the last walk a job sent it on (<see cref="Walk"/>), not a move of the player's.
+    /// </summary>
+    static bool OnJobWalk(CharacterCold cold) =>
+        JobWalks.TryGetValue(cold, out var walk) && cold.OrderQueue is { Count: 1, Front: { } front } && ReferenceEquals(front, walk);
+
+    /// <summary>
+    /// The last walk a job gave each animal (<see cref="Walk"/>), so a release ends that walk and no move of the player's; not saved.
+    /// </summary>
+    static readonly ConditionalWeakTable<CharacterCold, OrderEntry> JobWalks = new();
 
     /// <summary>
     /// How far from a point a store with food counts as near it, in game units (300 m).
@@ -132,10 +179,13 @@ public static class AnimalWork
     }
 
     /// <summary>
-    /// Walks a character to a point with a move order (held against its squad's mind until it arrives).
+    /// Walks a character to a point with a move order (held against its squad's mind until it arrives), kept as its job's walk (<see cref="Release"/>).
     /// </summary>
-    public static void Walk(World world, int slot, Vector3 point) =>
+    public static void Walk(World world, int slot, Vector3 point)
+    {
         world.GiveOrder(world.Characters.IdOf(slot), TaskType.MoveCusOrdered, point: point);
+        if (world.Characters.Cold(slot) is { OrderQueue.Front: { IsMove: true } walk } cold) JobWalks.AddOrUpdate(cold, walk);
+    }
 
     /// <summary>
     /// Floats a line of text over a character.

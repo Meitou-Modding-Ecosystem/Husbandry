@@ -163,7 +163,7 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     /// </summary>
     public HusbandrySystem(SystemBuildContext context, HusbandrySettings settings, AnimalSettings pens, IAnimalState animals, AnimalRegistry registry,
         RngPurpose purpose, Action<string> log, CombatTechnique? throwMove, DrillClip drill, DrillClip advanced,
-        IReadOnlySet<string> drillRaces)
+        IReadOnlySet<string> drillRaces, IReadOnlyDictionary<string, float>? capsuleChances = null)
     {
         _settings = settings;
         _pens = pens;
@@ -180,8 +180,8 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         _tieUp = new TieUp(purpose);
         _trainers = new Trainers(registry, () => _hunting.MeatId);
         _drills = new TrainingDrills(drill, advanced, drillRaces);
-        _capsules = new CapsuleSystem(_population, _sexes, registry, log);
-        _throws = new CapsuleThrows(_capsules, HusbandryData.Capsule, throwMove, purpose);
+        _capsules = new CapsuleSystem(_population, _sexes, registry, log, capsuleChances, purpose);
+        _throws = new CapsuleThrows(_capsules, throwMove);
     }
 
     /// <summary>
@@ -232,6 +232,7 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     public void Register(ChooserRegistry chooser)
     {
         chooser.Jobs(Trainers.Type, _trainers);
+        chooser.DesireFilter(_throws);
         foreach (var type in AnimalJobTypes(_registry)) chooser.Jobs(type, _animalJobs);
     }
 
@@ -266,7 +267,7 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         if (!_breedNow && world.Tick % BreedEveryTicks != 0) return;
 
         var hitched = Hitches.All(world);
-        if (settings.Breeding) _breeding.Run(world, hitched, settings, _population, _breedNow);
+        if (settings.Breeding) _breeding.Run(world, hitched, settings, _population, _breedNow, _pens.PenRadius);
         _breedNow = false;
         _view = Describe(world, hitched);
     }
@@ -321,8 +322,8 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         foreach (var h in hitched)
         {
             bool female = _sexes.Female(h.Cold);
-            string next = h.Cold.PortraitSerial is { } s && _breeding.NextTry.TryGetValue(s, out double at)
-                ? $", next try in {Math.Max(0, at - world.GameHours).ToString("0.#", CultureInfo.InvariantCulture)} h"
+            string next = h.Cold.PortraitSerial is { } s && _breeding.ReadyAt.TryGetValue(s, out double at)
+                ? $", cooldown {Math.Max(0, at - world.GameHours).ToString("0.#", CultureInfo.InvariantCulture)} h"
                 : "";
             text.AppendLine($"{h.Cold.Name} ({h.Cold.Race?.Name}, {(female ? "female" : "male")}, age {h.Cold.Age:0.00}, "
                 + $"{Hitches.Fed(Hitches.Hunger(h.Cold))}) at {h.Post.Id}{next}");
@@ -346,8 +347,8 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     {
         using var w = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
         w.Write(SaveVersion);
-        w.Write(_breeding.NextTry.Count);
-        foreach (var (serial, next) in _breeding.NextTry)
+        w.Write(_breeding.ReadyAt.Count);
+        foreach (var (serial, next) in _breeding.ReadyAt)
         {
             w.Write(serial);
             w.Write(next);
@@ -365,9 +366,9 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         if (version is < 1 or > SaveVersion) return;
 
         if (version < 5) ReadHitches(r);
-        _breeding.NextTry.Clear();
+        _breeding.ReadyAt.Clear();
         int clocks = r.ReadInt32();
-        for (int k = 0; k < clocks; k++) _breeding.NextTry[r.ReadUInt32()] = r.ReadDouble();
+        for (int k = 0; k < clocks; k++) _breeding.ReadyAt[r.ReadUInt32()] = r.ReadDouble();
 
         if (version < 2) return;
 
@@ -404,8 +405,8 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     public void Hash(ref StateHasher hasher)
     {
         _throws.Hash(ref hasher);
-        hasher.Add(_breeding.NextTry.Count);
-        foreach (var (serial, next) in _breeding.NextTry)
+        hasher.Add(_breeding.ReadyAt.Count);
+        foreach (var (serial, next) in _breeding.ReadyAt)
         {
             hasher.Add(serial);
             hasher.Add(next);
