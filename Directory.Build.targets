@@ -3,4 +3,7 @@
   <!-- Frameworks named in meitou.lock.json: downloaded, hash-checked and referenced (GutenStructure docs/framework-lock.md). -->
   <Import Project="build/gutenstructure/msbuild/Meitou.Frameworks.targets" />
 
+  <!-- The What's new window, for a mod that keeps a changes.json (GutenStructure docs/whats-new.md). -->
+  <Import Project="build/gutenstructure/msbuild/Meitou.WhatsNew.targets" />
+
 </Project>

@@ -356,3 +356,9 @@ never replaces an existing one.
 ## Translations
 
 Husbandry reads the language selected in Kenshi for its building and research text, job menus, Beastmaster dialogue, and animal feedback. The nine catalogs in `Husbandry/Locale/` ship inside `Husbandry.dll`. Entries use the English source as the key and preserve numbered placeholders such as `{1}` for names and levels. Missing entries use English.
+
+## What's new
+
+Once a world runs, when the mod is newer than the version the player last saw, the shared What's new window (GutenStructure
+docs/whats-new.md) lists each release since from `Husbandry/changes.json` (newest first). Its X, Esc or a click outside it closes it and keeps
+the version in the hidden setting `SeenVersion`. Each player-facing version bump adds an entry at the top.
