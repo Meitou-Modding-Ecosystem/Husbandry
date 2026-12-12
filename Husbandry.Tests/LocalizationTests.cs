@@ -40,6 +40,8 @@ public sealed class LocalizationTests
             HusbandryData.ResearchText, HusbandryData.PostText, "Training Post", "Pet Station", "Bone Pile", "Capsule Bench",
             "Fetch for here", "Guard here", "Hunt from here", "Train: {1}", "Training {1}",
             "Fetch", "Guard", "Hunt", "Scout", "Pack", "Tie up", "Show me your beasts.", "Show me your packs.",
+            "Advanced Capture", "Pre-Collapse Capture", Capsules.CaptureResearch.AdvancedText, Capsules.CaptureResearch.PreCollapseText,
+            Capsules.BenchData.Text, .. Capsules.CapsuleData.Kinds.SelectMany(k => new[] { k.Name, k.Text }),
         ];
         Assert.All(required, source => Assert.True(catalog.ContainsKey(source), source));
         Assert.NotEqual("Guard here", HusbandryText.Lookup(locale, "Guard here"));

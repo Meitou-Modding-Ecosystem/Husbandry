@@ -23,11 +23,6 @@ public static class CapsuleData
     public const string Mesh = "husbandry_beast_capsule.mesh", Material = "950000-" + HusbandryData.FileName;
 
     /// <summary>
-    /// The Blue Beast Capsule's mesh and material, from ItemModels/blue-capsule.glb (block 1).
-    /// </summary>
-    public const string BlueMesh = "husbandry_blue_capsule.mesh", BlueMaterial = "950100-" + HusbandryData.FileName;
-
-    /// <summary>
     /// Its price, in cats.
     /// </summary>
     public const int Price = 500;
@@ -60,21 +55,29 @@ public static class CapsuleData
     public const float CaptureChance = 0.6f;
 
     /// <summary>
-    /// The Blue Beast Capsule's capture chance: it fails 20% of the time.
+    /// The Blue Beast Capsule: fails 20% of the time, made from an Iron Plate and an Electrical Component after Advanced Capture.
     /// </summary>
-    public const float BlueChance = 0.8f;
+    public static readonly CapsuleKind Blue = new(HusbandryData.BlueCapsule, "Blue Beast Capsule", "blue_capsule", 1, "bluecapsule", 0.8f,
+        "A capsule of blue lacquer over an iron shell, with a small charged coil in the seal. It holds a struggling beast far better than a"
+        + " plain Beast Capsule. Throw it or use it as you would a Beast Capsule.");
+
+    /// <summary>
+    /// The Gold Beast Capsule: fails 5% of the time, made from a Steel Bar and an Electrical Component after Pre-Collapse Capture.
+    /// </summary>
+    public static readonly CapsuleKind Gold = new(HusbandryData.GoldCapsule, "Gold Beast Capsule", "gold_capsule", 2, "goldcapsule", 0.95f,
+        "A capsule gilded over a steel shell, its seal worked from salvaged circuitry of the old world. Almost nothing breaks out of it. Throw it"
+        + " or use it as you would a Beast Capsule.");
+
+    /// <summary>
+    /// The capsules made from the Beast Capsule, each at its own capture chance.
+    /// </summary>
+    public static readonly CapsuleKind[] Kinds = [Blue, Gold];
 
     /// <summary>
     /// Its text, shown as the tooltip hint.
     /// </summary>
     const string Text = "A lacquered capsule bound with cord. Right-click a knocked-out beast and choose Throw Beast Capsule, or right-click the"
         + " capsule in your inventory while standing next to the beast, to seal it inside. The filled capsule drops where the beast lay.";
-
-    /// <summary>
-    /// The Blue Beast Capsule's text, shown as the tooltip hint.
-    /// </summary>
-    const string BlueText = "A capsule of blue lacquer over an iron shell, with a small charged coil in the seal. It holds a struggling beast"
-        + " far better than a plain Beast Capsule. Throw it or use it as you would a Beast Capsule.";
 
     /// <summary>
     /// The filled capsule's text, shown as the tooltip hint under the beast's lines.
@@ -108,20 +111,17 @@ public static class CapsuleData
     }
 
     /// <summary>
-    /// The Blue Beast Capsule, made from the empty one (<see cref="Build"/>, before its recipe is added): its own id, name, text and capture
-    /// chance, and its own model from ItemModels/blue-capsule.glb with an icon drawn from it when the import made it (else the Beast Capsule's
-    /// look). Its recipe is <see cref="BenchData.AddBlueRecipe"/>.
+    /// A capsule kind made from the empty one (<see cref="Build"/>, before its recipe is added): its own id, name, text, capture chance and
+    /// inventory icon, and its own model from ItemModels when the import made it (else the Beast Capsule's look). Its recipe is
+    /// <see cref="BenchData.AddKindRecipe"/>.
     /// </summary>
-    public static FcsRecord Blue(GameDatabase game, FcsRecord empty)
+    public static FcsRecord Variant(GameDatabase game, FcsRecord empty, CapsuleKind kind)
     {
-        var record = Copy(empty, HusbandryData.BlueCapsule, "Blue Beast Capsule");
-        record.Strings["description"] = HusbandryText.Get(BlueText);
-        record.Floats[CaptureField] = BlueChance;
-        if (game.Find(BlueMaterial) is null) return record;
-
-        WearOwnModel(record, BlueMesh, BlueMaterial);
-        record.Bools["auto icon image"] = true;
-        record.Filenames.Remove("icon");
+        var record = Copy(empty, kind.Id, kind.Name);
+        record.Strings["description"] = HusbandryText.Get(kind.Text);
+        record.Floats[CaptureField] = kind.Chance;
+        record.Filenames["icon"] = kind.Icon;
+        if (game.Find(kind.Material) is not null) WearOwnModel(record, kind.Mesh, kind.Material);
         return record;
     }
 

@@ -209,18 +209,26 @@ else Leather or Hemp, for its weight and other fields), and ITEM `39-` **Filled 
 Its look is its own model, `Husbandry/ItemModels/beast-capsule.glb` (`size` 0.11 m in `beast-capsule.json`, textures 1024): the import
 makes mesh `husbandry_beast_capsule.mesh` and MATERIAL_SPECS_CLOTHING `950000-Husbandry.mod` (`ItemModels/ids.json`), and when the data has
 that material the data phase sets the capsule's `mesh`, `ground mesh` and `material` to them (else it keeps the stand-in's look). The Beastmasters keep 5 Beast Capsules in their shops after each fill.
-ITEM `43-` **Blue Beast Capsule** (`CapsuleData.Blue`: a copy of the Beast Capsule with `husbandry capture chance` 0.8, so it fails 20% of
-the time) wears `Husbandry/ItemModels/blue-capsule.glb` (block 1: mesh `husbandry_blue_capsule.mesh`, material `950100-Husbandry.mod`) with an
-icon drawn from the model (`auto icon image` true), else the Beast Capsule's look. It is crafted at the Capsule Bench from one Iron Plate and
-one Electrical Component (found by name) in 4 hours, enabled by Animal Husbandry, and sells for what the game makes of its ingredients (no
-`profitability` of its own). Emptied filled capsules come back as plain Beast Capsules.
+ITEMs `43-` **Blue Beast Capsule** and `44-` **Gold Beast Capsule** (`CapsuleData.Kinds`, `CapsuleKind`; each a copy of the Beast
+Capsule with its own name, text and `husbandry capture chance`):
+
+| Capsule | Fails | Crafted from (Capsule Bench, 4 h) | Research | Model (`ItemModels/`, block) | Icon |
+| --- | --- | --- | --- | --- | --- |
+| Blue | 20% (0.8) | 1 Iron Plates, 1 Electrical Components | `45-` Advanced Capture: level 2, 4 h, after Animal Husbandry, 4 Book + 1 Ancient Science Book | `blue-capsule.glb`, 1 | `husbandry-bluecapsule.png` |
+| Gold | 5% (0.95) | 1 Steel Bar, 1 Electrical Components | `46-` Pre-Collapse Capture: level 3, 10 h, after Advanced Capture, 4 Book + 1 Engineering Research | `gold-capsule.glb`, 2 | `husbandry-goldcapsule.png` |
+
+Ingredients and research books are found by name (`BenchData.KindIngredients`, `CaptureResearch`). Each wears its own model (mesh
+`husbandry_<model>.mesh`, material `950000 + 100 × block`) when the data has its material, else the Beast Capsule's look. Their icons are the
+Beast Capsule's art with the red lacquer above the iron band turned blue or gold (`tools/make-icons.py`, `RECOLOURED`). They sell for what the
+game makes of their ingredients (no `profitability` of their own). Emptied filled capsules come back as plain Beast Capsules. A throw uses the
+first empty capsule of any kind in the thrower's inventory.
 
 **Capsule Bench** (BUILDING `36-`, BUILDING_FUNCTIONALITY `37-Husbandry.mod`, build menu category HUSBANDRY, unlocked by Animal Husbandry,
 which also enables the capsule's craft with `enable item`: a bench lists in the Crafting tab, and makes, only research-enabled crafts) crafts
 capsules: two Iron Plates and one Leather (`ingredients` 200 / 100), 4 game hours each (`production time`). The game prices a crafted item at its
 ingredients' worth times 1 + `profitability`, ignoring `value`, so the data phase sets `profitability` from the ingredients' worth in the loaded
 data to keep the capsule at 500 cats (`BenchData.AddRecipe`; 0.17 on the base game). Its functionality is the game's `medical crafting basic`
-with only the two capsules listed and no Fabrics input; `use range` 10. Its look is `Husbandry/Structures/capsule-bench.glb` (1.2 m, textures 2048;
+with only the three capsules listed and no Fabrics input; `use range` 10. Its look is `Husbandry/Structures/capsule-bench.glb` (1.2 m, textures 2048;
 building `900300-Husbandry.mod`) with two use nodes 10.4 units out at local +Z (the toolboard is at -Z), 3 units either side of its middle (the
 game reads use nodes as the operator's spot only with two or more); it keeps the Basic Medical Workbench's
 build cost (3 Iron Plates) and power draw (5), and is that bench when the import has not run.

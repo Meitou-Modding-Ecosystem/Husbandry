@@ -1,6 +1,7 @@
 {
   "blocks": {
     "beast-capsule": 0,
-    "blue-capsule": 1
+    "blue-capsule": 1,
+    "gold-capsule": 2
   }
 }
