@@ -50,7 +50,7 @@ public static class CaptureResearch
     ];
 
     /// <summary>
-    /// The researches. Throws when the game has no Book or rarer book.
+    /// The researches.
     /// </summary>
     public static IEnumerable<FcsRecord> Build(GameDatabase game) => [.. Steps.Select(s => Record(game, s))];
 
@@ -68,19 +68,14 @@ public static class CaptureResearch
         record.References["enable buildings"] = [];
         record.References["enable item"] = [new FcsReference(step.Enables, 0, 0, 0)];
         record.References["requirements"] = [new FcsReference(step.After, 0, 0, 0)];
-        record.References["cost"] = [new FcsReference(Item(game, Book), Books, 0, 0), new FcsReference(Item(game, step.Rare), 1, 0, 0)];
+        record.References["cost"] = [.. Cost(game, Book, Books), .. Cost(game, step.Rare, 1)];
         return record;
     }
 
     /// <summary>
-    /// The game's ITEM of the first of <paramref name="names"/> it has (the lowest id when several share a name).
+    /// A cost entry of <paramref name="count"/> of the game's ITEM of the first of <paramref name="names"/> it has; none when it has none (the
+    /// research then costs less, and the mod still loads).
     /// </summary>
-    static string Item(GameDatabase game, string[] names) =>
-        names
-            .Select(name => game.OfType(FcsRecordType.Item)
-                .Where(r => r.Name == name)
-                .OrderBy(r => r.StringId, StringComparer.Ordinal)
-                .FirstOrDefault())
-            .FirstOrDefault(r => r is not null)?.StringId
-            ?? throw new InvalidOperationException($"The game data has no ITEM {string.Join(" or ", names)} for the capture researches.");
+    static IEnumerable<FcsReference> Cost(GameDatabase game, string[] names, int count) =>
+        BenchData.FindItem(game, "", names) is { } item ? [new FcsReference(item, count, 0, 0)] : [];
 }

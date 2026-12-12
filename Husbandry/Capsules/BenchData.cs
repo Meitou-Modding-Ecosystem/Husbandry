@@ -35,14 +35,19 @@ public static class BenchData
         [("42159-gamedata.base", "Iron Plates", 200), ("2292-gamedata.base", "Leather", 100)];
 
     /// <summary>
-    /// The other capsules' ingredients by record id (found by name when no id is given): the Blue Beast Capsule an Iron Plate and an Electrical
-    /// Component, the Gold Beast Capsule a Steel Bar and an Electrical Component.
+    /// The other capsules' ingredients by record id (by id, else by the first of the names the game has): the Blue Beast Capsule an Iron Plate
+    /// and an Electrical Component, the Gold Beast Capsule a Steel Bar and an Electrical Component.
     /// </summary>
-    static readonly Dictionary<string, (string Id, string Name, int Hundredths)[]> KindIngredients = new()
+    static readonly Dictionary<string, (string Id, string[] Names, int Hundredths)[]> KindIngredients = new()
     {
-        [HusbandryData.BlueCapsule] = [("42159-gamedata.base", "Iron Plates", 100), ("", "Electrical Components", 100)],
-        [HusbandryData.GoldCapsule] = [("", "Steel Bar", 100), ("", "Electrical Components", 100)],
+        [HusbandryData.BlueCapsule] = [("42159-gamedata.base", ["Iron Plates", "Iron Plate"], 100), ("", Electrical, 100)],
+        [HusbandryData.GoldCapsule] = [("", ["Steel Bars", "Steel Bar"], 100), ("", Electrical, 100)],
     };
+
+    /// <summary>
+    /// The names the game's Electrical Components may go by.
+    /// </summary>
+    static readonly string[] Electrical = ["Electrical Components", "Electrical Component"];
 
     /// <summary>
     /// Game hours to make one capsule (an item craft's <c>production time</c>).
@@ -102,7 +107,41 @@ public static class BenchData
     public static void AddKindRecipe(GameDatabase game, FcsRecord capsule)
     {
         capsule.Floats.Remove("profitability");
-        SetIngredients(game, capsule, KindIngredients[capsule.StringId]);
+        if (KindRecipe(game, capsule.StringId) is not { } ingredients) return;
+
+        capsule.References["ingredients"] = ingredients;
+        capsule.Ints["production time"] = CraftHours;
+    }
+
+    /// <summary>
+    /// A capsule kind's ingredients, or null when the game lacks one of them (then the kind is not crafted, and the mod still loads).
+    /// </summary>
+    static List<FcsReference>? KindRecipe(GameDatabase game, string kind)
+    {
+        var ingredients = new List<FcsReference>();
+        foreach (var (id, names, hundredths) in KindIngredients[kind])
+        {
+            if (FindItem(game, id, names) is not { } item) return null;
+            ingredients.Add(new FcsReference(item, hundredths, 0, 0));
+        }
+
+        return ingredients;
+    }
+
+    /// <summary>
+    /// The string id of the game's ITEM <paramref name="id"/>, else of the first of <paramref name="names"/> it has (the lowest id when several
+    /// share a name), or null.
+    /// </summary>
+    internal static string? FindItem(GameDatabase game, string id, string[] names)
+    {
+        if (game.Find(id) is { Type: FcsRecordType.Item } byId) return byId.StringId;
+
+        return names
+            .Select(name => game.OfType(FcsRecordType.Item)
+                .Where(r => r.Name == name)
+                .OrderBy(r => r.StringId, StringComparer.Ordinal)
+                .FirstOrDefault())
+            .FirstOrDefault(r => r is not null)?.StringId;
     }
 
     /// <summary>
@@ -129,7 +168,7 @@ public static class BenchData
         record.References["item crafts"] =
         [
             new FcsReference(HusbandryData.Capsule, 5, 0, 0),
-            .. CapsuleData.Kinds.Select(k => new FcsReference(k.Id, 5, 0, 0)),
+            .. CapsuleData.Kinds.Where(k => KindRecipe(game, k.Id) is not null).Select(k => new FcsReference(k.Id, 5, 0, 0)),
         ];
         record.Floats["use range"] = OperatorReach;
         return record;

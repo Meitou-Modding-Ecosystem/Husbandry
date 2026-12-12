@@ -215,9 +215,10 @@ Capsule with its own name, text and `husbandry capture chance`):
 | Capsule | Fails | Crafted from (Capsule Bench, 4 h) | Research | Model (`ItemModels/`, block) | Icon |
 | --- | --- | --- | --- | --- | --- |
 | Blue | 20% (0.8) | 1 Iron Plates, 1 Electrical Components | `45-` Advanced Capture: level 2, 4 h, after Animal Husbandry, 4 Book + 1 Ancient Science Book | `blue-capsule.glb`, 1 | `husbandry-bluecapsule.png` |
-| Gold | 5% (0.95) | 1 Steel Bar, 1 Electrical Components | `46-` Pre-Collapse Capture: level 3, 10 h, after Advanced Capture, 4 Book + 1 Engineering Research | `gold-capsule.glb`, 2 | `husbandry-goldcapsule.png` |
+| Gold | 5% (0.95) | 1 Steel Bars, 1 Electrical Components | `46-` Pre-Collapse Capture: level 3, 10 h, after Advanced Capture, 4 Book + 1 Engineering Research | `gold-capsule.glb`, 2 | `husbandry-goldcapsule.png` |
 
-Ingredients and research books are found by name (`BenchData.KindIngredients`, `CaptureResearch`). Each wears its own model (mesh
+Ingredients and research books are found by name (`BenchData.KindIngredients`, `CaptureResearch`). When the game lacks an ingredient, that
+capsule gets no recipe and the bench doesn't list it; a missing research book is left out of the cost. Neither stops the mod loading. Each wears its own model (mesh
 `husbandry_<model>.mesh`, material `950000 + 100 × block`) when the data has its material, else the Beast Capsule's look. Their icons are the
 Beast Capsule's art with the red lacquer above the iron band turned blue or gold (`tools/make-icons.py`, `RECOLOURED`). They sell for what the
 game makes of their ingredients (no `profitability` of their own). Emptied filled capsules come back as plain Beast Capsules. A throw uses the
