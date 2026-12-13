@@ -6,7 +6,8 @@ signed in to the Steam account that will own the item.
 
 ## This mod's page
 
-- Item: not created yet. Title: `[Meitou] Husbandry`. Required item: Animal Behaviors
+- Item: [3855327618](https://steamcommunity.com/sharedfiles/filedetails/?id=3855327618), public, owned by kite651 and watched by Workshop
+  Watcher. Title: `[Meitou] Husbandry`. Required item: Animal Behaviors
   ([3855309841](https://steamcommunity.com/sharedfiles/filedetails/?id=3855309841)).
 - Description: [workshop/description.txt](workshop/description.txt), Steam BBCode, ASCII, no double quotes or backslashes (`WorkshopPageTests`).
   steamcmd sets it only when the item is created; after that, change it on the item's page and here together.
