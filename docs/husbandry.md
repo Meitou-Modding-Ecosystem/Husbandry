@@ -119,6 +119,9 @@ The Hitching Post's look is `Husbandry/Structures/hitching-post.glb` (building 9
 Prisoner Pole's build cost. Its textures stay at 4096 (`textureSize` in `hitching-post.json`): the badger painted on the sign is baked in many
 small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post-*.png`.
 
+Every structure's `.json` sets `placement` `both` (interior and exterior furniture): the game opens the player's nearby buildings in build mode
+only for interior furniture, so without it nothing could be placed inside one (`StructurePlacementTests`).
+
 - **Training Post**: right-click it with animals selected and choose **Train: <skill>** (job types 4510 to 4515, "Training <skill>"; skills
   of other mods offer their own). An animal whose race does not support training, or that a skill's race list leaves out, keeps the job
   and stands idle, floating "A <race> can't learn <skill>" at each game hour mark (Supported animals). A post takes **one animal**: the first
@@ -206,7 +209,7 @@ else Leather or Hemp, for its weight and other fields), and ITEM `39-` **Filled 
 `stackable` 1, no recipe, and the icon `husbandry-beastcapsule-filled.png`, the same picture with a bright red outline, made by
 `tools/make-icons.py`). Its inventory icon is `Husbandry/items/icons/husbandry-beastcapsule.png` (`tools/make-icons.py` from
 `concept-art/beastcapsule-inventory.png`; record `icon`, `auto icon image` false), which Play copies into the deployed mod (`PlayDeployAssets`).
-Its look is its own model, `Husbandry/ItemModels/beast-capsule.glb` (`size` 0.11 m in `beast-capsule.json`, textures 1024): the import
+Its look is its own model, `Husbandry/ItemModels/beast-capsule.glb` (`size` 0.33 m in each capsule's `.json`, three times a hand-sized capsule so one on the ground is easy to see; textures 1024): the import
 makes mesh `husbandry_beast_capsule.mesh` and MATERIAL_SPECS_CLOTHING `950000-Husbandry.mod` (`ItemModels/ids.json`), and when the data has
 that material the data phase sets the capsule's `mesh`, `ground mesh` and `material` to them (else it keeps the stand-in's look). The Beastmasters keep 5 Beast Capsules in their shops after each fill.
 ITEMs `43-` **Blue Beast Capsule** and `44-` **Gold Beast Capsule** (`CapsuleData.Kinds`, `CapsuleKind`; each a copy of the Beast
@@ -221,7 +224,7 @@ Ingredients and research books are found by name (`BenchData.KindIngredients`, `
 capsule gets no recipe and the bench doesn't list it; a missing research book is left out of the cost. Neither stops the mod loading. Each wears its own model (mesh
 `husbandry_<model>.mesh`, material `950000 + 100 × block`) when the data has its material, else the Beast Capsule's look. Their icons are the
 Beast Capsule's art with the red lacquer above the iron band turned blue or gold (`tools/make-icons.py`, `RECOLOURED`). They sell for what the
-game makes of their ingredients (no `profitability` of their own). Emptied filled capsules come back as plain Beast Capsules. A throw uses the
+game makes of their ingredients (no `profitability` of their own). Every empty capsule's description ends with its catch chance on a wild beast (`CapsuleData.ChanceLine`: 60%, 80%, 95%), shown in the craft list and the tooltip. Emptied filled capsules come back as plain Beast Capsules. A throw uses the
 first empty capsule of any kind in the thrower's inventory.
 
 **Capsule Bench** (BUILDING `36-`, BUILDING_FUNCTIONALITY `37-Husbandry.mod`, build menu category HUSBANDRY, unlocked by Animal Husbandry,
