@@ -80,6 +80,18 @@ public static class CapsuleData
         + " capsule in your inventory while standing next to the beast, to seal it inside. The filled capsule drops where the beast lay.";
 
     /// <summary>
+    /// The line under an empty capsule's text that says how well it catches (docs/husbandry.md "Failed captures"), so the craft list and the
+    /// tooltip tell the kinds apart.
+    /// </summary>
+    internal const string ChanceLine = "Catch chance on a wild beast: {1}%. Your own animals are always caught.";
+
+    /// <summary>
+    /// An empty capsule's description: its text, then <see cref="ChanceLine"/> at its capture chance.
+    /// </summary>
+    internal static string Description(string text, float chance) =>
+        HusbandryText.Get(text) + " " + HusbandryText.Format(ChanceLine, (int)MathF.Round(chance * 100));
+
+    /// <summary>
     /// The filled capsule's text, shown as the tooltip hint under the beast's lines.
     /// </summary>
     const string FilledText = "A Beast Capsule holding a beast, bound to it for good. Right-click it in your inventory to call the beast out at"
@@ -98,7 +110,7 @@ public static class CapsuleData
         var record = HusbandryData.New(HusbandryData.Capsule, FcsRecordType.Item, "Beast Capsule");
         HusbandryData.CopyFields(model, record);
         foreach (string list in model.ReferenceLists) record.References[list] = [.. model.GetReferences(list).Select(HusbandryData.Link)];
-        record.Strings["description"] = HusbandryText.Get(Text);
+        record.Strings["description"] = Description(Text, CaptureChance);
         record.Ints["value"] = Price;
         record.Ints["inventory footprint width"] = 1;
         record.Ints["inventory footprint height"] = 1;
@@ -118,7 +130,7 @@ public static class CapsuleData
     public static FcsRecord Variant(GameDatabase game, FcsRecord empty, CapsuleKind kind)
     {
         var record = Copy(empty, kind.Id, kind.Name);
-        record.Strings["description"] = HusbandryText.Get(kind.Text);
+        record.Strings["description"] = Description(kind.Text, kind.Chance);
         record.Floats[CaptureField] = kind.Chance;
         record.Filenames["icon"] = kind.Icon;
         if (game.Find(kind.Material) is not null) WearOwnModel(record, kind.Mesh, kind.Material);

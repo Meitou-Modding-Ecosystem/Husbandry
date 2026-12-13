@@ -75,6 +75,21 @@ public sealed class CapsuleKindTests
     }
 
     /// <summary>
+    /// Each capsule's description, which the craft list and the tooltip show, names its catch chance: 60% for the Beast Capsule, 80% blue, 95%
+    /// gold. Catches kinds a player can't tell apart before crafting one.
+    /// </summary>
+    [Fact]
+    public void Each_capsules_description_names_its_catch_chance()
+    {
+        var game = Game(withModels: false);
+        var empty = CapsuleData.Build(game);
+
+        Assert.Contains("Catch chance on a wild beast: 60%.", empty.Strings["description"]);
+        Assert.Contains("Catch chance on a wild beast: 80%.", CapsuleData.Variant(game, empty, CapsuleData.Blue).Strings["description"]);
+        Assert.Contains("Catch chance on a wild beast: 95%.", CapsuleData.Variant(game, empty, CapsuleData.Gold).Strings["description"]);
+    }
+
+    /// <summary>
     /// With the imported model a kind wears its own mesh and material; without, the Beast Capsule's look. Either way it has its own icon.
     /// Catches a kind that looks like the plain capsule when its model is there, or points at a missing mesh when it isn't.
     /// </summary>

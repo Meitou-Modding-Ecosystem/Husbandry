@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.11.32",
+    "lines": [
+      "Beast Capsules are three times larger, so one lying on the ground is easy to spot.",
+      "Each capsule's description names its catch chance on a wild beast, in the craft list and its tooltip."
+    ]
+  },
+  {
+    "version": "0.11.31",
+    "lines": [
+      "Husbandry buildings can be placed inside your buildings. The building opens up in build mode as it does for other furniture."
+    ]
+  },
+  {
     "version": "0.11.30",
     "lines": [
       "Blue and Gold Beast Capsules, each with its own research.",
