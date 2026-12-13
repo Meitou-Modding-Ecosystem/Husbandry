@@ -26,4 +26,9 @@
     <ProjectReference Include="../Husbandry/Husbandry.csproj" />
   </ItemGroup>
 
+  <!-- The structures' import settings, read by StructurePlacementTests. -->
+  <ItemGroup>
+    <None Include="../Husbandry/Structures/*.json" Exclude="../Husbandry/Structures/ids.json" LinkBase="Structures" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
