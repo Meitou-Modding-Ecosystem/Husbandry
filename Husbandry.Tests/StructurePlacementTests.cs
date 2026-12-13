@@ -16,9 +16,9 @@ public sealed class StructurePlacementTests
     [Fact]
     public void Every_structure_is_found()
     {
-        var names = Settings().Select(Path.GetFileNameWithoutExtension).Order().ToArray();
+        string[] names = [.. Settings().Select(f => Path.GetFileNameWithoutExtension(f)!).Order()];
 
-        Assert.Equal(["bone-pile", "capsule-bench", "hitching-post", "pet-station", "training-post"], names);
+        Assert.Equal<string>(["bone-pile", "capsule-bench", "hitching-post", "pet-station", "training-post"], names);
     }
 
     [Fact]
