@@ -1,0 +1,82 @@
+[h1]Husbandry[/h1]
+Raise, breed, train and catch animals in MeitouClient. Hitch your beasts at a post, let pairs breed, teach them six new skills at a Training Post, buy stock from a hiver Beastmaster in Mourn, and carry tamed beasts around in Beast Capsules.
+
+[h2]Getting started[/h2]
+[list]
+[*]Research [b]Animal Husbandry[/b] (level 1, no blueprint). It unlocks the Hitching Post, Training Post, Pet Station, Bone Pile and Capsule Bench under the HUSBANDRY build menu tab.
+[*]Every Husbandry building can stand outside or inside your buildings.
+[*]Keep the squad's Feed Animals option on and build an Animal Feeder near your posts. Working animals go and eat when they are hungry.
+[/list]
+
+[h2]Hitching Post and breeding[/h2]
+[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/5-hitching-post.png[/img]
+[list]
+[*]Select animals, right-click a Hitching Post and choose [b]Hitch here[/b]. Up to 6 animals stay in a pen round the post and graze. The X on the job in their jobs list unhitches them.
+[*]The post's [b]Animals[/b] button lists each hitched animal with its race, sex, age, hunger, what it is doing and a female's time to her next litter.
+[*]Every animal is male or female. Pups and teens grow into adults at the game's Adult age.
+[*]An adult female and an adult male of the same race, both hitched to the same post and standing in its pen, try to breed. The chance follows the hungrier of the two: 50 percent well fed, 25 percent hungry, 10 percent starving.
+[*]After a try both wait 3 game days before the next one. Each animal keeps its own cooldown wherever it goes.
+[*]A pup is born at once beside its mother, joins your squad and is hitched to her post when it has room.
+[*]Robots (Iron and Security Spiders, the Cleanser) never breed.
+[/list]
+
+[h2]The Beastmaster of Mourn[/h2]
+[list]
+[*]A Western Hive Beastmaster stands in Mourn's bar. He keeps a male and a female garru, crab and bonedog in a pen behind the bar.
+[*][b]Show me your beasts[/b] opens the game's animal buying window. Bought animals come out of the pen and follow you, and each place in his pen fills again a day later.
+[*][b]Show me your packs[/b] opens his shop: every animal pack from the game and your other mods, and a few Beast Capsules.
+[*]He can be turned off in the settings.
+[/list]
+
+[h2]Training[/h2]
+[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/4-training-post.png[/img]
+Animals learn six skills, shown under their own heading in the stats window. Each starts at 0 and unlocks at 10. Below 10 the animal stays on the job and tells you it needs training.
+[list]
+[*][b]Training Post:[/b] right-click it with an animal selected and choose [b]Train[/b] and a skill. Give one of your people the [b]Train animals here[/b] job. The trainer and the animal face each other and drill, and the animal learns while both are at the post. One animal and one trainer per post.
+[*][b]Animal Handling:[/b] a new skill for your people. Better trainers teach faster, about two game days from 0 to 10 for a beginner and half a day for a master, and trainers above 30 use an advanced drill.
+[*][b]Treats:[/b] the post holds up to 20 Raw Meat. The trainer feeds one every game hour and fetches more from your storage within 300 m. Without treats the animal learns at half speed.
+[*][b]Fetch:[/b] give an animal the Fetch for here job on any storage. It carries finished goods from your machines within 300 m into that storage. It needs a pack on.
+[*][b]Guard:[/b] Guard here on the Pet Station. Within 200 m of the station the animal gets +30 melee attack and defence. It trains faster in fights.
+[*][b]Hunt:[/b] Hunt from here on the Bone Pile. The animal rests, runs out just past the edge of your outpost and brings back Raw Meat, more as it gets better. It is home at least every 12 game hours.
+[*][b]Scout:[/b] at Scout 10 an animal can sneak. Each 10 levels add 3 stealth.
+[*][b]Pack:[/b] each 10 levels add 3 strength, so the animal carries more. It trains while its pack holds anything.
+[*][b]Tie up:[/b] from 10, the animal's melee hits can knock the foe out for a moment, 2.5 percent of the time at 10 and 25 percent at 100.
+[/list]
+Training, Fetch, Guard and Hunt count as work round the base. With an animal's jobs switch off, it follows or guards you instead. A hungry animal goes to eat before it works.
+
+[h2]Beast Capsules[/h2]
+[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/1-capsule-bench.png[/img]
+[list]
+[*][b]Capsule Bench:[/b] crafts Beast Capsules from two Iron Plates and a Leather, 4 game hours each. Give someone its operate job and keep it stocked.
+[*][b]Better capsules:[/b] research Advanced Capture for Blue Beast Capsules (Iron Plates and Electrical Components) and Pre-Collapse Capture for Gold Beast Capsules (Steel Bars and Electrical Components).
+[*][b]Catch:[/b] knock out a wild beast, then right-click an empty capsule in a character's inventory within 4 m of it. You can also capsule your own animals.
+[*][b]Chance:[/b] a wild beast breaks free 40 percent of the time from a Beast Capsule, 20 percent from a Blue one and 5 percent from a Gold one. It wakes healed to half and the capsule is used up. Your own animals never break free.
+[/list]
+[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/2-capsule-throw.png[/img]
+[list]
+[*][b]Throw:[/b] right-click a knocked-out beast and choose [b]Throw Beast Capsule[/b]. The first selected character with an empty capsule walks within 30 m and throws it. A hit or your own order interrupts the throw and keeps the capsule.
+[*][b]Filled capsule:[/b] the beast goes in with what it carries and a Filled Beast Capsule drops where it lay. Pick it up and carry it.
+[/list]
+[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/3-capsule-stats.png[/img]
+[list]
+[*][b]Tooltip:[/b] a filled capsule shows the beast's name, kind, sex, age, stats, trained skills and traits, and whether it is in or out.
+[*][b]Summon and recall:[/b] right-click the filled capsule to bring the beast out beside you, fully healed, as part of your squad. Right-click again within 30 m to call it back in. Everything it learned while out is kept.
+[*]One capsule per beast. Take a beast's backpack off before you catch it.
+[/list]
+
+[h2]Settings[/h2]
+Breeding on or off, days between tries, the three breeding chances and the Beastmaster of Mourn, under the mod's row on the Settings screen. Pen radius and grazing are Animal Behaviors' settings.
+
+[h2]Requirements[/h2]
+[list]
+[*]MeitouClient.
+[*][b]Animal Behaviors[/b] (required item): load it above Husbandry.
+[*]Mods that add races go above Husbandry so their people get its throw and drill animations.
+[/list]
+Its text follows the language you pick in Kenshi, in English and nine other languages.
+
+[h2]For modders[/h2]
+Add your own animals through Animal Behaviors, and your own trainable skills through Husbandry: [url=https://github.com/Meitou-Modding-Ecosystem/Husbandry/blob/release/docs/depending-on-husbandry.md]Depending on Husbandry[/url].
+
+[b]Source and issues:[/b] https://github.com/Meitou-Modding-Ecosystem/Husbandry
+GPL-3.0-or-later.

@@ -15,6 +15,7 @@ does, its data file and settings: [docs/husbandry.md](docs/husbandry.md). GPL-3.
 - Turning `.glb` models (Meshy, Hi3D, Blender) into buildable structures and items, no FCS needed: [docs/structures.md](docs/structures.md);
   getting a generated model's polycount, size and textures right first: [docs/model-prep.md](docs/model-prep.md).
 - Setting up the repos on your machine: [docs/local-development.md](docs/local-development.md).
+- Publishing to the Steam Workshop, and the Workshop page's text, preview and screenshots: [docs/steam-workshop.md](docs/steam-workshop.md).
 - Instructing agents on a change that spans repos: [docs/agents-across-repos.md](docs/agents-across-repos.md).
 - Agent rules for the engine pin, versions, CI and releases: [CLAUDE.md](CLAUDE.md) (same as `AGENTS.md`); step-by-step procedures:
   `.claude/skills/meitou-engine-release`.
