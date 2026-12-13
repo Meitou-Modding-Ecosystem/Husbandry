@@ -153,5 +153,6 @@
   "Advanced Capture": "高级捕获",
   "Pre-Collapse Capture": "崩溃前的捕获术",
   "Better seals and a charged coil that keeps a beast stunned while the capsule closes. Lets the Capsule Bench make Blue Beast Capsules, which fail half as often as Beast Capsules.": "更好的封口，加上一个在胶囊合上时让野兽保持昏迷的充电线圈。胶囊工作台可以制造蓝色捕兽胶囊，失败次数只有普通捕兽胶囊的一半。",
-  "Old world circuitry worked into the seal of a steel capsule. Lets the Capsule Bench make Gold Beast Capsules, which almost never fail.": "把旧世界的电路嵌进钢制胶囊的封口。胶囊工作台可以制造金色捕兽胶囊，几乎从不失败。"
+  "Old world circuitry worked into the seal of a steel capsule. Lets the Capsule Bench make Gold Beast Capsules, which almost never fail.": "把旧世界的电路嵌进钢制胶囊的封口。胶囊工作台可以制造金色捕兽胶囊，几乎从不失败。",
+  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "野生兽类的捕获几率：{1}%。你自己的动物总能被捕获。"
 }

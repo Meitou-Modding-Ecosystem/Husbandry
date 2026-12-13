@@ -224,7 +224,7 @@ Ingredients and research books are found by name (`BenchData.KindIngredients`, `
 capsule gets no recipe and the bench doesn't list it; a missing research book is left out of the cost. Neither stops the mod loading. Each wears its own model (mesh
 `husbandry_<model>.mesh`, material `950000 + 100 × block`) when the data has its material, else the Beast Capsule's look. Their icons are the
 Beast Capsule's art with the red lacquer above the iron band turned blue or gold (`tools/make-icons.py`, `RECOLOURED`). They sell for what the
-game makes of their ingredients (no `profitability` of their own). Emptied filled capsules come back as plain Beast Capsules. A throw uses the
+game makes of their ingredients (no `profitability` of their own). Every empty capsule's description ends with its catch chance on a wild beast (`CapsuleData.ChanceLine`: 60%, 80%, 95%), shown in the craft list and the tooltip. Emptied filled capsules come back as plain Beast Capsules. A throw uses the
 first empty capsule of any kind in the thrower's inventory.
 
 **Capsule Bench** (BUILDING `36-`, BUILDING_FUNCTIONALITY `37-Husbandry.mod`, build menu category HUSBANDRY, unlocked by Animal Husbandry,
