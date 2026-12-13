@@ -153,5 +153,6 @@
   "Advanced Capture": "高度な捕獲術",
   "Pre-Collapse Capture": "崩壊以前の捕獲術",
   "Better seals and a charged coil that keeps a beast stunned while the capsule closes. Lets the Capsule Bench make Blue Beast Capsules, which fail half as often as Beast Capsules.": "より良い封印と、カプセルが閉じるまで獣をしびれさせておく帯電コイル。カプセル作業台で青い獣用カプセルを作れるようになる。失敗は獣用カプセルの半分で済む。",
-  "Old world circuitry worked into the seal of a steel capsule. Lets the Capsule Bench make Gold Beast Capsules, which almost never fail.": "鋼のカプセルの封印に旧世界の回路を組み込む技術。カプセル作業台で金の獣用カプセルを作れるようになる。ほとんど失敗しない。"
+  "Old world circuitry worked into the seal of a steel capsule. Lets the Capsule Bench make Gold Beast Capsules, which almost never fail.": "鋼のカプセルの封印に旧世界の回路を組み込む技術。カプセル作業台で金の獣用カプセルを作れるようになる。ほとんど失敗しない。",
+  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "野生の獣の捕獲率：{1}%。自分の動物は必ず捕獲できる。"
 }
