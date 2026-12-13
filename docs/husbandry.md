@@ -119,6 +119,9 @@ The Hitching Post's look is `Husbandry/Structures/hitching-post.glb` (building 9
 Prisoner Pole's build cost. Its textures stay at 4096 (`textureSize` in `hitching-post.json`): the badger painted on the sign is baked in many
 small pieces across the atlas, and 2048 blurs it. Concept art: `concept-art/post-*.png`.
 
+Every structure's `.json` sets `placement` `both` (interior and exterior furniture): the game opens the player's nearby buildings in build mode
+only for interior furniture, so without it nothing could be placed inside one (`StructurePlacementTests`).
+
 - **Training Post**: right-click it with animals selected and choose **Train: <skill>** (job types 4510 to 4515, "Training <skill>"; skills
   of other mods offer their own). An animal whose race does not support training, or that a skill's race list leaves out, keeps the job
   and stands idle, floating "A <race> can't learn <skill>" at each game hour mark (Supported animals). A post takes **one animal**: the first
