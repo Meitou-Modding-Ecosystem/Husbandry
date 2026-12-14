@@ -6,14 +6,15 @@ signed in to the Steam account that will own the item.
 
 ## This mod's page
 
-- Item: not created yet. Title: `[Meitou] Husbandry`. Required item: Animal Behaviors
+- Item: [3855327618](https://steamcommunity.com/sharedfiles/filedetails/?id=3855327618), public, owned by kite651 and watched by Workshop
+  Watcher. Title: `[Meitou] Husbandry`. Required item: Animal Behaviors
   ([3855309841](https://steamcommunity.com/sharedfiles/filedetails/?id=3855309841)).
 - Description: [workshop/description.txt](workshop/description.txt), Steam BBCode, ASCII, no double quotes or backslashes (`WorkshopPageTests`).
   steamcmd sets it only when the item is created; after that, change it on the item's page and here together.
 - Preview: [workshop/preview.png](workshop/preview.png), 640 x 640.
 - Screenshots: [workshop/images/](workshop/images/), named in the description, which Steam loads from `beta` on GitHub (not shipped in the
-  mod): `1-capsule-bench.png`, `2-capsule-throw.png`, `3-capsule-stats.png`, `4-training-post.png`, `5-hitching-post.png`
-  (`WorkshopPageTests` checks the links point there).
+  mod): `1-capsule-bench.jpg`, `2-capsule-throw.gif`, `3-capsule-stats.jpg`, `4-training-post.jpg`, `5-hitching-post.jpg`
+  (`WorkshopPageTests` checks each linked file is there). Stills are JPG 1280 wide; the throw is a GIF (Steam shows no video).
 
 The commands use these values. Set them once per PowerShell window:
 
