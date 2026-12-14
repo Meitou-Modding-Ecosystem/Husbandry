@@ -9,7 +9,7 @@ Raise, breed, train and catch animals in MeitouClient. Hitch your beasts at a po
 [/list]
 
 [h2]Hitching Post and breeding[/h2]
-[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/5-hitching-post.png[/img]
+[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/5-hitching-post.jpg[/img]
 [list]
 [*]Select animals, right-click a Hitching Post and choose [b]Hitch here[/b]. Up to 6 animals stay in a pen round the post and graze. The X on the job in their jobs list unhitches them.
 [*]The post's [b]Animals[/b] button lists each hitched animal with its race, sex, age, hunger, what it is doing and a female's time to her next litter.
@@ -29,7 +29,7 @@ Raise, breed, train and catch animals in MeitouClient. Hitch your beasts at a po
 [/list]
 
 [h2]Training[/h2]
-[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/4-training-post.png[/img]
+[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/4-training-post.jpg[/img]
 Animals learn six skills, shown under their own heading in the stats window. Each starts at 0 and unlocks at 10. Below 10 the animal stays on the job and tells you it needs training.
 [list]
 [*][b]Training Post:[/b] right-click it with an animal selected and choose [b]Train[/b] and a skill. Give one of your people the [b]Train animals here[/b] job. The trainer and the animal face each other and drill, and the animal learns while both are at the post. One animal and one trainer per post.
@@ -45,19 +45,19 @@ Animals learn six skills, shown under their own heading in the stats window. Eac
 Training, Fetch, Guard and Hunt count as work round the base. With an animal's jobs switch off, it follows or guards you instead. A hungry animal goes to eat before it works.
 
 [h2]Beast Capsules[/h2]
-[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/1-capsule-bench.png[/img]
+[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/1-capsule-bench.jpg[/img]
 [list]
 [*][b]Capsule Bench:[/b] crafts Beast Capsules from two Iron Plates and a Leather, 4 game hours each. Give someone its operate job and keep it stocked.
 [*][b]Better capsules:[/b] research Advanced Capture for Blue Beast Capsules (Iron Plates and Electrical Components) and Pre-Collapse Capture for Gold Beast Capsules (Steel Bars and Electrical Components).
 [*][b]Catch:[/b] knock out a wild beast, then right-click an empty capsule in a character's inventory within 4 m of it. You can also capsule your own animals.
 [*][b]Chance:[/b] a wild beast breaks free 40 percent of the time from a Beast Capsule, 20 percent from a Blue one and 5 percent from a Gold one. It wakes healed to half and the capsule is used up. Your own animals never break free.
 [/list]
-[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/2-capsule-throw.png[/img]
+[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/2-capsule-throw.gif[/img]
 [list]
 [*][b]Throw:[/b] right-click a knocked-out beast and choose [b]Throw Beast Capsule[/b]. The first selected character with an empty capsule walks within 30 m and throws it. A hit or your own order interrupts the throw and keeps the capsule.
 [*][b]Filled capsule:[/b] the beast goes in with what it carries and a Filled Beast Capsule drops where it lay. Pick it up and carry it.
 [/list]
-[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/3-capsule-stats.png[/img]
+[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/3-capsule-stats.jpg[/img]
 [list]
 [*][b]Tooltip:[/b] a filled capsule shows the beast's name, kind, sex, age, stats, trained skills and traits, and whether it is in or out.
 [*][b]Summon and recall:[/b] right-click the filled capsule to bring the beast out beside you, fully healed, as part of your squad. Right-click again within 30 m to call it back in. Everything it learned while out is kept.

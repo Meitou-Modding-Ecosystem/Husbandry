@@ -43,7 +43,7 @@ public sealed class WorkshopPageTests
     }
 
     /// <summary>
-    /// Where the description's pictures live: this repo's <c>docs/workshop/images/</c> on <c>beta</c>, which Steam loads by URL.
+    /// Where the description's pictures live: this repo's <c>docs/workshop/images/</c> on <c>beta</c>, which Steam loads by URL, so each must be committed there.
     /// </summary>
     const string ImageRoot = "https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/Husbandry/beta/docs/workshop/images/";
 
@@ -56,7 +56,7 @@ public sealed class WorkshopPageTests
 
         Assert.Equal(5, images.Length);
         Assert.All(images, url => Assert.StartsWith(ImageRoot, url));
-        Assert.All(images, url => Assert.EndsWith(".png", url));
+        Assert.All(images, url => Assert.True(File.Exists(Path.Combine(WorkshopDir(), "images", url[ImageRoot.Length..])), $"{url} is not in the repo"));
     }
 
     #endregion
