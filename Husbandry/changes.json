@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.11.33",
+    "lines": [
+      "Works with Meitou 0.24.0 and newer again."
+    ]
+  },
+  {
     "version": "0.11.32",
     "lines": [
       "Beast Capsules are three times larger, so one lying on the ground is easy to spot.",
