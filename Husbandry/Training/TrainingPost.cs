@@ -1,5 +1,6 @@
 using AnimalBehaviors;
 using Meitou.Data.Gameplay.Ai;
+using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Production;
@@ -121,6 +122,23 @@ public static class TrainingPost
         }
     }
 
+    // Meitou 0.31 exposes the source overload. Bind once so older clients keep the original skill gain.
+    static readonly Func<CharacterStats, StatsEnumerated, float, float, ExperienceSource, float>? GainWithSource =
+        typeof(CharacterStats).GetMethod(nameof(CharacterStats.Gain), [typeof(StatsEnumerated), typeof(float), typeof(float), typeof(ExperienceSource)])
+            ?.CreateDelegate<Func<CharacterStats, StatsEnumerated, float, float, ExperienceSource, float>>();
+
+    /// <summary>Only the trainer earns work experience. Keep the usual rate and cap on both paths.</summary>
+    static void TrainHandler(CharacterCold trainer, float amount)
+    {
+        if (trainer.Stats is not { } stats || !(amount > 0)) return;
+        var handling = Trainers.Handling;
+        var stat = handling.Stat;
+        if (GainWithSource is { } gain && stat != StatsEnumerated.None)
+            gain(stats, stat, amount, CharacterStats.XpCap, ExperienceSource.Work);
+        else
+            handling.Gain(stats, amount);
+    }
+
     /// <summary>
     /// Trains the animal from the trainer for the hours, and the trainer's Animal Handling with it; at an hour mark the trainer feeds a treat from
     /// the post and, once the post has none left, goes to fetch more (<see cref="Trainers.Fetch"/>) or says none is near.
@@ -131,7 +149,7 @@ public static class TrainingPost
         bool treats = Treats.Have(world, w.Site, meat);
         float rate = Trainers.Rate(cold) * (treats ? 1 : Treats.Without);
         AnimalSkills.Gain(w.Cold, skill.Skill, rate * (float)hours);
-        AnimalSkills.Gain(cold, Trainers.Handling, Trainers.HandlingPerHour * (float)hours);
+        TrainHandler(cold, Trainers.HandlingPerHour * (float)hours);
         if (!hourMark) return;
 
         Treats.Feed(world, w.Site, meat);

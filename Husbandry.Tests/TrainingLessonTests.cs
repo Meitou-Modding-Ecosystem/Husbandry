@@ -21,6 +21,7 @@ namespace Husbandry.Tests;
 /// A lesson at the Training Post (docs/husbandry.md "Training"): the trainer and the animal stand within 5 m of the post, facing each other, and
 /// the animal learns only while both are there (Matthew's play-test 2026-11-28: Beetle trained Black Gorillo from across the pen).
 /// </summary>
+[Collection("Training skill registration")]
 public sealed class TrainingLessonTests
 {
     /// <summary>
@@ -145,6 +146,52 @@ public sealed class TrainingLessonTests
 
         Assert.True(lesson.Ready);
         Assert.True(AnimalSkills.Level(Cold(world, animal), Skill) > Skill.Start);
+    }
+
+    sealed class Gains : IExperienceFilter
+    {
+        public List<ExperienceGain> Seen { get; } = [];
+
+        public float Gain(World world, in ExperienceGain gain)
+        {
+            Seen.Add(gain);
+            return gain.Amount;
+        }
+    }
+
+    /// <summary>
+    /// A real post lesson gives the trainer the usual amount. Only the trainer earns work experience on Meitou 0.31+.
+    /// </summary>
+    [Fact]
+    public void Only_the_handler_earns_work_experience_at_the_post()
+    {
+        ModSkills.Add(Trainers.Handling);
+        ModSkills.Add(Skill);
+        using var world = Empty();
+        var gains = new Gains();
+        world.AddSystem(gains);
+        var post = Post(world, Quaternion.Identity);
+        var trainer = Trainer(world, post, Trainers.TrainerSpot(world, post));
+        var animal = Animal(world, post, Trainers.PupilSpot(world, post));
+        var expected = Trainers.Handling.Gain(new CharacterStats(), Trainers.HandlingPerHour);
+
+        Assert.True(Assert.Single(Run(world, Registry())).Ready);
+        Assert.Equal(expected, AnimalSkills.Level(Cold(world, trainer), Trainers.Handling));
+        Assert.True(AnimalSkills.Level(Cold(world, animal), Skill) > Skill.Start);
+
+        if (typeof(CharacterStats).GetMethod(nameof(CharacterStats.Gain),
+            [typeof(StatsEnumerated), typeof(float), typeof(float), typeof(ExperienceSource)]) is null)
+        {
+            Assert.Empty(gains.Seen);
+            return;
+        }
+
+        var work = Assert.Single(gains.Seen, g => g.Source == ExperienceSource.Work);
+        Assert.Equal(trainer, work.Character);
+        Assert.Equal(Trainers.Handling.Stat, work.Skill);
+        var other = Assert.Single(gains.Seen, g => g.Character == animal);
+        Assert.Equal(ExperienceSource.Other, other.Source);
+        Assert.Equal(Skill.Stat, other.Skill);
     }
 
     /// <summary>
@@ -394,3 +441,7 @@ public sealed class TrainingLessonTests
     /// </summary>
     static CharacterCold Cold(World world, CharacterId id) => world.Characters.Cold(Slot(world, id))!;
 }
+
+/// <summary>Meitou registers skills globally, so register the test skills after parallel tests finish.</summary>
+[CollectionDefinition("Training skill registration", DisableParallelization = true)]
+public sealed class TrainingSkillRegistration;

@@ -145,7 +145,8 @@ only for interior furniture, so without it nothing could be placed inside one (`
   Races' library retargeted it, copied into Husbandry's own animation files (Data file); Husbandry does not depend on Kenshi Races. Not saved:
   after a load the drill starts again. The animal gains, per game hour, 0.2 from a trainer at **Animal Handling** 1 (mod skill
   `husbandry.handling`, people start at 1) rising in a line to 0.8 at 50 or more: about two game days, or half a day, from 0 to 10. The
-  trainer gains 0.5 Animal Handling a game hour. **Treats** (`Treats`): Raw Meat kept in the post's own storage (Raw Meat only, one stack of 20,
+  trainer gains 0.5 Animal Handling a game hour. On Meitou 0.31 or later, experience filters see the trainer’s gain as
+  `Work` and the animal’s as `Other`. **Treats** (`Treats`): Raw Meat kept in the post's own storage (Raw Meat only, one stack of 20,
   `TrainingData.PostMeat`). At each game hour mark the trainer feeds one from it; once the post is empty it walks to the nearest finished
   storage of the player's within 3000 units (300 m) of the post that holds Raw Meat, takes as much as the post has room for (less what it already
   carries), walks back and puts it in the post, floating "Fetching Raw Meat for treats". With none near, it floats "No Raw Meat for treats
