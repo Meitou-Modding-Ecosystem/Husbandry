@@ -1,5 +1,6 @@
 using System.Numerics;
 using AnimalBehaviors;
+using GutenStructure.Localisation;
 using GutenStructure.WhatsNew;
 using Husbandry.Capsules;
 using Husbandry.Training;
@@ -113,6 +114,7 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
     {
         _animals = c.Dependency<IAnimalBehaviorsApi>(AnimalBehaviorsMod.Id)
             ?? throw new InvalidOperationException("Husbandry needs Animal Behaviors (animal.behaviors).");
+        ModText.Register(c);
         WhatsNewWindow.Add(c, c.AddSettings(Settings));
         if (c.Data.Find(HusbandryData.Capsule) is null) c.LogError("Husbandry's records are missing: the data phase did not add them (see the log).");
 
@@ -174,14 +176,14 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
         foreach (var (index, skill) in AnimalSkills.All.Index()) own.AddSkill(skill, TrainingPost.TypeOf(index));
 
         c.AddSkill(Trainers.Handling);
-        c.AddJobType(Trainers.Type, HusbandryText.Get(Trainers.Name));
+        c.AddJobType(Trainers.Type, ModText.Get(Trainers.Name));
         c.AddJobOffer(Trainers.Offer);
 
-        c.AddJobType(Fetching.Type, HusbandryText.Get(Fetching.Name));
+        c.AddJobType(Fetching.Type, ModText.Get(Fetching.Name));
         c.AddJobOffer(Fetching.Offer(c.Data, c.Records((int)FcsRecordType.Building)));
-        c.AddJobType(Guarding.Type, HusbandryText.Get(Guarding.Name));
+        c.AddJobType(Guarding.Type, ModText.Get(Guarding.Name));
         c.AddJobOffer(Guarding.Offer);
-        c.AddJobType(Hunting.Type, HusbandryText.Get(Hunting.Name));
+        c.AddJobType(Hunting.Type, ModText.Get(Hunting.Name));
         c.AddJobOffer(Hunting.Offer);
     }
 
@@ -204,8 +206,8 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
 
             string name = TrainableSkill.ShortOf(skill.Label);
             c.AddSkill(skill);
-            c.AddJobType(trainingType, HusbandryText.Format("Training {1}", HusbandryText.Get(name)));
-            c.AddJobOffer(new ModJobOffer(trainingType, [HusbandryData.TrainingPost], HusbandryText.Format("Train: {1}", HusbandryText.Get(name)), ModJobTakers.Animals));
+            c.AddJobType(trainingType, ModText.Format("Training {1}", ModText.Get(name)));
+            c.AddJobOffer(new ModJobOffer(trainingType, [HusbandryData.TrainingPost], ModText.Format("Train: {1}", ModText.Get(name)), ModJobTakers.Animals));
             return husbandry._registry.AddSkill(c.Id, skill, trainingType, races);
         }
     }

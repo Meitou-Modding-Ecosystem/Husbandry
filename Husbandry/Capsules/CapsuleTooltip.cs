@@ -1,4 +1,5 @@
 using System.Globalization;
+using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Game.Ui;
 
@@ -31,8 +32,8 @@ public static class CapsuleTooltip
     /// </summary>
     static readonly (string Label, StatsEnumerated Stat)[][] StatLines =
     [
-        [("Str", StatsEnumerated.Strength), ("Tough", StatsEnumerated.Toughness), ("Dex", StatsEnumerated.Dexterity)],
-        [("Atk", StatsEnumerated.MeleeAttack), ("Def", StatsEnumerated.MeleeDefence), ("Ath", StatsEnumerated.Athletics)],
+        [(ModText.Mark("Str"), StatsEnumerated.Strength), (ModText.Mark("Tough"), StatsEnumerated.Toughness), (ModText.Mark("Dex"), StatsEnumerated.Dexterity)],
+        [(ModText.Mark("Atk"), StatsEnumerated.MeleeAttack), (ModText.Mark("Def"), StatsEnumerated.MeleeDefence), (ModText.Mark("Ath"), StatsEnumerated.Athletics)],
     ];
 
     /// <summary>
@@ -40,19 +41,19 @@ public static class CapsuleTooltip
     /// </summary>
     public static IReadOnlyList<UiItemTooltipLine> Lines(BeastView? view)
     {
-        if (view is null) return [new UiItemTooltipLine(HusbandryText.Get("Holds no beast"))];
+        if (view is null) return [new UiItemTooltipLine(ModText.Get("Holds no beast"))];
 
         var beast = view.Beast;
         var lines = new List<UiItemTooltipLine>
         {
-            new(HusbandryText.Get("Contains"), Clip(beast.Kind.Length > 0 ? $"{beast.Name} ({beast.Kind})" : beast.Name)),
-            new(HusbandryText.Get(beast.Female ? "Female" : "Male"), HusbandryText.Get(beast.Age >= AdultAge ? "Adult" : "Young")),
-            new(HusbandryText.Get("Status"), HusbandryText.Get(view.Out ? "Out of the capsule" : "In the capsule")),
+            new(ModText.Get("Contains"), Clip(beast.Kind.Length > 0 ? $"{beast.Name} ({beast.Kind})" : beast.Name)),
+            new(ModText.Get(beast.Female ? "Female" : "Male"), ModText.Get(beast.Age >= AdultAge ? "Adult" : "Young")),
+            new(ModText.Get("Status"), ModText.Get(view.Out ? "Out of the capsule" : "In the capsule")),
         };
 
-        foreach (var row in StatLines) lines.Add(new(HusbandryText.Get("Stats"), Stats(beast, row)));
-        if (Skills(beast) is { Length: > 0 } skills) lines.Add(new(HusbandryText.Get("Skills"), Clip(skills)));
-        if (Traits(beast) is { Length: > 0 } traits) lines.Add(new(HusbandryText.Get("Traits"), Clip(traits)));
+        foreach (var row in StatLines) lines.Add(new(ModText.Get("Stats"), Stats(beast, row)));
+        if (Skills(beast) is { Length: > 0 } skills) lines.Add(new(ModText.Get("Skills"), Clip(skills)));
+        if (Traits(beast) is { Length: > 0 } traits) lines.Add(new(ModText.Get("Traits"), Clip(traits)));
         return lines;
     }
 
@@ -60,7 +61,7 @@ public static class CapsuleTooltip
     /// A row of stats: "Str 45  Tough 30  Dex 20", each rounded down.
     /// </summary>
     static string Stats(StoredBeast beast, (string Label, StatsEnumerated Stat)[] row) =>
-        string.Join("  ", row.Select(s => $"{s.Label} {((int)beast.Stat(s.Stat)).ToString(CultureInfo.InvariantCulture)}"));
+        string.Join("  ", row.Select(s => $"{ModText.Get(s.Label)} {((int)beast.Stat(s.Stat)).ToString(CultureInfo.InvariantCulture)}"));
 
     /// <summary>
     /// The trained mod skills (level 1 or more): "Guard 12, Hunt 4".
@@ -68,7 +69,7 @@ public static class CapsuleTooltip
     static string Skills(StoredBeast beast) =>
         string.Join(", ", beast.Skills
             .Where(s => s.Level >= 1)
-            .Select(s => $"{SkillName(s.Skill)} {((int)s.Level).ToString(CultureInfo.InvariantCulture)}"));
+            .Select(s => $"{ModText.Get(SkillName(s.Skill))} {((int)s.Level).ToString(CultureInfo.InvariantCulture)}"));
 
     /// <summary>
     /// A skill's short name: its id after the last dot, capitalised ("husbandry.guard" is "Guard").

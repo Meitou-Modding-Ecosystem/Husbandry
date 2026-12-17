@@ -1,4 +1,5 @@
 using AnimalBehaviors;
+using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
@@ -168,7 +169,7 @@ public static class TrainingPost
         if (registry.MayLearn(w.Cold, skill)) return false;
         if (!hourMark) return true;
 
-        AnimalWork.Say(world, w.Slot, HusbandryText.Format("A {1} can't learn {2}", w.Cold.Race?.Name ?? HusbandryText.Get("beast"), HusbandryText.Get(skill.Short)));
+        AnimalWork.Say(world, w.Slot, ModText.Format("A {1} can't learn {2}", w.Cold.Race?.Name ?? ModText.Get("beast"), ModText.Get(skill.Short)));
         return true;
     }
 }

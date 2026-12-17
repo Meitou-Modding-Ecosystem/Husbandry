@@ -3,6 +3,7 @@
 // MEITOU_BUILDING_ROWS only when the engine it builds against has it, so an upstream build leaves the bars out.
 using System.Globalization;
 using AnimalBehaviors;
+using GutenStructure.Localisation;
 using Husbandry.Capsules;
 using Husbandry.Training;
 using Meitou.Data.Gameplay.Bodies;
@@ -58,15 +59,15 @@ public sealed class BuildingStatus
     {
         var animal = lesson.Animal;
         float level = AnimalSkills.Level(animal.Cold, lesson.Skill.Skill);
-        string skill = HusbandryText.Get(lesson.Skill.Short);
+        string skill = ModText.Get(lesson.Skill.Short);
         var trainer = lesson.Trainer >= 0 ? world.Characters.Cold(lesson.Trainer) : null;
-        string tooltip = trainer is null ? HusbandryText.Get("Waiting for a trainer") : HusbandryText.Format("Trained by {1}", trainer.Name);
-        Add(rows, animal.Site.Id, new UiBuildingRow(HusbandryText.Format("{1}: {2}", animal.Cold.Name, skill), Towards(level), Goal(level), tooltip));
+        string tooltip = trainer is null ? ModText.Get("Waiting for a trainer") : ModText.Format("Trained by {1}", trainer.Name);
+        Add(rows, animal.Site.Id, new UiBuildingRow(ModText.Format("{1}: {2}", animal.Cold.Name, skill), Towards(level), Goal(level), tooltip));
         if (trainer is null) return;
 
         float handling = AnimalSkills.Level(trainer, Trainers.Handling);
-        string name = HusbandryText.Format("Trainer {1}", trainer.Name);
-        Add(rows, animal.Site.Id, new UiBuildingRow(name, handling / 100, Whole(handling), HusbandryText.Get("Animal Handling")));
+        string name = ModText.Format("Trainer {1}", trainer.Name);
+        Add(rows, animal.Site.Id, new UiBuildingRow(name, handling / 100, Whole(handling), ModText.Get("Animal Handling")));
     }
 
     /// <summary>
@@ -74,8 +75,8 @@ public sealed class BuildingStatus
     /// </summary>
     static void Hunter(Dictionary<string, List<UiBuildingRow>> rows, Hunting.View view)
     {
-        string doing = HusbandryText.Get(view.Doing);
-        Add(rows, view.Site, new UiBuildingRow(HusbandryText.Format("{1}: {2}", view.Animal.Name, doing), view.Progress, Percent(view.Progress)));
+        string doing = ModText.Get(view.Doing);
+        Add(rows, view.Site, new UiBuildingRow(ModText.Format("{1}: {2}", view.Animal.Name, doing), view.Progress, Percent(view.Progress)));
         Skill(rows, view.Site, view.Animal, AnimalSkills.Hunt);
     }
 
@@ -99,9 +100,9 @@ public sealed class BuildingStatus
 
             double left = breeding.ReadyAt.TryGetValue(serial, out double next) ? Math.Max(0, next - world.GameHours) : 0;
             float done = period <= 0 ? 1 : (float)Math.Clamp(1 - left / period, 0, 1);
-            string hours = HusbandryText.Format("{1} h", Whole((float)left));
-            string name = HusbandryText.Format("{1}: next litter", h.Cold.Name);
-            Add(rows, h.Post.Id, new UiBuildingRow(name, done, hours, HusbandryText.Get("Breeds with a male of her kind hitched here")));
+            string hours = ModText.Format("{1} h", Whole((float)left));
+            string name = ModText.Format("{1}: next litter", h.Cold.Name);
+            Add(rows, h.Post.Id, new UiBuildingRow(name, done, hours, ModText.Get("Breeds with a male of her kind hitched here")));
         }
     }
 
@@ -111,7 +112,7 @@ public sealed class BuildingStatus
     static void Skill(Dictionary<string, List<UiBuildingRow>> rows, string site, CharacterCold animal, ModSkill skill)
     {
         float level = AnimalSkills.Level(animal, skill);
-        string name = HusbandryText.Format("{1}: {2}", animal.Name, HusbandryText.Get(TrainableSkill.ShortOf(skill.Label)));
+        string name = ModText.Format("{1}: {2}", animal.Name, ModText.Get(TrainableSkill.ShortOf(skill.Label)));
         Add(rows, site, new UiBuildingRow(name, level / 100, Whole(level)));
     }
 
@@ -129,17 +130,17 @@ public sealed class BuildingStatus
             if (m.Data.Id != BenchData.Bench || m.Craft is not { } craft) continue;
 
             float progress = craft.Queue.Count > 0 ? craft.Queue[0].Progress : 0;
-            string making = HusbandryText.Format("Crafting {1}", HusbandryText.Get("Beast Capsule"));
+            string making = ModText.Format("Crafting {1}", ModText.Get("Beast Capsule"));
             Add(rows, m.Site, new UiBuildingRow(making, progress, Percent(progress)));
             if (Smith(world, m) is not { Stats: { } stats } smith)
             {
-                Add(rows, m.Site, new UiBuildingRow(HusbandryText.Get("No one at the bench"), 0));
+                Add(rows, m.Site, new UiBuildingRow(ModText.Get("No one at the bench"), 0));
                 continue;
             }
 
             float level = m.Data.Stat > 0 ? stats[(StatsEnumerated)m.Data.Stat] : 0;
             string stat = Spaced(((StatsEnumerated)m.Data.Stat).ToString());
-            Add(rows, m.Site, new UiBuildingRow(HusbandryText.Format("Crafter {1}", smith.Name), level / 100, Whole(level), stat));
+            Add(rows, m.Site, new UiBuildingRow(ModText.Format("Crafter {1}", smith.Name), level / 100, Whole(level), stat));
         }
     }
 

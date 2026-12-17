@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text;
 using AnimalBehaviors;
+using GutenStructure.Localisation;
 using Husbandry.Training;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
@@ -239,9 +240,9 @@ public sealed class CapsuleSystem(
         }
 
         if (Nearest(world, user, c => Packed(c) && MayHold(c)) is { } packed)
-            AnimalWork.Say(world, user, HusbandryText.Format("Take {1}'s backpack off first", world.Characters.Cold(packed)!.Name));
+            AnimalWork.Say(world, user, ModText.Format("Take {1}'s backpack off first", world.Characters.Cold(packed)!.Name));
         else if (Nearest(world, user, c => IsOut(c.LastingId)) is { } bound)
-            AnimalWork.Say(world, user, HusbandryText.Format("{1} already has a Beast Capsule", world.Characters.Cold(bound)!.Name));
+            AnimalWork.Say(world, user, ModText.Format("{1} already has a Beast Capsule", world.Characters.Cold(bound)!.Name));
         else AnimalWork.Say(world, user, "Nothing to catch: stand next to one of your animals, or knock a beast out");
     }
 
@@ -297,7 +298,7 @@ public sealed class CapsuleSystem(
         medical.Blood = Math.Max(medical.Blood, FreedBlood);
         foreach (var part in medical.Parts) HealToHalf(part);
 
-        AnimalWork.Say(world, user, HusbandryText.Format("{1} broke free!", cold.Name));
+        AnimalWork.Say(world, user, ModText.Format("{1} broke free!", cold.Name));
     }
 
     /// <summary>
@@ -332,7 +333,7 @@ public sealed class CapsuleSystem(
         UseOne(capsule, inventory);
         world.GroundItems.Drop(filled, at, 0);
 
-        AnimalWork.Say(world, user, HusbandryText.Format("Caught {1}!", cold.Name));
+        AnimalWork.Say(world, user, ModText.Format("Caught {1}!", cold.Name));
         log($"husbandry: {table.Cold(user)!.Name} caught {cold.Name} ({cold.RecordId}) in capsule {key}");
         GoIn(world, target);
     }
@@ -470,7 +471,7 @@ public sealed class CapsuleSystem(
         if (cold.PortraitSerial is { } serial) sexes.Assigned[serial] = beast.Female;
         bound.Out = world.LastingIds.GetOrGive(id);
         bound.UsedAt = world.Tick;
-        AnimalWork.Say(world, slot, HusbandryText.Format("{1}, come out!", beast.Name));
+        AnimalWork.Say(world, slot, ModText.Format("{1}, come out!", beast.Name));
         log($"husbandry: capsule {key} summoned {beast.Name}");
     }
 
@@ -485,13 +486,13 @@ public sealed class CapsuleSystem(
         if (!table.TryResolveNext(id, out int slot) || table.Cold(slot) is not { Medical.Dead: false } cold)
         {
             if (!world.LastingIds.KeptIds().Contains(bound.Out)) Lost(world, user, key, bound);
-            else AnimalWork.Say(world, user, HusbandryText.Format("{1} is too far away to call back", bound.Beast.Name));
+            else AnimalWork.Say(world, user, ModText.Format("{1} is too far away to call back", bound.Beast.Name));
             return;
         }
 
         if (Vector3.Distance(table.Next[slot].Position, table.Next[user].Position) > RecallReach)
         {
-            AnimalWork.Say(world, user, HusbandryText.Format("{1} is too far away to call back", cold.Name));
+            AnimalWork.Say(world, user, ModText.Format("{1} is too far away to call back", cold.Name));
             return;
         }
 
@@ -499,7 +500,7 @@ public sealed class CapsuleSystem(
         bound.Out = default;
         bound.UsedAt = world.Tick;
 
-        AnimalWork.Say(world, user, HusbandryText.Format("{1}, come back!", cold.Name));
+        AnimalWork.Say(world, user, ModText.Format("{1}, come back!", cold.Name));
         log($"husbandry: capsule {key} recalled {cold.Name}");
         GoIn(world, slot);
     }
@@ -510,7 +511,7 @@ public sealed class CapsuleSystem(
     void Lost(World world, int user, int key, BoundBeast bound)
     {
         _bound.Remove(key);
-        AnimalWork.Say(world, user, HusbandryText.Format("{1} is gone; the capsule is empty", bound.Beast.Name));
+        AnimalWork.Say(world, user, ModText.Format("{1} is gone; the capsule is empty", bound.Beast.Name));
         log($"husbandry: capsule {key} lost {bound.Beast.Name}");
     }
 

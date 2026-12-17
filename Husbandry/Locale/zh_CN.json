@@ -154,5 +154,21 @@
   "Pre-Collapse Capture": "崩溃前的捕获术",
   "Better seals and a charged coil that keeps a beast stunned while the capsule closes. Lets the Capsule Bench make Blue Beast Capsules, which fail half as often as Beast Capsules.": "更好的封口，加上一个在胶囊合上时让野兽保持昏迷的充电线圈。胶囊工作台可以制造蓝色捕兽胶囊，失败次数只有普通捕兽胶囊的一半。",
   "Old world circuitry worked into the seal of a steel capsule. Lets the Capsule Bench make Gold Beast Capsules, which almost never fail.": "把旧世界的电路嵌进钢制胶囊的封口。胶囊工作台可以制造金色捕兽胶囊，几乎从不失败。",
-  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "野生兽类的捕获几率：{1}%。你自己的动物总能被捕获。"
+  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "野生兽类的捕获几率：{1}%。你自己的动物总能被捕获。",
+  "Breeding": "繁殖",
+  "Hitched adult pairs of the same kind try for a pup.": "拴着的同种成年配对会尝试生育幼崽。",
+  "Days between tries": "尝试间隔天数",
+  "Each paired female tries this often.": "每只配对的雌性按此频率尝试。",
+  "Chance well fed (%)": "几率：吃饱 (%)",
+  "Chance hungry (%)": "几率：饥饿 (%)",
+  "Chance starving (%)": "几率：挨饿 (%)",
+  "Beastmaster of Mourn": "莫恩的驯兽师",
+  "A hiver in Mourn's bar sells garru, crabs and bonedogs, a male and a female of each.": "莫恩酒吧里的一名蜂巢人出售加鲁兽、螃蟹和骨犬，每种一公一母。",
+  "Str": "力量",
+  "Tough": "坚韧",
+  "Dex": "灵巧",
+  "Atk": "攻击",
+  "Def": "防御",
+  "Ath": "运动",
+  "Tieup": "牵制"
 }

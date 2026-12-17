@@ -1,5 +1,6 @@
 using System.Numerics;
 using AnimalBehaviors;
+using GutenStructure.Localisation;
 using Meitou.Simulation;
 using Meitou.Simulation.Population;
 
@@ -150,11 +151,11 @@ public sealed class Breeding(RngPurpose purpose, IAnimalState animals, AnimalReg
             return;
         }
 
-        world.Post(HusbandryText.Format("{1} has given birth to a pup at the hitching post.", mother.Cold.Name));
+        world.Post(ModText.Format("{1} has given birth to a pup at the hitching post.", mother.Cold.Name));
         if (animals.TryHitch(world, slot, mother.Post)) return;
 
         int room = animals.Capacity(mother.Post);
-        world.Post(HusbandryText.Format("{1}'s pup could not be hitched: the post already holds {2} animals.", mother.Cold.Name, room));
+        world.Post(ModText.Format("{1}'s pup could not be hitched: the post already holds {2} animals.", mother.Cold.Name, room));
         Note($"{mother.Cold.Name}'s pup left unhitched: the post is full ({room})");
     }
 

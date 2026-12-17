@@ -154,5 +154,21 @@
   "Pre-Collapse Capture": "Cattura di prima del Collasso",
   "Better seals and a charged coil that keeps a beast stunned while the capsule closes. Lets the Capsule Bench make Blue Beast Capsules, which fail half as often as Beast Capsules.": "Sigilli migliori e una bobina carica che tiene stordita la bestia mentre la capsula si chiude. Permette al banco per capsule di fabbricare capsule per bestie blu, che falliscono la metà delle volte rispetto alle capsule per bestie.",
   "Old world circuitry worked into the seal of a steel capsule. Lets the Capsule Bench make Gold Beast Capsules, which almost never fail.": "Circuiti del vecchio mondo lavorati nel sigillo di una capsula d'acciaio. Permette al banco per capsule di fabbricare capsule per bestie dorate, che non falliscono quasi mai.",
-  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "Probabilità di catturare una bestia selvatica: {1}%. I tuoi animali vengono sempre catturati."
+  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "Probabilità di catturare una bestia selvatica: {1}%. I tuoi animali vengono sempre catturati.",
+  "Breeding": "Allevamento",
+  "Hitched adult pairs of the same kind try for a pup.": "Le coppie adulte legate della stessa specie provano ad avere un cucciolo.",
+  "Days between tries": "Giorni tra i tentativi",
+  "Each paired female tries this often.": "Ogni femmina in coppia ci prova con questa frequenza.",
+  "Chance well fed (%)": "Probabilità ben nutriti (%)",
+  "Chance hungry (%)": "Probabilità affamati (%)",
+  "Chance starving (%)": "Probabilità denutriti (%)",
+  "Beastmaster of Mourn": "Domatore di Mourn",
+  "A hiver in Mourn's bar sells garru, crabs and bonedogs, a male and a female of each.": "Un hiver nel bar di Mourn vende garru, granchi e cani delle ossa, un maschio e una femmina per ciascuno.",
+  "Str": "For",
+  "Tough": "Res",
+  "Dex": "Des",
+  "Atk": "Att",
+  "Def": "Dif",
+  "Ath": "Atl",
+  "Tieup": "Atterramento"
 }

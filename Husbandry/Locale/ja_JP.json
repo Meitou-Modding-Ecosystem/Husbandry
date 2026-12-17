@@ -154,5 +154,21 @@
   "Pre-Collapse Capture": "崩壊以前の捕獲術",
   "Better seals and a charged coil that keeps a beast stunned while the capsule closes. Lets the Capsule Bench make Blue Beast Capsules, which fail half as often as Beast Capsules.": "より良い封印と、カプセルが閉じるまで獣をしびれさせておく帯電コイル。カプセル作業台で青い獣用カプセルを作れるようになる。失敗は獣用カプセルの半分で済む。",
   "Old world circuitry worked into the seal of a steel capsule. Lets the Capsule Bench make Gold Beast Capsules, which almost never fail.": "鋼のカプセルの封印に旧世界の回路を組み込む技術。カプセル作業台で金の獣用カプセルを作れるようになる。ほとんど失敗しない。",
-  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "野生の獣の捕獲率：{1}%。自分の動物は必ず捕獲できる。"
+  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "野生の獣の捕獲率：{1}%。自分の動物は必ず捕獲できる。",
+  "Breeding": "繁殖",
+  "Hitched adult pairs of the same kind try for a pup.": "つながれた同じ種類の大人のつがいが子を作ろうとします。",
+  "Days between tries": "試行の間隔（日）",
+  "Each paired female tries this often.": "つがいの雌はそれぞれこの間隔で試みます。",
+  "Chance well fed (%)": "確率：満腹 (%)",
+  "Chance hungry (%)": "確率：空腹 (%)",
+  "Chance starving (%)": "確率：飢餓 (%)",
+  "Beastmaster of Mourn": "モーンの獣使い",
+  "A hiver in Mourn's bar sells garru, crabs and bonedogs, a male and a female of each.": "モーンの酒場にいるハイブがガル、カニ、ボーンドッグを雄と雌一匹ずつ売っています。",
+  "Str": "筋力",
+  "Tough": "頑丈",
+  "Dex": "器用",
+  "Atk": "攻撃",
+  "Def": "防御",
+  "Ath": "運動",
+  "Tieup": "足止め"
 }
