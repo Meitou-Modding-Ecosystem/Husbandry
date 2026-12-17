@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 
@@ -61,10 +62,10 @@ public static class CaptureResearch
     {
         var record = HusbandryData.ResearchRecord();
         record.StringId = step.Id;
-        record.Name = HusbandryText.Get(step.Name);
+        record.Name = ModText.Get(step.Name);
         record.Ints["level"] = step.Level;
         record.Ints["time"] = step.Hours;
-        record.Strings["description"] = HusbandryText.Get(step.Text);
+        record.Strings["description"] = ModText.Get(step.Text);
         record.References["enable buildings"] = [];
         record.References["enable item"] = [new FcsReference(step.Enables, 0, 0, 0)];
         record.References["requirements"] = [new FcsReference(step.After, 0, 0, 0)];

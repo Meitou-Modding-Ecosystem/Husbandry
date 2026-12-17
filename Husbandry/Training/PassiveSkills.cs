@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Simulation;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Player;
@@ -49,6 +50,6 @@ public static class PassiveSkills
 
         cold.Orders &= ~CharacterOrders.Sneak;
         if (cold.Medical is { } medical) medical.StayingLow = false;
-        AnimalWork.Say(world, slot, HusbandryText.Format("Can't sneak: needs Scout {1}", (int)AnimalSkills.Unlocked));
+        AnimalWork.Say(world, slot, ModText.Format("Can't sneak: needs Scout {1}", (int)AnimalSkills.Unlocked));
     }
 }

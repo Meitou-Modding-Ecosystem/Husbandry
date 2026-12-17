@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -70,9 +71,9 @@ public static class AnimalSkills
     /// <summary>
     /// The guard bonus: +30 melee attack and defence while near its station.
     /// </summary>
-    public static readonly StatusEffect Guarding = new("husbandry.guarding", HusbandryText.Get("Guarding home"))
+    public static readonly StatusEffect Guarding = new("husbandry.guarding", ModText.Get("Guarding home"))
     {
-        Description = HusbandryText.Get("Near its Pet Station: +30 melee attack and defence."),
+        Description = ModText.Get("Near its Pet Station: +30 melee attack and defence."),
         Tone = StatusEffectTone.Good,
         Modifiers = [new(StatsEnumerated.MeleeAttack, 30), new(StatsEnumerated.MeleeDefence, 30)],
     };
@@ -80,9 +81,9 @@ public static class AnimalSkills
     /// <summary>
     /// The pack bonus: +3 strength a stack, a stack per 10 levels of Pack.
     /// </summary>
-    public static readonly StatusEffect PackTrained = new("husbandry.pack", HusbandryText.Get("Pack trained"))
+    public static readonly StatusEffect PackTrained = new("husbandry.pack", ModText.Get("Pack trained"))
     {
-        Description = HusbandryText.Get("Trained to carry: +3 strength for every 10 levels of Pack."),
+        Description = ModText.Get("Trained to carry: +3 strength for every 10 levels of Pack."),
         Tone = StatusEffectTone.Good,
         Stacking = StatusEffectStacking.Stack,
         MaxStacks = 10,
@@ -92,9 +93,9 @@ public static class AnimalSkills
     /// <summary>
     /// The scout bonus: +3 stealth a stack, a stack per 10 levels of Scout.
     /// </summary>
-    public static readonly StatusEffect ScoutTrained = new("husbandry.scout", HusbandryText.Get("Scout trained"))
+    public static readonly StatusEffect ScoutTrained = new("husbandry.scout", ModText.Get("Scout trained"))
     {
-        Description = HusbandryText.Get("Trained to sneak: +3 stealth for every 10 levels of Scout."),
+        Description = ModText.Get("Trained to sneak: +3 stealth for every 10 levels of Scout."),
         Tone = StatusEffectTone.Good,
         Stacking = StatusEffectStacking.Stack,
         MaxStacks = 10,
@@ -146,10 +147,10 @@ public static class AnimalSkills
     /// A skill that starts at 0.
     /// </summary>
     static ModSkill Skill(string id, string label, SkillColumn column, string description, string trainedBy) =>
-        Grouped(new(id, HusbandryText.Format("Beast: {1}", HusbandryText.Get(TrainableSkill.ShortOf(label))), column)
+        Grouped(new(id, ModText.Format("Beast: {1}", ModText.Get(TrainableSkill.ShortOf(label))), column)
         {
-            Description = HusbandryText.Get(description),
-            Training = [HusbandryText.Get("A Training Post"), HusbandryText.Get(trainedBy)],
+            Description = ModText.Get(description),
+            Training = [ModText.Get("A Training Post"), ModText.Get(trainedBy)],
             Start = 0,
         });
 
@@ -161,7 +162,7 @@ public static class AnimalSkills
     public static ModSkill Grouped(ModSkill skill)
     {
         var group = typeof(ModSkill).GetProperty("Group", typeof(string));
-        if (group is { CanWrite: true }) group.SetValue(skill, HusbandryText.Get(Group));
+        if (group is { CanWrite: true }) group.SetValue(skill, ModText.Get(Group));
         return skill;
     }
 }

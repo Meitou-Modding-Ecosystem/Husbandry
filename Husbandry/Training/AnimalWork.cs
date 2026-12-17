@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using AnimalBehaviors;
+using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation;
 using Meitou.Simulation.Ai;
@@ -191,7 +192,7 @@ public static class AnimalWork
     /// Floats a line of text over a character.
     /// </summary>
     public static void Say(World world, int slot, string text) =>
-        world.Floaters?.Enqueue(Floater.Label(world.Characters.Next[slot].Position + new Vector3(0, 20, 0), HusbandryText.Get(text)));
+        world.Floaters?.Enqueue(Floater.Label(world.Characters.Next[slot].Position + new Vector3(0, 20, 0), ModText.Get(text)));
 
     /// <summary>
     /// Whether a check that covers the last <paramref name="hours"/> game hours passes a game hour mark.
@@ -208,7 +209,7 @@ public static class AnimalWork
         if (AnimalSkills.Has(w.Cold, skill)) return false;
         if (!hourMark) return true;
 
-        Say(world, w.Slot, HusbandryText.Format("Needs {1} {2}: train it at a Training Post", HusbandryText.Get(TrainableSkill.ShortOf(skill.Label)), (int)AnimalSkills.Unlocked));
+        Say(world, w.Slot, ModText.Format("Needs {1} {2}: train it at a Training Post", ModText.Get(TrainableSkill.ShortOf(skill.Label)), (int)AnimalSkills.Unlocked));
         return true;
     }
 

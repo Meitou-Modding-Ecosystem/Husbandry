@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 
@@ -89,7 +90,7 @@ public static class CapsuleData
     /// An empty capsule's description: its text, then <see cref="ChanceLine"/> at its capture chance.
     /// </summary>
     internal static string Description(string text, float chance) =>
-        HusbandryText.Get(text) + " " + HusbandryText.Format(ChanceLine, (int)MathF.Round(chance * 100));
+        ModText.Get(text) + " " + ModText.Format(ChanceLine, (int)MathF.Round(chance * 100));
 
     /// <summary>
     /// The filled capsule's text, shown as the tooltip hint under the beast's lines.
@@ -144,7 +145,7 @@ public static class CapsuleData
     public static FcsRecord Filled(FcsRecord empty)
     {
         var record = Copy(empty, HusbandryData.FilledCapsule, "Filled Beast Capsule");
-        record.Strings["description"] = HusbandryText.Get(FilledText);
+        record.Strings["description"] = ModText.Get(FilledText);
         record.Ints["stackable"] = 1;
         record.Filenames["icon"] = FilledIcon;
         record.References.Remove("ingredients");

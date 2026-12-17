@@ -154,5 +154,21 @@
   "Pre-Collapse Capture": "붕괴 이전의 포획술",
   "Better seals and a charged coil that keeps a beast stunned while the capsule closes. Lets the Capsule Bench make Blue Beast Capsules, which fail half as often as Beast Capsules.": "더 나은 봉인과, 캡슐이 닫히는 동안 야수를 기절시켜 두는 충전 코일. 캡슐 작업대에서 푸른 야수 캡슐을 만들 수 있다. 야수 캡슐보다 실패가 절반으로 줄어든다.",
   "Old world circuitry worked into the seal of a steel capsule. Lets the Capsule Bench make Gold Beast Capsules, which almost never fail.": "강철 캡슐의 봉인에 옛 세계의 회로를 엮어 넣는다. 캡슐 작업대에서 황금 야수 캡슐을 만들 수 있다. 거의 실패하지 않는다.",
-  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "야생 짐승 포획 확률: {1}%. 내 동물은 항상 포획됩니다."
+  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "야생 짐승 포획 확률: {1}%. 내 동물은 항상 포획됩니다.",
+  "Breeding": "번식",
+  "Hitched adult pairs of the same kind try for a pup.": "묶여 있는 같은 종류의 성체 한 쌍이 새끼를 가지려 합니다.",
+  "Days between tries": "시도 간격(일)",
+  "Each paired female tries this often.": "짝이 있는 암컷은 이 주기마다 시도합니다.",
+  "Chance well fed (%)": "확률: 배부름 (%)",
+  "Chance hungry (%)": "확률: 배고픔 (%)",
+  "Chance starving (%)": "확률: 굶주림 (%)",
+  "Beastmaster of Mourn": "모운의 야수 조련사",
+  "A hiver in Mourn's bar sells garru, crabs and bonedogs, a male and a female of each.": "모운의 술집에 있는 하이브가 가루, 게, 본도그를 수컷과 암컷 한 마리씩 팝니다.",
+  "Str": "근력",
+  "Tough": "강인",
+  "Dex": "민첩",
+  "Atk": "공격",
+  "Def": "방어",
+  "Ath": "운동",
+  "Tieup": "제압"
 }
