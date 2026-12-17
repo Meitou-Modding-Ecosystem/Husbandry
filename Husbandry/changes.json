@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.11.35",
+    "lines": [
+      "The settings, the capsule tooltip and every other text of the mod now read in all nine of Kenshi's languages."
+    ]
+  },
+  {
     "version": "0.11.34",
     "lines": [
       "On Meitou 0.31 or later, trainers earn Animal Handling experience as work at the Training Post."

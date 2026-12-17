@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Globalization;
+using GutenStructure.Localisation;
 using Meitou.Simulation;
 
 namespace Husbandry.Capsules;
@@ -57,7 +58,7 @@ public static class BeastTraits
     /// </summary>
     public static string Show(string id, float value) =>
         Find(id) is { } trait
-            ? $"{HusbandryText.Get(trait.Label)} {trait.Show(value)}"
+            ? $"{ModText.Get(trait.Label)} {trait.Show(value)}"
             : $"{id} {value.ToString("0.#", CultureInfo.InvariantCulture)}";
 
     #endregion

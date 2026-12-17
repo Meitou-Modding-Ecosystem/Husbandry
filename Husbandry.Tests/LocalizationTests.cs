@@ -1,40 +1,16 @@
-using System.Text.Json;
-using System.Text.RegularExpressions;
+using GutenStructure.Localisation;
 using Meitou.Localisation;
 
 namespace Husbandry.Tests;
 
 public sealed class LocalizationTests
 {
-    [Theory]
-    [InlineData("fr_FR")]
-    [InlineData("de_DE")]
-    [InlineData("es_ES")]
-    [InlineData("it_IT")]
-    [InlineData("pt_BR")]
-    [InlineData("ru_RU")]
-    [InlineData("ja_JP")]
-    [InlineData("ko_KR")]
-    [InlineData("zh_CN")]
-    public void Catalog_covers_the_same_messages_and_keeps_their_format_arguments(string locale)
+    /// <summary>
+    /// The texts kept in constants or built from data, which the shared translation tests cannot find in the source, are in every catalogue.
+    /// </summary>
+    [Fact]
+    public void Constant_and_data_texts_are_translated_into_every_Kenshi_language()
     {
-        var assembly = typeof(HusbandryMod).Assembly;
-        Dictionary<string, string> Read(string code)
-        {
-            using var stream = assembly.GetManifestResourceStream($"Husbandry.Locale.{code}.json");
-            Assert.NotNull(stream);
-            return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)!;
-        }
-
-        var catalog = Read(locale);
-        Assert.Equal(Read("fr_FR").Keys.Order(), catalog.Keys.Order());
-        foreach (var (source, translation) in catalog)
-        {
-            Assert.False(string.IsNullOrWhiteSpace(translation));
-            Assert.Equal(Arguments(source), Arguments(translation));
-            Assert.Equal(translation, HusbandryText.Lookup(locale, source));
-        }
-
         string[] required =
         [
             HusbandryData.ResearchText, HusbandryData.PostText, "Training Post", "Pet Station", "Bone Pile", "Capsule Bench",
@@ -43,12 +19,12 @@ public sealed class LocalizationTests
             "Advanced Capture", "Pre-Collapse Capture", Capsules.CaptureResearch.AdvancedText, Capsules.CaptureResearch.PreCollapseText,
             Capsules.BenchData.Text, .. Capsules.CapsuleData.Kinds.SelectMany(k => new[] { k.Name, k.Text }),
         ];
-        Assert.All(required, source => Assert.True(catalog.ContainsKey(source), source));
-        Assert.NotEqual("Guard here", HusbandryText.Lookup(locale, "Guard here"));
-        Assert.Contains("Milo", Loc.Format(HusbandryText.Lookup(locale, "Caught {1}!"), "Milo"));
-        Assert.Equal("Guard here", HusbandryText.Lookup("en_GB", "Guard here"));
-    }
 
-    static string[] Arguments(string text) =>
-        Regex.Matches(text, @"\{\d+\}").Select(match => match.Value).Order().ToArray();
+        foreach (string code in ModText.Languages)
+        {
+            var catalogue = ModText.Catalogue(code);
+            Assert.All(required, source => Assert.True(catalogue.ContainsKey(source), $"{code}: {source}"));
+            Assert.Contains("Milo", Loc.Format(ModText.Lookup(code, "Caught {1}!"), "Milo"));
+        }
+    }
 }
