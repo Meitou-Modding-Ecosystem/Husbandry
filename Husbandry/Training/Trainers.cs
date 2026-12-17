@@ -1,5 +1,6 @@
 using System.Numerics;
 using AnimalBehaviors;
+using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -56,7 +57,7 @@ public sealed class Trainers(AnimalRegistry registry, Func<string> meat) : IJobS
     /// <summary>
     /// The job as the post offers it to people.
     /// </summary>
-    public static ModJobOffer Offer => new(Type, [HusbandryData.TrainingPost], HusbandryText.Get("Train animals here"), ModJobTakers.People);
+    public static ModJobOffer Offer => new(Type, [HusbandryData.TrainingPost], ModText.Get("Train animals here"), ModJobTakers.People);
 
     #endregion
 
@@ -65,11 +66,11 @@ public sealed class Trainers(AnimalRegistry registry, Func<string> meat) : IJobS
     /// <summary>
     /// Animal Handling: a person's skill at training animals, from the game's start level 1; it sets <see cref="Rate"/>.
     /// </summary>
-    public static readonly ModSkill Handling = AnimalSkills.Grouped(new("husbandry.handling", HusbandryText.Get("Animal Handling"), AnimalSkills.Column)
+    public static readonly ModSkill Handling = AnimalSkills.Grouped(new("husbandry.handling", ModText.Get("Animal Handling"), AnimalSkills.Column)
     {
-        Description = HusbandryText.Get("How fast this person trains animals at a Training Post: an animal learns four times as fast from a trainer"
+        Description = ModText.Get("How fast this person trains animals at a Training Post: an animal learns four times as fast from a trainer"
             + " at 50 as from one at 1."),
-        Training = [HusbandryText.Get("A Training Post"), HusbandryText.Get("Training animals")],
+        Training = [ModText.Get("A Training Post"), ModText.Get("Training animals")],
     });
 
     /// <summary>
@@ -109,7 +110,7 @@ public sealed class Trainers(AnimalRegistry registry, Func<string> meat) : IJobS
     public DecisionCheck CanRun(World world, int slot, int k)
     {
         if (PostOf(world, slot, k) is not { } post || !HasPupils(world, post)) return DecisionCheck.No(null);
-        if (Taken(world, slot, post)) return DecisionCheck.No(HusbandryText.Get("Another trainer works this post"));
+        if (Taken(world, slot, post)) return DecisionCheck.No(ModText.Get("Another trainer works this post"));
 
         return OnJob(world, slot, k) ? DecisionCheck.Runs : DecisionCheck.Run;
     }

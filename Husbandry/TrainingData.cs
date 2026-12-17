@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Construction;
@@ -162,7 +163,7 @@ public static class TrainingData
 
         record.Strings["building category"] = HusbandryData.Category;
         record.Strings["building group"] = "";
-        record.Strings["Description"] = HusbandryText.Get(text);
+        record.Strings["Description"] = ModText.Get(text);
         record.Bools["creates player town"] = true;
         return record;
     }

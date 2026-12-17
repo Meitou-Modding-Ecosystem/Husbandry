@@ -154,5 +154,21 @@
   "Pre-Collapse Capture": "Поимка времён до Падения",
   "Better seals and a charged coil that keeps a beast stunned while the capsule closes. Lets the Capsule Bench make Blue Beast Capsules, which fail half as often as Beast Capsules.": "Лучшие печати и заряженная катушка, которая держит зверя оглушённым, пока капсула закрывается. Верстак для капсул сможет делать синие капсулы для зверей, которые подводят вдвое реже обычных.",
   "Old world circuitry worked into the seal of a steel capsule. Lets the Capsule Bench make Gold Beast Capsules, which almost never fail.": "Схемы старого мира, вделанные в печать стальной капсулы. Верстак для капсул сможет делать золотые капсулы для зверей, которые почти никогда не подводят.",
-  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "Шанс поймать дикого зверя: {1}%. Ваши собственные животные ловятся всегда."
+  "Catch chance on a wild beast: {1}%. Your own animals are always caught.": "Шанс поймать дикого зверя: {1}%. Ваши собственные животные ловятся всегда.",
+  "Breeding": "Разведение",
+  "Hitched adult pairs of the same kind try for a pup.": "Привязанные взрослые пары одного вида пытаются завести детёныша.",
+  "Days between tries": "Дней между попытками",
+  "Each paired female tries this often.": "Так часто пытается каждая самка в паре.",
+  "Chance well fed (%)": "Шанс: сытые (%)",
+  "Chance hungry (%)": "Шанс: голодные (%)",
+  "Chance starving (%)": "Шанс: истощённые (%)",
+  "Beastmaster of Mourn": "Зверолов Мурна",
+  "A hiver in Mourn's bar sells garru, crabs and bonedogs, a male and a female of each.": "Улейный в баре Мурна продаёт гарру, крабов и костепсов, по самцу и самке каждого вида.",
+  "Str": "Сил",
+  "Tough": "Стк",
+  "Dex": "Лов",
+  "Atk": "Атк",
+  "Def": "Защ",
+  "Ath": "Атл",
+  "Tieup": "Сбивание с ног"
 }

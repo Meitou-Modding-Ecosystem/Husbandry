@@ -1,4 +1,5 @@
 using System.Numerics;
+using GutenStructure.Localisation;
 using Meitou.Game.Ui;
 
 namespace Husbandry.Capsules;
@@ -49,7 +50,7 @@ public sealed class CapsuleUi(Func<CapsuleThrows?> throws, Func<CapsuleSystem?> 
 
         var selected = context.Selected.ToArray();
         var target = context.Target.Id;
-        return [new UiMenuVerb(HusbandryText.Get(Caption), () => context.Enqueue(new ThrowCapsuleCommand(selected, target) { Tick = context.Tick }))];
+        return [new UiMenuVerb(ModText.Get(Caption), () => context.Enqueue(new ThrowCapsuleCommand(selected, target) { Tick = context.Tick }))];
     }
 
     /// <summary>

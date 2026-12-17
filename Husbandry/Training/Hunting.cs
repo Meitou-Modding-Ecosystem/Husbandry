@@ -1,5 +1,6 @@
 using System.Numerics;
 using AnimalBehaviors;
+using GutenStructure.Localisation;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation;
@@ -21,7 +22,7 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
 {
     /// <summary>
     /// One hunter at the last check, for the building panel (<see cref="BuildingStatus"/>): its pile, the animal, how far round its cycle it is
-    /// (<see cref="Progress"/>) and what it is doing (English, for <see cref="HusbandryText"/>).
+    /// (<see cref="Progress"/>) and what it is doing (English, for <see cref="ModText"/>).
     /// </summary>
     public readonly record struct View(string Site, CharacterCold Animal, float Progress, string Doing);
 
@@ -106,7 +107,7 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
     /// <summary>
     /// The job as the pile offers it to animals.
     /// </summary>
-    public static ModJobOffer Offer => new(Type, [HusbandryData.BonePile], HusbandryText.Get("Hunt from here"), ModJobTakers.Animals);
+    public static ModJobOffer Offer => new(Type, [HusbandryData.BonePile], ModText.Get("Hunt from here"), ModJobTakers.Animals);
 
     /// <summary>
     /// One check of every hunting animal; <paramref name="hourMark"/>: the check passes a game hour mark (<see cref="AnimalWork.Refused"/>).

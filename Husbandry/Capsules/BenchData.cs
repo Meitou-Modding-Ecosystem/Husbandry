@@ -1,4 +1,5 @@
 using System.Numerics;
+using GutenStructure.Localisation;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Economy;
@@ -193,7 +194,7 @@ public static class BenchData
         record.References["upgrades to"] = [];
         record.Strings["building category"] = HusbandryData.Category;
         record.Strings["building group"] = "";
-        record.Strings["Description"] = HusbandryText.Get(Text);
+        record.Strings["Description"] = ModText.Get(Text);
         record.Bools["creates player town"] = true;
         return record;
     }

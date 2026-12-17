@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using AnimalBehaviors;
+using GutenStructure.Localisation;
 using Meitou.Game.Ui;
 
 namespace Husbandry;
@@ -81,8 +82,8 @@ public sealed class HitchingPostWindow(Func<PostRoster?> roster) : IUiExtension
         if (!building.Owned || building.Record != HusbandryData.Post || building.SiteId is not { } site || roster() is not { } posts) return [];
 
         var view = posts.For(site, HusbandryData.HitchCapacity);
-        string caption = HusbandryText.Format("Animals ({1}/{2})", view.Animals.Count, view.Capacity);
-        string tooltip = HusbandryText.Get("Show the animals hitched here and how well they eat.");
+        string caption = ModText.Format("Animals ({1}/{2})", view.Animals.Count, view.Capacity);
+        string tooltip = ModText.Get("Show the animals hitched here and how well they eat.");
         return [new UiBuildingAction(caption, tooltip, () => Toggle(site, view.Capacity))];
     }
 
@@ -105,13 +106,13 @@ public sealed class HitchingPostWindow(Func<PostRoster?> roster) : IUiExtension
         var view = posts.For(_site, _capacity);
         var nodes = new List<UiNode>();
         float top = Margin;
-        string title = HusbandryText.Format("Hitching Post: {1} of {2} places taken", view.Animals.Count, view.Capacity);
+        string title = ModText.Format("Hitching Post: {1} of {2} places taken", view.Animals.Count, view.Capacity);
         nodes.Add(Label(nodes, title, _keys.Title, Width - 2 * Margin - 90, Margin, top));
         nodes.Add(CloseButton(nodes, top));
         top += Line + 6;
 
         top = Table(nodes, view, top);
-        string hint = HusbandryText.Get("Hitched animals eat from a feeder or food on the ground near the post. Below 200 hunger they breed less.");
+        string hint = ModText.Get("Hitched animals eat from a feeder or food on the ground near the post. Below 200 hunger they breed less.");
         nodes.Add(Label(nodes, hint, _keys.Head, Width - 2 * Margin, Margin, top + 4));
         return Panel(nodes, top + Line + 4 + Margin);
     }
@@ -126,11 +127,11 @@ public sealed class HitchingPostWindow(Func<PostRoster?> roster) : IUiExtension
     float Table(List<UiNode> nodes, PostRosterView view, float top)
     {
         string[] head = ["Name", "Race", "Sex", "Age", "Hunger", "Doing", "Next litter"];
-        Cells(nodes, [.. head.Select(HusbandryText.Get)], _keys.Head, top);
+        Cells(nodes, [.. head.Select(ModText.Get)], _keys.Head, top);
         top += Line;
         if (view.Animals.Count == 0)
         {
-            nodes.Add(Label(nodes, HusbandryText.Get("No animals are hitched here."), _keys.Text, Width - 2 * Margin, Margin, top));
+            nodes.Add(Label(nodes, ModText.Get("No animals are hitched here."), _keys.Text, Width - 2 * Margin, Margin, top));
             return top + Line;
         }
 
@@ -148,9 +149,9 @@ public sealed class HitchingPostWindow(Func<PostRoster?> roster) : IUiExtension
     /// </summary>
     static string[] Row(PostAnimal a)
     {
-        string hunger = HusbandryText.Get(Hitches.Fed(a.Hunger)) + ", " + PostRoster.HungerText(a.Hunger);
-        string next = a.NextLitter is { } hours ? HusbandryText.Format("{1} h", ((int)hours).ToString(CultureInfo.InvariantCulture)) : "-";
-        return [a.Name, a.Race, HusbandryText.Get(a.Female ? "female" : "male"), HusbandryText.Get(a.Age), hunger, HusbandryText.Get(a.Doing), next];
+        string hunger = ModText.Get(Hitches.Fed(a.Hunger)) + ", " + PostRoster.HungerText(a.Hunger);
+        string next = a.NextLitter is { } hours ? ModText.Format("{1} h", ((int)hours).ToString(CultureInfo.InvariantCulture)) : "-";
+        return [a.Name, a.Race, ModText.Get(a.Female ? "female" : "male"), ModText.Get(a.Age), hunger, ModText.Get(a.Doing), next];
     }
 
     /// <summary>
@@ -206,7 +207,7 @@ public sealed class HitchingPostWindow(Func<PostRoster?> roster) : IUiExtension
     UiNode CloseButton(List<UiNode> nodes, float top) => new($"{_keys.Window}.button{nodes.Count}", UiNodeKind.Button)
     {
         Placement = new UiPlacement(80, Line - 4, Left: Width - Margin - 80, Top: top + 2), Style = _keys.ButtonStyle,
-        Text = HusbandryText.Get("Close"), Action = _keys.Close,
+        Text = ModText.Get("Close"), Action = _keys.Close,
     };
 
     /// <summary>
