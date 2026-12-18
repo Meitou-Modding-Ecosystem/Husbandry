@@ -64,7 +64,7 @@ public sealed class HungryAnimalTests
         var at = new Vector3(1000, 0, 1000);
         Feeders.Add(world, at + new Vector3(away, 0, 0), count, owner, parent);
 
-        Assert.Equal(near, AnimalWork.FoodNear(world, at));
+        Assert.Equal(near, AnimalWork.FoodNear(world, at, world.Player.Faction));
     }
 
     /// <summary>

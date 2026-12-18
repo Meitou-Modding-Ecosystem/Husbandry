@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Numerics;
 using AnimalBehaviors;
@@ -121,9 +120,14 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, CombatTechnique? throw
     public sealed record Flight(Vector3 From, Vector3 To, long Released, long Lands);
 
     /// <summary>
-    /// The most landings <see cref="Landed"/> holds undrawn (no interface drains it in a headless world).
+    /// Where and at which tick a capsule landed, for the mist the interface draws there.
     /// </summary>
-    const int MaxLanded = 16;
+    public sealed record Landing(Vector3 At, long Tick);
+
+    /// <summary>
+    /// How long a landing stays in <see cref="Landings"/>, in ticks (a second): long enough for every machine's interface to see it once.
+    /// </summary>
+    public const int LandingTicks = 30;
 
     /// <summary>
     /// The throws in progress.
@@ -131,9 +135,19 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, CombatTechnique? throw
     readonly List<Throw> _throws = [];
 
     /// <summary>
-    /// Where capsules landed, for the mist the interface draws there (display only: never read by the world, not hashed).
+    /// The landings of the last <see cref="LandingTicks"/>, published for the interface's mist (display only: never read by the world, not hashed).
     /// </summary>
-    public ConcurrentQueue<Vector3> Landed { get; } = new();
+    public IReadOnlyList<Landing> Landings => _landings;
+
+    /// <summary>
+    /// The latest <see cref="Landings"/>.
+    /// </summary>
+    volatile Landing[] _landings = [];
+
+    /// <summary>
+    /// The landings not yet <see cref="LandingTicks"/> old.
+    /// </summary>
+    readonly List<Landing> _recentLandings = [];
 
     /// <summary>
     /// The capsules thrown and not yet landed, published after each serial step for the interface (display only).
@@ -156,9 +170,10 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, CombatTechnique? throw
     volatile FrozenSet<CharacterId> _busy = FrozenSet<CharacterId>.Empty;
 
     /// <summary>
-    /// The knocked-out beasts a capsule may catch, published for the right-click menu.
+    /// The beasts a capsule may catch, each with its faction when it is a played faction's own animal (-1 for a knocked-out wild one), published
+    /// for the right-click menu.
     /// </summary>
-    volatile FrozenSet<CharacterId> _catchable = FrozenSet<CharacterId>.Empty;
+    volatile FrozenDictionary<CharacterId, int> _catchable = FrozenDictionary<CharacterId, int>.Empty;
 
     /// <summary>
     /// The player's characters holding an empty capsule, published for the right-click menu.
@@ -168,7 +183,18 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, CombatTechnique? throw
     /// <summary>
     /// Whether a beast may be caught by a throw now (as of the last serial step).
     /// </summary>
-    public bool Catchable(CharacterId beast) => _catchable.Contains(beast);
+    public bool Catchable(CharacterId beast) => _catchable.ContainsKey(beast);
+
+    /// <summary>
+    /// The beasts a capsule may catch and whose own each is (-1 wild), as of the last refresh.
+    /// </summary>
+    public IReadOnlyDictionary<CharacterId, int> CatchableView => _catchable;
+
+    /// <summary>
+    /// Whether a character of <paramref name="faction"/> may throw at a beast: a wild one, or one of its own faction's (<paramref name="owner"/>,
+    /// from <see cref="CatchableView"/>).
+    /// </summary>
+    public static bool MayThrowAt(int owner, int faction) => owner < 0 || owner == faction;
 
     /// <summary>
     /// The first of <paramref name="selected"/> holding an empty capsule (as of the last serial step), or null.
@@ -285,7 +311,8 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, CombatTechnique? throw
         if (!table.TryResolveNext(t.Thrower, out int thrower) || table.Cold(thrower) is not { } cold || Hitches.Down(cold)) return false;
         if (t.Landed) return HoldFacing(world, t, thrower);
         if (world.Tick - t.ChosenAt > GiveUpTicks) return Said(world, thrower, "Gave up the throw");
-        if (!table.TryResolveNext(t.Target, out int beast) || !capsules.Catchable(table.Cold(beast)!)) return Said(world, thrower, "The beast got away");
+        if (!table.TryResolveNext(t.Target, out int beast) || !capsules.CatchableBy(table.Cold(beast)!, cold.Faction))
+            return Said(world, thrower, "The beast got away");
         if (EmptyCapsule(world, thrower) is not { } capsule) return Said(world, thrower, "No empty Beast Capsule");
         if (Interrupted(world, t, thrower, cold)) return Said(world, thrower, "Throw interrupted");
 
@@ -294,7 +321,7 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, CombatTechnique? throw
         Face(world, thrower, beast);
         if (Seconds(world, t) < t.LandSeconds) return true;
 
-        if (Landed.Count < MaxLanded) Landed.Enqueue(world.Characters.Next[beast].Position);
+        _recentLandings.Add(new Landing(world.Characters.Next[beast].Position, world.Tick));
         capsules.CatchThrown(world, thrower, capsule, cold.Inventory!, beast);
         t.Landed = true;
         return true;
@@ -431,21 +458,40 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, CombatTechnique? throw
     {
         _throwing = _throws.Where(t => t.StartedAt >= 0).ToFrozenDictionary(t => t.Thrower, t => t.StartedAt);
         _busy = _throws.Select(t => t.Thrower).ToFrozenSet();
-        _flights = [.. _throws.Select(t => FlightOf(world, t)).OfType<Flight>()];
+        PublishFlights(world);
         if (world.Tick % ViewEveryTicks != 0) return;
 
         var table = world.Characters;
-        var catchable = new HashSet<CharacterId>();
+        var catchable = new Dictionary<CharacterId, int>();
         var holders = new HashSet<CharacterId>();
         for (int s = 0; s < table.HighWater; s++)
         {
             if (!table.Next[s].Alive || table.Cold(s) is not { Medical.Dead: false } c) continue;
 
-            if (capsules.Catchable(c)) catchable.Add(table.IdOf(s));
+            if (capsules.Catchable(c)) catchable[table.IdOf(s)] = c.IsPlayer ? c.Faction : -1;
             if (c.IsPlayer && EmptyCapsule(world, s) is not null) holders.Add(table.IdOf(s));
         }
 
-        _catchable = catchable.ToFrozenSet();
+        if (!SameCatchable(catchable)) _catchable = catchable.ToFrozenDictionary();
         _holders = holders.ToFrozenSet();
     }
+
+    /// <summary>
+    /// Publishes the flights in the air and the recent landings, each replaced only when it changed (the view crosses to other machines).
+    /// </summary>
+    void PublishFlights(World world)
+    {
+        var flights = _throws.Select(t => FlightOf(world, t)).OfType<Flight>().ToArray();
+        if (!flights.SequenceEqual(_flights)) _flights = flights;
+
+        int before = _recentLandings.Count;
+        _recentLandings.RemoveAll(l => world.Tick - l.Tick >= LandingTicks);
+        if (before != _recentLandings.Count || _recentLandings.Count != _landings.Length) _landings = [.. _recentLandings];
+    }
+
+    /// <summary>
+    /// Whether the newly found catchable beasts are those published.
+    /// </summary>
+    bool SameCatchable(Dictionary<CharacterId, int> catchable) =>
+        catchable.Count == _catchable.Count && catchable.All(c => _catchable.TryGetValue(c.Key, out int owner) && owner == c.Value);
 }

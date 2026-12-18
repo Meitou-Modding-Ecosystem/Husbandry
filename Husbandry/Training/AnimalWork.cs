@@ -38,8 +38,8 @@ public static class AnimalWork
     public const float Reach = 80;
 
     /// <summary>
-    /// The living player animals working a job of one of <paramref name="types"/> on a finished building of the player's (<see cref="Working"/>; one
-    /// holding it but not working it is released, <see cref="Release"/>); a job on a building that is gone or not the player's is taken off.
+    /// The living player animals working a job of one of <paramref name="types"/> on a finished building of their own faction (<see cref="Working"/>;
+    /// one holding it but not working it is released, <see cref="Release"/>); a job on a building that is gone or not theirs is taken off.
     /// </summary>
     public static List<Worker> Holders(World world, IReadOnlySet<TaskType> types)
     {
@@ -51,7 +51,7 @@ public static class AnimalWork
 
             foreach (var job in cold.Jobs.Where(j => types.Contains(j.Type)).ToList())
             {
-                if (job.Site is not { } id || world.Buildings.Find(id) is not { Complete: true } site || site.Owner != world.Player.Faction)
+                if (job.Site is not { } id || Played.Site(world, id, cold.Faction) is not { } site)
                 {
                     cold.Jobs.Remove(job);
                     continue;
@@ -145,19 +145,19 @@ public static class AnimalWork
     /// its jobs give way; with nothing to eat it keeps working (Matthew's Testers save 2026-11-30: with the feeder empty the training Gorillo stood
     /// out of every lesson).
     /// </summary>
-    public static bool Eats(World world, CharacterCold cold, Vector3 near) => Hungry(cold) && FoodNear(world, near);
+    public static bool Eats(World world, CharacterCold cold, Vector3 near) => Hungry(cold) && FoodNear(world, near, cold.Faction);
 
     /// <summary>
-    /// Whether a finished storage of the player's within <see cref="FoodReach"/> of <paramref name="near"/>, standing on its own (an animal's food
+    /// Whether a finished storage of <paramref name="faction"/> (the animal's, one a human plays) within <see cref="FoodReach"/> of <paramref name="near"/>, standing on its own (an animal's food
     /// finder skips one inside another building, engine <c>TownDutySystem.Store</c>), holds food an animal eats (item function 3 food or 15 raw
     /// food, engine <c>FeedSystem.FoodFunction</c> and <c>RawFoodFunction</c>), such as a stocked Animal Feeder.
     /// </summary>
-    public static bool FoodNear(World world, Vector3 near)
+    public static bool FoodNear(World world, Vector3 near, int faction)
     {
         foreach (var m in world.Machines.All)
         {
             if (m.Storage is not { } store || !store.Items.Exists(AnimalFood)) continue;
-            if (world.Buildings.Find(m.Site) is not { Complete: true, Parent: null } site || site.Owner != world.Player.Faction) continue;
+            if (world.Buildings.Find(m.Site) is not { Parent: null } site || !Played.Owns(world, site, faction)) continue;
 
             if (Vector2.Distance(new Vector2(site.Position.X, site.Position.Z), new Vector2(near.X, near.Z)) <= FoodReach) return true;
         }

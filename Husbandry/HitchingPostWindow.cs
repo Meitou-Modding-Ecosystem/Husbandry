@@ -8,10 +8,10 @@ namespace Husbandry;
 
 /// <summary>
 /// The Hitching Post's animal list (docs/husbandry.md "Hitching Post"): an <b>Animals</b> button on a selected post of the player's opens a window
-/// with each animal hitched there, its sex and age, how well it is eating and what it is doing, and a female's next litter. It reads only
-/// <see cref="PostRoster"/>, published by the system, on the host's thread.
+/// with each animal hitched there, its sex and age, how well it is eating and what it is doing, and a female's next litter. It reads only the
+/// snapshot's view (<see cref="Network.HusbandryView.Posts"/>), so a joined player sees it too.
 /// </summary>
-public sealed class HitchingPostWindow(Func<PostRoster?> roster) : IUiExtension
+public sealed class HitchingPostWindow(Func<Network.HusbandryView> view) : IUiExtension
 {
     #region Window
 
@@ -79,12 +79,12 @@ public sealed class HitchingPostWindow(Func<PostRoster?> roster) : IUiExtension
     IEnumerable<UiBuildingAction> Actions(UiBuildingContext context)
     {
         var building = context.Building;
-        if (!building.Owned || building.Record != HusbandryData.Post || building.SiteId is not { } site || roster() is not { } posts) return [];
+        if (!building.Owned || building.Record != HusbandryData.Post || building.SiteId is not { } site) return [];
 
-        var view = posts.For(site, HusbandryData.HitchCapacity);
-        string caption = ModText.Format("Animals ({1}/{2})", view.Animals.Count, view.Capacity);
+        var post = view().Post(site, HusbandryData.HitchCapacity);
+        string caption = ModText.Format("Animals ({1}/{2})", post.Animals.Count, post.Capacity);
         string tooltip = ModText.Get("Show the animals hitched here and how well they eat.");
-        return [new UiBuildingAction(caption, tooltip, () => Toggle(site, view.Capacity))];
+        return [new UiBuildingAction(caption, tooltip, () => Toggle(site, post.Capacity))];
     }
 
     /// <summary>
@@ -101,17 +101,17 @@ public sealed class HitchingPostWindow(Func<PostRoster?> roster) : IUiExtension
     /// </summary>
     UiNode Window()
     {
-        if (_site is null || roster() is not { } posts) return new UiNode(_keys.Window) { Visible = false };
+        if (_site is null) return new UiNode(_keys.Window) { Visible = false };
 
-        var view = posts.For(_site, _capacity);
+        var post = view().Post(_site, _capacity);
         var nodes = new List<UiNode>();
         float top = Margin;
-        string title = ModText.Format("Hitching Post: {1} of {2} places taken", view.Animals.Count, view.Capacity);
+        string title = ModText.Format("Hitching Post: {1} of {2} places taken", post.Animals.Count, post.Capacity);
         nodes.Add(Label(nodes, title, _keys.Title, Width - 2 * Margin - 90, Margin, top));
         nodes.Add(CloseButton(nodes, top));
         top += Line + 6;
 
-        top = Table(nodes, view, top);
+        top = Table(nodes, post, top);
         string hint = ModText.Get("Hitched animals eat from a feeder or food on the ground near the post. Below 200 hunger they breed less.");
         nodes.Add(Label(nodes, hint, _keys.Head, Width - 2 * Margin, Margin, top + 4));
         return Panel(nodes, top + Line + 4 + Margin);
@@ -124,18 +124,18 @@ public sealed class HitchingPostWindow(Func<PostRoster?> roster) : IUiExtension
     /// <summary>
     /// The header and a row per animal (or a line saying there are none); returns the top of the next line.
     /// </summary>
-    float Table(List<UiNode> nodes, PostRosterView view, float top)
+    float Table(List<UiNode> nodes, PostRosterView roster, float top)
     {
         string[] head = ["Name", "Race", "Sex", "Age", "Hunger", "Doing", "Next litter"];
         Cells(nodes, [.. head.Select(ModText.Get)], _keys.Head, top);
         top += Line;
-        if (view.Animals.Count == 0)
+        if (roster.Animals.Count == 0)
         {
             nodes.Add(Label(nodes, ModText.Get("No animals are hitched here."), _keys.Text, Width - 2 * Margin, Margin, top));
             return top + Line;
         }
 
-        foreach (var animal in view.Animals)
+        foreach (var animal in roster.Animals)
         {
             Cells(nodes, Row(animal), _keys.Text, top);
             top += Line;

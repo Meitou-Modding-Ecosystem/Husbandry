@@ -35,8 +35,18 @@ public sealed class PostRoster
     /// <summary>
     /// A post's roster; empty when nothing is hitched there.
     /// </summary>
-    public PostRosterView For(string? site, int capacity) =>
-        site is not null && _posts.TryGetValue(site, out var view) ? view : new PostRosterView([], capacity);
+    public PostRosterView For(string? site, int capacity) => For(_posts, site, capacity);
+
+    /// <summary>
+    /// A post's roster in <paramref name="posts"/>; empty when nothing is hitched there.
+    /// </summary>
+    public static PostRosterView For(IReadOnlyDictionary<string, PostRosterView> posts, string? site, int capacity) =>
+        site is not null && posts.TryGetValue(site, out var view) ? view : new PostRosterView([], capacity);
+
+    /// <summary>
+    /// Every post's roster by site id, as last published (for the view that crosses to other machines).
+    /// </summary>
+    public IReadOnlyDictionary<string, PostRosterView> All => _posts;
 
     /// <summary>
     /// Builds every post's roster from the hitched animals and publishes them.

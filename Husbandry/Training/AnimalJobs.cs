@@ -46,7 +46,7 @@ public sealed class AnimalJobs : IJobSource
     }
 
     /// <summary>
-    /// Job <paramref name="k"/> of an animal that can work it: up, out of a fight, the job on a finished building of the player's; null otherwise.
+    /// Job <paramref name="k"/> of an animal that can work it: up, out of a fight, the job on a finished building of its own faction, one a human plays (<see cref="Played"/>); null otherwise.
     /// </summary>
     static PermaJob? Job(World world, int slot, int k)
     {
@@ -54,9 +54,7 @@ public sealed class AnimalJobs : IJobSource
         if (!SquadRegistry.IsAnimal(cold) || Hitches.Down(cold) || cold.InCombat) return null;
 
         var job = cold.Jobs[k];
-        if (job.Site is not { } id || world.Buildings.Find(id) is not { Complete: true } site || site.Owner != world.Player.Faction) return null;
-
-        return job;
+        return Played.Site(world, job.Site, cold.Faction) is null ? null : job;
     }
 
     /// <summary>
