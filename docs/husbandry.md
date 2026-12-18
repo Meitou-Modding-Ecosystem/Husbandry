@@ -4,8 +4,8 @@ Hitching posts, breeding, training and capsules for the player's animals, and an
 records are added at load (Data file). Built on **Animal Behaviors** (`animal.behaviors`, locked in `meitou.lock.json`), which owns the
 supported animals, animal sexes, the Hitched job, pens and grazing ([its docs](https://github.com/Meitou-Modding-Ecosystem/AnimalBehaviors/blob/beta/docs/animal-behaviors.md)).
 Other mods extend Husbandry with trainable skills: [depending-on-husbandry.md](depending-on-husbandry.md).
-Needs Meitou 0.22.2 or later (nightlies included), below 0.23 (`gameVersion`; code-mod API 3, for `World.GiveOrder`); built against the
-engine fork's `fork` branch, the engine assemblies stamped 0.22.2.0 (`Directory.Build.rsp`). Uses the engine's mod jobs (`AddJobType`,
+Needs Meitou 0.28.0 or later (`gameVersion`; code-mod API 9, for networked commands and snapshot extras, see Multiplayer); the engine
+assemblies stamped 0.28.0.0 (`Directory.Build.rsp`). Uses the engine's mod jobs (`AddJobType`,
 `AddJobOffer`; task types 4510 to 4515, 4520 to 4523), mod skills and status effects, `PopulationSystem.SpawnIntoPlayerSquad` with an age and `SpawnPlatoon` (engine docs/modding.md "Mod jobs",
 "World hooks").
 Source art for animals not yet in the mod: [animals/README.md](../animals/README.md).
@@ -314,8 +314,7 @@ Behaviors; trainable skills with Husbandry ([depending-on-husbandry.md](dependin
 ## Building panel
 
 A selected Husbandry building shows bars under its Condition (engine `AddBuildingRows`; `BuildingStatus`, rebuilt each training check, once
-a game second; at most 6 bars a building, the engine's cap). The hook is only in the MeitouClientSandbox fork so far: the build defines
-`MEITOU_BUILDING_ROWS` when the engine it builds against has it (`tools\Switch-Engine.ps1`), and an upstream build has no bars:
+a game second; at most 6 bars a building, the engine's cap; shown from the snapshot's view, see Multiplayer):
 
 - **Training Post**: per training animal "<name>: <skill>", filled towards 10 ("7.3/10") then towards 100, tooltip its trainer or "Waiting
   for a trainer"; under it "Trainer <name>" with Animal Handling (out of 100).
@@ -324,6 +323,22 @@ a game second; at most 6 bars a building, the engine's cap). The hook is only in
 - **Hitching Post**: each hitched female's "next litter", filled as her cooldown runs (full when ready), hours left as the value.
 - **Capsule Bench**: the current capsule's progress, and "Crafter <name>" with the bench's `stat used` while someone works it ("No one at
   the bench" otherwise).
+
+## Multiplayer
+
+In a shared game only the server runs the mod's systems, and every clan is a faction of its own (engine `PlayerRoster`).
+- **Whose buildings**: an animal works (Fetch, Guard, Hunt, training), eats from a feeder and a trainer takes treats only at finished buildings
+  of the animal's or trainer's own faction, one a human plays (`Played`: the host's or a clan's), never another clan's.
+- **Capsules**: a player's animal is caught only by a character of its own faction (`CapsuleSystem.CatchableBy`); a wild knocked-out beast by
+  anyone.
+- **What the interface shows**: the system `husbandry view` (`ViewSource`, an `ISnapshotSource`) publishes `HusbandryView` with each snapshot:
+  the building bars, the Hitching Post rosters, the catchable beasts with their owners, the capsules in the air, the landings of the last second
+  (`CapsuleThrows.LandingTicks`) and the bound beasts for the tooltips. It crosses to joined players as `husbandry:view` (`HusbandryViewCodec`,
+  `RegisterSnapshotExtra`); the interface reads it from the shown snapshot (`ViewFeed`) and never a system. The throw row shows for a beast the
+  viewer's faction may throw at (`WorldSnapshot.Viewer`). Text built on the server (bars, roster) is in the host's language.
+- **Commands**: Throw Beast Capsule is `husbandry:throw-capsule` (`Commands`, `RegisterCommand`); the server takes a joined player's only when
+  every thrower is of the sender's faction (at most 256). The debug rows' commands are not registered and act only on the host.
+- Settings that change the simulation take the host's values.
 
 ## Settings
 

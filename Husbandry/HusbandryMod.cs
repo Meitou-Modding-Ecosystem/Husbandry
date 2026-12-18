@@ -3,6 +3,7 @@ using AnimalBehaviors;
 using GutenStructure.Localisation;
 using GutenStructure.WhatsNew;
 using Husbandry.Capsules;
+using Husbandry.Network;
 using Husbandry.Training;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Ai;
@@ -133,14 +134,18 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
         if (_advancedMove is null) c.Log("husbandry: advanced drill technique " + ThrowData.AdvancedTechnique + " is missing: skilled trainers play the basic drill");
         c.AddCombatMove((world, id, tick) => _latest?.Drills.Move(world, id, tick));
         _drillRaces = ThrowData.LinkedRaces(c.Data);
-#if MEITOU_BUILDING_ROWS
-        c.AddUi(new StatusUi(() => _latest?.Status));
-#endif
-        c.AddUi(new HitchingPostWindow(() => _latest?.Roster));
-        c.AddUi(new CapsuleUi(() => _latest?.Throws, () => _latest?.Capsules, at => c.PlayEffect(MistEffect, at, MistSeconds, MistTint)));
+        Commands.Register(c);
+        c.RegisterSnapshotExtra(ViewName, new HusbandryViewCodec());
+        var feed = new ViewFeed();
+        c.AddFrame(frame => feed.Take(frame.Snapshot));
+        HusbandryView View() => feed.Current;
+        c.AddUi(new StatusUi(View));
+        c.AddUi(new HitchingPostWindow(View));
+        c.AddUi(new CapsuleUi(View, () => feed.Faction, at => c.PlayEffect(MistEffect, at, MistSeconds, MistTint)));
         _flights = new CapsuleFlights(at => c.PlayEffect(MistEffect, at, CapsuleFlights.PuffSeconds, CapsuleFlights.Tint));
-        c.AddFrame(frame => _flights.Draw(frame, _latest?.Throws));
+        c.AddFrame(frame => _flights.Draw(frame, feed.Current.Flights));
         c.AddSystem("husbandry", ctx => _latest = Build(c, ctx), SystemAnchor.End);
+        c.AddSystem("husbandry view", _ => new ViewSource(() => _latest), SystemAnchor.End);
         c.AddDebugCommand("Husbandry: hitched animals", _ => Told(c, _latest?.View ?? NoWorld));
         c.AddDebugCommand("Husbandry: Beastmaster", _ => Told(c, _latest?.TraderView ?? NoWorld));
         c.AddDebugCommand("Husbandry: capsules", _ => Told(c, _latest?.CapsuleView ?? NoWorld));
@@ -222,6 +227,11 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
         c.Log(answer);
         return answer;
     }
+
+    /// <summary>
+    /// The name <see cref="HusbandryView"/> crosses between machines under (<c>husbandry:view</c>).
+    /// </summary>
+    public const string ViewName = "view";
 
     /// <summary>
     /// The debug answer before the first world.

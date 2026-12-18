@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.11.37",
+    "lines": [
+      "In a shared game every player can throw Beast Capsules, sees the building bars, the Hitching Post window and the capsule tooltips, and their animals work, train and eat at their own buildings.",
+      "Needs Meitou 0.28.0 or newer."
+    ]
+  },
+  {
     "version": "0.11.36",
     "lines": [
       "A beast keeps its wounds in its capsule and heals there four times as fast as outside, so one recalled in a coma comes out still hurt.",

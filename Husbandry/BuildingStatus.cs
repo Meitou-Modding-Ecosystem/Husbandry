@@ -1,6 +1,3 @@
-#if MEITOU_BUILDING_ROWS
-// The building panel bars need the engine's AddBuildingRows hook (MeitouClientSandbox fork, not yet upstream): Husbandry.csproj defines
-// MEITOU_BUILDING_ROWS only when the engine it builds against has it, so an upstream build leaves the bars out.
 using System.Globalization;
 using AnimalBehaviors;
 using GutenStructure.Localisation;
@@ -34,6 +31,11 @@ public sealed class BuildingStatus
     /// The bars of one building; none when it has none.
     /// </summary>
     public IReadOnlyList<UiBuildingRow> For(string? site) => site is not null && _rows.TryGetValue(site, out var rows) ? rows : [];
+
+    /// <summary>
+    /// Every building's bars by site id, as last published (for the view that crosses to other machines).
+    /// </summary>
+    public IReadOnlyDictionary<string, UiBuildingRow[]> All => _rows;
 
     /// <summary>
     /// Builds every building's bars from the check's results and the world, and publishes them.
@@ -195,12 +197,13 @@ public sealed class BuildingStatus
 }
 
 /// <summary>
-/// Shows <see cref="BuildingStatus"/>' bars under a selected Husbandry building's Condition.
+/// Shows <see cref="BuildingStatus"/>' bars under a selected Husbandry building's Condition, from the snapshot's view (<see
+/// cref="Network.HusbandryView"/>), so a joined player sees them too.
 /// </summary>
-public sealed class StatusUi(Func<BuildingStatus?> status) : IUiExtension
+public sealed class StatusUi(Func<Network.HusbandryView> view) : IUiExtension
 {
     public string Id => HusbandryMod.Id + ".status";
 
-    public void Register(UiRegistration registration) => registration.AddBuildingRows(context => status()?.For(context.Building.SiteId) ?? []);
+    public void Register(UiRegistration registration) =>
+        registration.AddBuildingRows(context => context.Building.SiteId is { } site && view().Rows.TryGetValue(site, out var rows) ? rows : []);
 }
-#endif
