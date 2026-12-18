@@ -339,9 +339,9 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
 
     /// <summary>
     /// The sidecar layout's version. Version 5 moved the hitches and the set sexes to Animal Behaviors' sidecar; an older save's are handed to it.
-    /// Version 6 binds each capsule to its beast (its kind, traits and whether it is out).
+    /// Version 6 binds each capsule to its beast (its kind, traits and whether it is out); version 8 keeps its health and when it went in.
     /// </summary>
-    public const int SaveVersion = 7;
+    public const int SaveVersion = 8;
 
     public void Write(Stream stream)
     {

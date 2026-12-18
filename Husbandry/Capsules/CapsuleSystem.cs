@@ -7,6 +7,7 @@ using GutenStructure.Localisation;
 using Husbandry.Training;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Session;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Population;
 
@@ -26,6 +27,10 @@ public enum CapsuleAction
     /// </summary>
     Wait,
     /// <summary>
+    /// The beast went in less than <see cref="CapsuleSystem.RedeployTicks"/> ago: it rests there a while longer, and nothing happens.
+    /// </summary>
+    Resting,
+    /// <summary>
     /// The beast is inside: it comes out.
     /// </summary>
     Summon,
@@ -36,8 +41,8 @@ public enum CapsuleAction
 }
 
 /// <summary>
-/// A beast bound to a filled capsule: the beast as last stored, the lasting id of its body while it is out (none while inside) and the tick the
-/// capsule was last used.
+/// A beast bound to a filled capsule: the beast as last stored, the lasting id of its body while it is out (none while inside), the tick the
+/// capsule was last used and the tick the beast last went in.
 /// </summary>
 public sealed class BoundBeast(StoredBeast beast)
 {
@@ -55,6 +60,12 @@ public sealed class BoundBeast(StoredBeast beast)
     /// The tick the capsule last summoned or recalled it; long.MinValue never.
     /// </summary>
     public long UsedAt { get; set; } = long.MinValue;
+
+    /// <summary>
+    /// The tick the beast last went in (caught or recalled), for its rest (<see cref="CapsuleSystem.RedeployTicks"/>) and its healing inside;
+    /// long.MinValue unknown (an older save's beast).
+    /// </summary>
+    public long InAt { get; set; } = long.MinValue;
 }
 
 /// <summary>
@@ -127,6 +138,11 @@ public sealed class CapsuleSystem(
     public const int SettleTicks = 30;
 
     /// <summary>
+    /// How long a beast stays in its capsule after it went in before it can come out again, in ticks (20 seconds of game time).
+    /// </summary>
+    public const int RedeployTicks = 20 * (int)SimulationClock.TickRate;
+
+    /// <summary>
     /// The beasts by key.
     /// </summary>
     readonly SortedDictionary<int, BoundBeast> _bound = [];
@@ -172,16 +188,23 @@ public sealed class CapsuleSystem(
     public BeastView? View(string tag) => Key(tag) is { } key ? _views.GetValueOrDefault(key) : null;
 
     /// <summary>
-    /// What a click on a filled capsule does now: nothing within <see cref="SettleTicks"/> of its last use, else a summon while the beast is inside,
-    /// a recall while it is out, and an empty capsule when no beast is bound to it.
+    /// What a click on a filled capsule does now: nothing within <see cref="SettleTicks"/> of its last use, else a summon while the beast is inside
+    /// (once it has rested <see cref="RedeployTicks"/>), a recall while it is out, and an empty capsule when no beast is bound to it.
     /// </summary>
     public static CapsuleAction Decide(BoundBeast? bound, long tick)
     {
         if (bound is null) return CapsuleAction.Empty;
         if (bound.UsedAt != long.MinValue && tick - bound.UsedAt < SettleTicks) return CapsuleAction.Wait;
+        if (!bound.Out.IsNone) return CapsuleAction.Recall;
 
-        return bound.Out.IsNone ? CapsuleAction.Summon : CapsuleAction.Recall;
+        return RestTicks(bound, tick) > 0 ? CapsuleAction.Resting : CapsuleAction.Summon;
     }
+
+    /// <summary>
+    /// The ticks a beast inside its capsule must still rest before it can come out (<see cref="RedeployTicks"/>); 0 when it may.
+    /// </summary>
+    public static long RestTicks(BoundBeast bound, long tick) =>
+        bound.InAt == long.MinValue ? 0 : Math.Max(0, bound.InAt + RedeployTicks - tick);
 
     /// <summary>
     /// A right click on a capsule in a character's own inventory: a filled one summons or recalls its beast, an empty one catches the nearest
@@ -213,6 +236,9 @@ public sealed class CapsuleSystem(
                 break;
             case CapsuleAction.Wait:
                 AnimalWork.Say(world, user, "Wait a moment");
+                break;
+            case CapsuleAction.Resting:
+                Rests(world, user, bound!);
                 break;
             case CapsuleAction.Summon:
                 Summon(world, user, key!.Value, bound!);
@@ -328,7 +354,7 @@ public sealed class CapsuleSystem(
         if (population?.Data.Items.Create(HusbandryData.FilledCapsule) is not { } filled) return;
 
         int key = _nextKey++;
-        _bound[key] = new BoundBeast(StoredBeast.Take(world, table.IdOf(target), cold, sexes.Female(cold)));
+        _bound[key] = new BoundBeast(StoredBeast.Take(world, table.IdOf(target), cold, sexes.Female(cold))) { InAt = world.Tick };
         filled.ModTag = Tag(key);
         UseOne(capsule, inventory);
         world.GroundItems.Drop(filled, at, 0);
@@ -468,6 +494,7 @@ public sealed class CapsuleSystem(
 
         var cold = table.Cold(slot)!;
         beast.Restore(world, id, cold);
+        Heal(world, cold, bound);
         if (cold.PortraitSerial is { } serial) sexes.Assigned[serial] = beast.Female;
         bound.Out = world.LastingIds.GetOrGive(id);
         bound.UsedAt = world.Tick;
@@ -499,10 +526,42 @@ public sealed class CapsuleSystem(
         bound.Beast = StoredBeast.Take(world, id, cold, sexes.Female(cold));
         bound.Out = default;
         bound.UsedAt = world.Tick;
+        bound.InAt = world.Tick;
 
         AnimalWork.Say(world, user, ModText.Format("{1}, come back!", cold.Name));
         log($"husbandry: capsule {key} recalled {cold.Name}");
         GoIn(world, slot);
+    }
+
+    /// <summary>
+    /// A summon before the beast has rested <see cref="RedeployTicks"/>: says how many seconds are left.
+    /// </summary>
+    static void Rests(World world, int user, BoundBeast bound)
+    {
+        long seconds = (RestTicks(bound, world.Tick) + SettleTicks - 1) / SettleTicks;
+        AnimalWork.Say(world, user, ModText.Format("{1} is resting in the capsule for {2} more seconds", bound.Beast.Name,
+            seconds.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>
+    /// Gives a summoned body the beast's health as it went in, healed for its time inside (<see cref="StoredHealth.Recover"/>); a beast kept
+    /// without its health (an older save's) comes out as the body was made, fully healed.
+    /// </summary>
+    void Heal(World world, CharacterCold cold, BoundBeast bound)
+    {
+        if (bound.Beast.Health is not { } health || cold.Medical is not { } medical) return;
+
+        health.Restore(medical);
+        if (bound.InAt == long.MinValue || population is null || cold.Race is not { } race) return;
+
+        var bodies = population.Data.Bodies;
+        var context = new MedicalContext(bodies.Constants, bodies.Options, race)
+        {
+            Toughness = cold.Stats?.ScaledToughness ?? 1,
+            Strength = cold.Stats?.Strength ?? 50,
+            Resting = true,
+        };
+        StoredHealth.Recover(medical, (world.Tick - bound.InAt) * BodySystem.HoursPerTick, context);
     }
 
     /// <summary>
@@ -553,7 +612,7 @@ public sealed class CapsuleSystem(
     public void Publish() => _views = _bound.ToFrozenDictionary(b => b.Key, b => new BeastView(b.Value.Beast, !b.Value.Out.IsNone));
 
     /// <summary>
-    /// Writes the beasts (sidecar version 6).
+    /// Writes the beasts (sidecar version 8).
     /// </summary>
     public void Write(BinaryWriter w)
     {
@@ -564,11 +623,12 @@ public sealed class CapsuleSystem(
             w.Write(key);
             bound.Beast.Write(w);
             w.Write(bound.Out.Value);
+            w.Write(bound.InAt);
         }
     }
 
     /// <summary>
-    /// Reads them back; before version 6 every beast was inside its capsule.
+    /// Reads them back; before version 6 every beast was inside its capsule, and before version 8 none had a time it went in.
     /// </summary>
     public void Read(BinaryReader r, int version)
     {
@@ -580,6 +640,7 @@ public sealed class CapsuleSystem(
             int key = r.ReadInt32();
             var bound = new BoundBeast(StoredBeast.Read(r, version));
             if (version >= 6) bound.Out = new LastingId(r.ReadUInt64());
+            if (version >= 8) bound.InAt = r.ReadInt64();
             _bound[key] = bound;
         }
 
@@ -598,6 +659,7 @@ public sealed class CapsuleSystem(
             hasher.Add(key);
             hasher.Add(bound.Out.Value);
             hasher.Add(bound.UsedAt);
+            hasher.Add(bound.InAt);
             bound.Beast.Hash(ref hasher);
         }
     }

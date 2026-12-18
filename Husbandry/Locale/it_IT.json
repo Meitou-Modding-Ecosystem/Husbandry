@@ -170,5 +170,6 @@
   "Atk": "Att",
   "Def": "Dif",
   "Ath": "Atl",
-  "Tieup": "Atterramento"
+  "Tieup": "Atterramento",
+  "{1} is resting in the capsule for {2} more seconds": "{1} riposa nella capsula per altri {2} secondi"
 }

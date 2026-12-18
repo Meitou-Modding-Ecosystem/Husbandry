@@ -100,7 +100,7 @@ public sealed class CapsuleTests
         using var stream = new MemoryStream();
         using (var w = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true)) Beast([("husbandry.rare", 2)]).Write(w);
 
-        stream.SetLength(stream.Length - sizeof(int));
+        stream.SetLength(stream.Length - sizeof(int) - sizeof(bool));
         stream.Position = 0;
         using var r = new BinaryReader(stream);
         var read = StoredBeast.Read(r, 6);

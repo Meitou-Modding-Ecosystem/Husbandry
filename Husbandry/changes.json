@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.11.36",
+    "lines": [
+      "A beast keeps its wounds in its capsule and heals there four times as fast as outside, so one recalled in a coma comes out still hurt.",
+      "A beast that went into its capsule rests there 20 seconds before it can come out again."
+    ]
+  },
+  {
     "version": "0.11.35",
     "lines": [
       "The settings, the capsule tooltip and every other text of the mod now read in all nine of Kenshi's languages."
