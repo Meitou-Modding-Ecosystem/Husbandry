@@ -170,5 +170,6 @@
   "Atk": "攻撃",
   "Def": "防御",
   "Ath": "運動",
-  "Tieup": "足止め"
+  "Tieup": "足止め",
+  "{1} is resting in the capsule for {2} more seconds": "{1}はあと{2}秒カプセルの中で休んでいる"
 }
