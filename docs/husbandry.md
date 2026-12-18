@@ -277,13 +277,21 @@ build cost (3 Iron Plates) and power draw (5), and is that bench when the import
   capsule left, or after 2 minutes. Throws in progress are not saved.
 - **Summon and recall**: a filled capsule stays bound to its beast. Right-click it while the beast is inside: the beast comes out 15 units
   from the character as a new member of the character's squad (`SpawnIntoPlayerSquad` at its age), with its name, sex, stored stats (every
-  stat with storage), every registered mod skill's level (any mod's), its traits and every mod's character tag (`CharacterTags`), fully healed,
+  stat with storage), every registered mod skill's level (any mod's), its traits and every mod's character tag (`CharacterTags`) and its health,
   and the capsule keeps its body's lasting id (`LastingIds`). Right-click it while the beast is out and within 300 units (30 m): the beast goes
   back in with all of that as it is now, so gains made while out are kept (nothing drops). Going in takes every tag off the old body
   (`StoredBeast.Take`), so no mod finds a body that is in a capsule; the summon puts them on the new body (`StoredBeast.Restore`). A mod that
   keeps its own data on an animal keeps it in a character tag, which travels with it. A beast that died or is gone
   for good leaves the capsule unbound, and its next click turns it into an empty capsule. A capsule acts at most once a second
   (`CapsuleSystem.SettleTicks`, 30 ticks): a click before then, or any further click while paused, says "Wait a moment" and does nothing.
+- **Health in the capsule**: a beast goes in (caught or recalled) with its health as it is (`StoredHealth`: blood, hunger, food in the
+  stomach, the knock-out and each part's flesh, treated damage, stun, wear and stump or crushed limb, by part string id; wounds are not kept),
+  and comes out with it, healed for its game time inside at four times the game's rate (`StoredHealth.HealRate`): `MedicalState.Recover` for
+  4 × the hours (a tended body: every wound treated and healing, stun gone, blood back at the resting rate, the knock-out counting down, and it
+  wakes once its vital parts and blood allow), so a beast recalled in a recovery coma comes out still down unless it has been in long enough.
+  Hunger stands still inside. A beast that went in before 0.11.36 kept no health and comes out fully healed once.
+- **Rest after going in**: a beast that went in (caught or recalled) can't come out again for 20 seconds of game time
+  (`CapsuleSystem.RedeployTicks`, 600 ticks): a click before then says "<name> is resting in the capsule for <n> more seconds".
   No room in the squad or the faction: the beast stays in. The click acts at once, in the item use's serial step.
 - **Tooltip**: a filled capsule's tooltip (`CapsuleTooltip`, engine item tooltip lines) shows what it contains (name and kind), sex and age
   (adult from 0.6), whether the beast is in or out, Str, Tough, Dex, Atk, Def and Ath, the mod skills trained to 1 or more and its traits.

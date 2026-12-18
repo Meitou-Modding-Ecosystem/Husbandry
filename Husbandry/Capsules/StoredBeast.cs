@@ -7,11 +7,16 @@ namespace Husbandry.Capsules;
 /// <summary>
 /// An animal bound to a Beast Capsule: what is needed to make it again (<see cref="CapsuleSystem"/>): its record, kind (its race's name), age, name,
 /// sex, trained stats, every mod's skill levels, its traits (<see cref="BeastTraits"/>) and every other mod's character tag on it, so all of it
-/// comes back on the new body a summon makes.
+/// comes back on the new body a summon makes, and its health (<see cref="Health"/>).
 /// </summary>
 public sealed record StoredBeast(string Record, string Kind, float Age, string Name, bool Female, IReadOnlyList<(int Stat, float Value)> Stats,
     IReadOnlyList<(string Skill, float Level)> Skills, IReadOnlyList<(string Trait, float Value)> Traits, IReadOnlyList<(string Mod, string Tag)> Tags)
 {
+    /// <summary>
+    /// Its health as it went in; null for a beast kept before capsules kept health (it comes out fully healed).
+    /// </summary>
+    public StoredHealth? Health { get; init; }
+
     /// <summary>
     /// Keeps an animal: its stored stats (every number with storage), every registered mod skill, and its character tags
     /// (<paramref name="tags"/>, <see cref="CharacterTags.Of(LastingId)"/>): the traits tag read as traits, the others kept as they are.
@@ -28,7 +33,8 @@ public sealed record StoredBeast(string Record, string Kind, float Age, string N
         var skills = stats is null ? [] : ModSkills.All.Select(k => (k.Id, k.Level(stats))).ToList();
         var traits = BeastTraits.Decode(tags.GetValueOrDefault(BeastTraits.TagMod));
         var others = tags.Where(t => t.Key != BeastTraits.TagMod).Select(t => (t.Key, t.Value)).ToList();
-        return new StoredBeast(cold.RecordId, cold.Race?.Name ?? "", cold.Age, cold.Name, female, stored, skills, traits, others);
+        var health = cold.Medical is { } medical ? StoredHealth.Of(medical) : null;
+        return new StoredBeast(cold.RecordId, cold.Race?.Name ?? "", cold.Age, cold.Name, female, stored, skills, traits, others) { Health = health };
     }
 
     /// <summary>
@@ -77,7 +83,7 @@ public sealed record StoredBeast(string Record, string Kind, float Age, string N
     #region Saving
 
     /// <summary>
-    /// Writes it (the layout of sidecar version 7).
+    /// Writes it (the layout of sidecar version 8).
     /// </summary>
     public void Write(BinaryWriter w)
     {
@@ -101,10 +107,13 @@ public sealed record StoredBeast(string Record, string Kind, float Age, string N
             w.Write(mod);
             w.Write(tag);
         }
+
+        w.Write(Health is not null);
+        Health?.Write(w);
     }
 
     /// <summary>
-    /// Reads one back; a sidecar before version 6 has no kind and no traits, one before version 7 no tags.
+    /// Reads one back; a sidecar before version 6 has no kind and no traits, one before version 7 no tags, one before version 8 no health.
     /// </summary>
     public static StoredBeast Read(BinaryReader r, int version)
     {
@@ -117,7 +126,8 @@ public sealed record StoredBeast(string Record, string Kind, float Age, string N
         var skills = ReadPairs(r);
         var traits = version >= 6 ? ReadPairs(r) : [];
         var tags = version >= 7 ? Enumerable.Range(0, r.ReadInt32()).Select(_ => (r.ReadString(), r.ReadString())).ToList() : [];
-        return new StoredBeast(record, kind, age, name, female, stats, skills, traits, tags);
+        var health = version >= 8 && r.ReadBoolean() ? StoredHealth.Read(r) : null;
+        return new StoredBeast(record, kind, age, name, female, stats, skills, traits, tags) { Health = health };
     }
 
     /// <summary>
@@ -163,6 +173,8 @@ public sealed record StoredBeast(string Record, string Kind, float Age, string N
             hasher.Add(Rng.StableHash(mod));
             hasher.Add(Rng.StableHash(tag));
         }
+
+        Health?.Hash(ref hasher);
     }
 
     #endregion

@@ -170,5 +170,6 @@
   "Atk": "攻击",
   "Def": "防御",
   "Ath": "运动",
-  "Tieup": "牵制"
+  "Tieup": "牵制",
+  "{1} is resting in the capsule for {2} more seconds": "{1}还要在胶囊里休息{2}秒"
 }
