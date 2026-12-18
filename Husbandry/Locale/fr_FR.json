@@ -170,5 +170,6 @@
   "Atk": "Att",
   "Def": "Déf",
   "Ath": "Ath",
-  "Tieup": "Immobilisation"
+  "Tieup": "Immobilisation",
+  "{1} is resting in the capsule for {2} more seconds": "{1} se repose dans la capsule encore {2} secondes"
 }

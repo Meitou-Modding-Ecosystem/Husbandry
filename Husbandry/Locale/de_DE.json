@@ -170,5 +170,6 @@
   "Atk": "Ang",
   "Def": "Vert",
   "Ath": "Ath",
-  "Tieup": "Niederwerfen"
+  "Tieup": "Niederwerfen",
+  "{1} is resting in the capsule for {2} more seconds": "{1} ruht noch {2} Sekunden in der Kapsel"
 }

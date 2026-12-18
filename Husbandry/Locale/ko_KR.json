@@ -170,5 +170,6 @@
   "Atk": "공격",
   "Def": "방어",
   "Ath": "운동",
-  "Tieup": "제압"
+  "Tieup": "제압",
+  "{1} is resting in the capsule for {2} more seconds": "{1}은(는) 캡슐 안에서 {2}초 더 쉬어야 합니다"
 }

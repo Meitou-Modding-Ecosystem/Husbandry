@@ -170,5 +170,6 @@
   "Atk": "Атк",
   "Def": "Защ",
   "Ath": "Атл",
-  "Tieup": "Сбивание с ног"
+  "Tieup": "Сбивание с ног",
+  "{1} is resting in the capsule for {2} more seconds": "{1} отдыхает в капсуле ещё {2} с"
 }
