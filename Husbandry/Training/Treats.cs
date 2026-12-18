@@ -46,7 +46,7 @@ public static class Treats
     }
 
     /// <summary>
-    /// The nearest finished storage of the player's other than the post, within <see cref="Reach"/> of it, that holds Raw Meat; null when none.
+    /// The nearest finished storage of the post's own faction other than the post, within <see cref="Reach"/> of it, that holds Raw Meat; null when none.
     /// </summary>
     public static Machine? Source(World world, BuildSite post, string meat)
     {
@@ -54,7 +54,7 @@ public static class Treats
 
         return world.Machines.All
             .Where(m => m.Site != post.Id && m.Storage is { } store && Meat(store, meat) is not null)
-            .Where(m => Away(m.Position, post) <= Reach && Players(world, m))
+            .Where(m => Away(m.Position, post) <= Reach && Played.Owns(world, world.Buildings.Find(m.Site), post.Owner))
             .MinBy(m => Away(m.Position, post));
     }
 
@@ -116,11 +116,6 @@ public static class Treats
     /// The first Raw Meat in an inventory (and its backpack); null when none.
     /// </summary>
     static ItemInstance? Meat(Inventory inventory, string meat) => inventory.Searched(false).FirstOrDefault(i => i.Record == meat);
-
-    /// <summary>
-    /// Whether a machine stands on a finished building of the player's.
-    /// </summary>
-    static bool Players(World world, Machine m) => world.Buildings.Find(m.Site) is { Complete: true } site && site.Owner == world.Player.Faction;
 
     /// <summary>
     /// The distance on the ground between a point and the post.

@@ -188,6 +188,16 @@ public sealed class CapsuleSystem(
     public BeastView? View(string tag) => Key(tag) is { } key ? _views.GetValueOrDefault(key) : null;
 
     /// <summary>
+    /// Every bound beast's view by capsule key, as last published (for the view that crosses to other machines).
+    /// </summary>
+    public IReadOnlyDictionary<int, BeastView> Views => _views;
+
+    /// <summary>
+    /// A capsule's beast by its tag in <paramref name="views"/>, or null.
+    /// </summary>
+    public static BeastView? View(IReadOnlyDictionary<int, BeastView> views, string tag) => Key(tag) is { } key ? views.GetValueOrDefault(key) : null;
+
+    /// <summary>
     /// What a click on a filled capsule does now: nothing within <see cref="SettleTicks"/> of its last use, else a summon while the beast is inside
     /// (once it has rested <see cref="RedeployTicks"/>), a recall while it is out, and an empty capsule when no beast is bound to it.
     /// </summary>
@@ -365,9 +375,13 @@ public sealed class CapsuleSystem(
     }
 
     /// <summary>
-    /// The nearest animal within reach that may be caught (<see cref="Catchable"/>).
+    /// The nearest animal within reach that the user may catch (<see cref="CatchableBy"/>).
     /// </summary>
-    int? Target(World world, int user) => Nearest(world, user, Catchable);
+    int? Target(World world, int user)
+    {
+        int faction = world.Characters.Cold(user)!.Faction;
+        return Nearest(world, user, c => CatchableBy(c, faction));
+    }
 
     /// <summary>
     /// The nearest living character other than the user within <see cref="CatchReach"/> that <paramref name="fits"/>.
@@ -398,6 +412,12 @@ public sealed class CapsuleSystem(
     /// it back).
     /// </summary>
     public bool Catchable(CharacterCold c) => !Packed(c) && MayHold(c);
+
+    /// <summary>
+    /// <see cref="Catchable"/> by a character of <paramref name="faction"/>: a played faction's own animal only by its own faction (docs/husbandry.md
+    /// "Multiplayer"), so one clan can't take another's.
+    /// </summary>
+    public bool CatchableBy(CharacterCold c, int faction) => Catchable(c) && (!c.IsPlayer || c.Faction == faction);
 
     /// <summary>
     /// <see cref="Catchable"/> but for the backpack.

@@ -4,7 +4,7 @@ using Meitou.Modding;
 namespace Husbandry.Capsules;
 
 /// <summary>
-/// Draws thrown capsules in flight (docs/husbandry.md "Beast Capsules"), display only: once a tick of each flight (<see cref="CapsuleThrows.Flights"/>)
+/// Draws thrown capsules in flight (docs/husbandry.md "Beast Capsules"), display only: once a tick of each flight (<see cref="Network.HusbandryView.Flights"/>, the snapshot's view)
 /// a small, short puff of the mist's particles, tinted the capsule's red, at the capsule's place on its arc from the hand to the beast, so the
 /// throw leaves a red streak. The engine has no way for a mod to draw a flying item, so the streak stands in for it. Host's thread.
 /// </summary>
@@ -33,9 +33,8 @@ public sealed class CapsuleFlights(Action<EffectAnchor> puff)
     /// <summary>
     /// Once a frame: a puff for each flight in the air at the frame's tick, not yet drawn at it.
     /// </summary>
-    public void Draw(ModFrame frame, CapsuleThrows? throws)
+    public void Draw(ModFrame frame, IReadOnlyList<CapsuleThrows.Flight> flights)
     {
-        var flights = throws?.Flights ?? [];
         long tick = frame.Tick;
         foreach (var flight in flights)
         {

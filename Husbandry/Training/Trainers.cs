@@ -272,14 +272,14 @@ public sealed class Trainers(AnimalRegistry registry, Func<string> meat) : IJobS
     #region Reading
 
     /// <summary>
-    /// The finished player Training Post of the character's job <paramref name="k"/> when that job is this one; else null.
+    /// The finished Training Post of the character's own faction (a played one) of its job <paramref name="k"/> when that job is this one; else null.
     /// </summary>
     static BuildSite? PostOf(World world, int slot, int k)
     {
-        if (world.Characters.Cold(slot)?.Jobs is not { } jobs || (uint)k >= (uint)jobs.Count) return null;
+        if (world.Characters.Cold(slot) is not { Jobs: var jobs } cold || (uint)k >= (uint)jobs.Count) return null;
         if (jobs[k] is not { Type: Type, Site: { } id }) return null;
 
-        return world.Buildings.Find(id) is { Complete: true } post && post.Owner == world.Player.Faction ? post : null;
+        return Played.Site(world, id, cold.Faction);
     }
 
     /// <summary>
