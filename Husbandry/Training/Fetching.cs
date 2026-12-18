@@ -162,18 +162,18 @@ public sealed class Fetching(PopulationSystem? population)
     {
         var skip = _walks.TryGetValue(Serial(w), out var walk) && world.GameHours < walk.SkipUntil ? walk.Target : null;
         return world.Machines.All
-            .Where(m => m.Site != skip && Holds(world, m, store))
+            .Where(m => m.Site != skip && Holds(world, m, store, w.Cold.Faction))
             .MinBy(m => AnimalWork.Away(world, w.Slot, m.Position));
     }
 
     /// <summary>
-    /// Whether a machine is a finished one of the player's near the storage with output the storage takes.
+    /// Whether a machine is a finished one of <paramref name="faction"/> (the animal's) near the storage with output the storage takes.
     /// </summary>
-    bool Holds(World world, Machine m, Machine store)
+    bool Holds(World world, Machine m, Machine store, int faction)
     {
         if (m.Data.IsStorage || m.Output is not { Count: > 0 } output) return false;
         if (System.Numerics.Vector3.Distance(m.Position, store.Position) > Range) return false;
-        if (world.Buildings.Find(m.Site) is not { Complete: true } site || site.Owner != world.Player.Faction) return false;
+        if (!Played.Owns(world, world.Buildings.Find(m.Site), faction)) return false;
 
         return TypeOf(output.Recipe.Item) is { } type && store.Data.Accepts(output.Recipe.Item, type);
     }
