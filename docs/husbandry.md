@@ -72,6 +72,9 @@ kept in a pen behind the bar, and every animal pack.
   mind until he arrives; with no package he stands idle after) whenever he stands idle away from it; more than 150 units from it and out of a fight he is put straight back
   there (a failed walk can leave him across town). A killed
   Beastmaster is not replaced.
+- **Taking him for a walk**: another mod may walk him away from the bar (Kenshi Races' Marlo does). While his platoon's `ModTags` holds
+  `husbandry.away` under that mod's id, Husbandry neither walks nor puts him back; the mod walks him and takes the tag off when he is back. After
+  3 game hours away Husbandry takes the tag off itself and he goes back. Not saved by Husbandry (the tag is saved with the platoon).
 - **Talk**: his conversation (DIALOGUE `5-Husbandry.mod`) is a hiver's talk of breaking wild beasts for the Hive; **Show me your beasts.**
   runs DA 48 CHOOSE_ANIMALS_BUYING, the game's animal buying window, which lists the animals of his faction and town within 3000 units
   (his stock) and his squad's within 2304 (engine docs/game/animals.md "Buying animals"). Prices are the game's: 14000 x (age + 0.1). **Show me your packs.** runs DA 1 TRADE, his shop.

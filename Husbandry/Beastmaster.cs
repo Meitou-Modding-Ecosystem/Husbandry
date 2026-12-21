@@ -398,6 +398,22 @@ public sealed class Beastmaster(PopulationSystem? population, Sexes sexes, Actio
     PackStock? _packs;
 
     /// <summary>
+    /// The tag another mod puts on his platoon (<see cref="Platoon.ModTags"/>, under its own id) while it takes him away from the bar, on a walk
+    /// (docs/husbandry.md "Taking him for a walk"): he is not walked or put back meanwhile, for <see cref="AwayHours"/> at most.
+    /// </summary>
+    public const string AwayTag = "husbandry.away";
+
+    /// <summary>
+    /// Game hours he may be away before the tags are taken off and he goes back to the bar.
+    /// </summary>
+    public const double AwayHours = 3;
+
+    /// <summary>
+    /// When he was first seen away, in game hours; null while he is not.
+    /// </summary>
+    double? _awaySince;
+
+    /// <summary>
     /// One check: places him while his place is loaded and he is not in the world yet, holds his loaded squad, keeps him at the bar and his stock in the
     /// pen.
     /// </summary>
@@ -412,7 +428,7 @@ public sealed class Beastmaster(PopulationSystem? population, Sexes sexes, Actio
         PopulationSystem.HoldPlatoon(world, platoon.Id, true);
         if (platoon.SquadId < 0 || world.Squads.Find(platoon.SquadId) is not { } squad || Trader(world, squad) is not { } trader) return;
 
-        KeepAtBar(world, trader, place);
+        if (!Away(platoon.ModTags, world.GameHours, ref _awaySince)) KeepAtBar(world, trader, place);
         KeepStock(world, place, trader, purpose);
         (_packs ??= new PackStock(population.Data, log)).Top(squad);
     }
@@ -455,6 +471,27 @@ public sealed class Beastmaster(PopulationSystem? population, Sexes sexes, Actio
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Whether another mod has him away from the bar (<see cref="AwayTag"/> in <paramref name="tags"/>), keeping when that began in
+    /// <paramref name="since"/>; past <see cref="AwayHours"/> it takes the tags off and he is back.
+    /// </summary>
+    internal static bool Away(IDictionary<string, string> tags, double now, ref double? since)
+    {
+        var holders = tags.Where(t => t.Value == AwayTag).Select(t => t.Key).ToList();
+        if (holders.Count == 0)
+        {
+            since = null;
+            return false;
+        }
+
+        since ??= now;
+        if (now - since < AwayHours) return true;
+
+        foreach (string mod in holders) tags.Remove(mod);
+        since = null;
+        return false;
     }
 
     /// <summary>
