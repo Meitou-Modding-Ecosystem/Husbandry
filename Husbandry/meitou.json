@@ -1,6 +1,6 @@
 {
   "id": "husbandry",
-  "version": "0.11.37",
+  "version": "0.11.38",
   "apiVersion": 9,
   "gameVersion": ">=0.28.0",
   "dependencies": [
