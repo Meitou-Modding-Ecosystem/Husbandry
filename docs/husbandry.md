@@ -366,7 +366,9 @@ Breeding, Days between tries (1 to 30), the three chances, and Beastmaster of Mo
 The sidecar holds each animal's breeding cooldown (portrait serial, game hour it ends; before 0.11.20 only paired females' next tries), the Beastmaster's six stock places (portrait serial, refill hour) and each
 settlement Beastmaster (settlement number, name, its six places) and the beasts bound to Beast Capsules (next key; key, record, kind, age, name, sex,
 stored stats, mod skill levels, traits, every other mod's character tag, its health, the lasting id of its body while out, and the ticks before
-the save it went in and its capsule was last used, since a loaded world counts its ticks from 0 again), version 9 (a version 8 capsule's beast
+the save it went in and its capsule was last used, since a loaded world counts its ticks from 0 again), each Bone Pile hunter's leg (portrait
+serial, resting, out or back, game hour it ends) and the game hour of the last training and work check, version 10 (version 9 and older have no
+hunts, so their hunters start with a rest; a version 8 capsule's beast
 is taken to have gone in as the save loaded; version 7 capsules have no health or times, version 6 no tags; version 4 and 5 capsules have no
 kind, traits or tags and are all inside). Versions 1 to 4 also held the hitches (portrait serial, post id) and the set sexes (from version
 2); loading one hands them to Animal Behaviors, which saves them from then on. A version 3 sidecar loads with no capsule animals, a version 2
