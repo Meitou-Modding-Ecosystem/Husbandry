@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.11.39",
+    "lines": [
+      "In a shared game an animal bought from the Beastmaster follows a person of the clan that bought it, not whoever stands nearest."
+    ]
+  },
+  {
     "version": "0.11.38",
     "lines": [
       "Other mods can take the Beastmaster of Mourn for a walk around town. He comes back to the bar afterwards."
