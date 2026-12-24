@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.11.40",
+    "lines": [
+      "A Beast Capsule whose beast died empties at the next click, even while the body still lies there, instead of saying it is too far away."
+    ]
+  },
+  {
     "version": "0.11.39",
     "lines": [
       "In a shared game an animal bought from the Beastmaster follows a person of the clan that bought it, not whoever stands nearest."
