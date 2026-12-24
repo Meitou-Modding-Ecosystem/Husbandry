@@ -639,9 +639,10 @@ public sealed class CapsuleSystem(
     public void Publish() => _views = _bound.ToFrozenDictionary(b => b.Key, b => new BeastView(b.Value.Beast, !b.Value.Out.IsNone));
 
     /// <summary>
-    /// Writes the beasts (sidecar version 8).
+    /// Writes the beasts (sidecar version 9). <paramref name="now"/>: the world's tick. The times a beast went in and its capsule was last used are
+    /// written as ticks before it, since a loaded world counts its ticks from 0 again.
     /// </summary>
-    public void Write(BinaryWriter w)
+    public void Write(BinaryWriter w, long now)
     {
         w.Write(_nextKey);
         w.Write(_bound.Count);
@@ -650,12 +651,15 @@ public sealed class CapsuleSystem(
             w.Write(key);
             bound.Beast.Write(w);
             w.Write(bound.Out.Value);
-            w.Write(bound.InAt);
+            w.Write(Ago(bound.InAt, now));
+            w.Write(Ago(bound.UsedAt, now));
         }
     }
 
     /// <summary>
-    /// Reads them back; before version 6 every beast was inside its capsule, and before version 8 none had a time it went in.
+    /// Reads them back into a world at tick 0 (a load); before version 6 every beast was inside its capsule, and before version 8 none had a time
+    /// it went in. A version 8 sidecar kept that time as the tick of the world it was saved from, which a loaded world does not count from: such
+    /// a beast is taken to have gone in as the save loaded.
     /// </summary>
     public void Read(BinaryReader r, int version)
     {
@@ -667,12 +671,29 @@ public sealed class CapsuleSystem(
             int key = r.ReadInt32();
             var bound = new BoundBeast(StoredBeast.Read(r, version));
             if (version >= 6) bound.Out = new LastingId(r.ReadUInt64());
-            if (version >= 8) bound.InAt = r.ReadInt64();
+            if (version == 8) bound.InAt = r.ReadInt64() == long.MinValue ? long.MinValue : 0;
+            if (version >= 9) bound.InAt = Since(r.ReadInt64());
+            if (version >= 9) bound.UsedAt = Since(r.ReadInt64());
             _bound[key] = bound;
         }
 
         Publish();
     }
+
+    /// <summary>
+    /// A tick as the ticks before <paramref name="now"/>; long.MinValue (never) stays.
+    /// </summary>
+    static long Ago(long tick, long now) => tick == long.MinValue ? long.MinValue : now - tick;
+
+    /// <summary>
+    /// The tick of a loaded world (it starts at 0) that lies <paramref name="ago"/> ticks back; long.MinValue (never) stays.
+    /// </summary>
+    static long Since(long ago) => ago == long.MinValue ? long.MinValue : -ago;
+
+    /// <summary>
+    /// The beast bound to a capsule key, or null.
+    /// </summary>
+    internal BoundBeast? Bound(int key) => _bound.GetValueOrDefault(key);
 
     /// <summary>
     /// Adds them to the state hash.

@@ -147,6 +147,11 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     public const int TraderEveryTicks = 30;
 
     /// <summary>
+    /// The tick of the last slow world, which a save is written at (the capsules' times are saved as ticks before it).
+    /// </summary>
+    long _tick;
+
+    /// <summary>
     /// Set by <see cref="BreedNowCommand"/> until the next breeding pass.
     /// </summary>
     bool _breedNow;
@@ -253,6 +258,7 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
 
     public void SlowWorld(World world)
     {
+        _tick = world.Tick;
         var settings = _settings.Copy();
         _tieUp.Apply(world);
         _trainers.Step(world);
@@ -336,8 +342,9 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     /// <summary>
     /// The sidecar layout's version. Version 5 moved the hitches and the set sexes to Animal Behaviors' sidecar; an older save's are handed to it.
     /// Version 6 binds each capsule to its beast (its kind, traits and whether it is out); version 8 keeps its health and when it went in.
+    /// Version 9 keeps that time, and when its capsule was last used, as ticks before the save (a loaded world counts its ticks from 0 again).
     /// </summary>
-    public const int SaveVersion = 8;
+    public const int SaveVersion = 9;
 
     public void Write(Stream stream)
     {
@@ -352,7 +359,7 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
 
         _beastmaster.Write(w);
         _outposts.Write(w);
-        _capsules.Write(w);
+        _capsules.Write(w, _tick);
     }
 
     public void Read(Stream stream)

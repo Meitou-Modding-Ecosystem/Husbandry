@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.11.41",
+    "lines": [
+      "After loading a save, a beast in a Beast Capsule rests only the 20 seconds it had left, not for hours, and heals for its time inside."
+    ]
+  },
+  {
     "version": "0.11.40",
     "lines": [
       "A Beast Capsule whose beast died empties at the next click, even while the body still lies there, instead of saying it is too far away."
