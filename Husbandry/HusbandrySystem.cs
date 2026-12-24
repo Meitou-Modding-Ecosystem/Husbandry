@@ -343,8 +343,9 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     /// The sidecar layout's version. Version 5 moved the hitches and the set sexes to Animal Behaviors' sidecar; an older save's are handed to it.
     /// Version 6 binds each capsule to its beast (its kind, traits and whether it is out); version 8 keeps its health and when it went in.
     /// Version 9 keeps that time, and when its capsule was last used, as ticks before the save (a loaded world counts its ticks from 0 again).
+    /// Version 10 keeps the hunters' legs and the game hour of the last training and work check.
     /// </summary>
-    public const int SaveVersion = 9;
+    public const int SaveVersion = 10;
 
     public void Write(Stream stream)
     {
@@ -360,6 +361,8 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         _beastmaster.Write(w);
         _outposts.Write(w);
         _capsules.Write(w, _tick);
+        _hunting.Write(w);
+        w.Write(_workedAt);
     }
 
     public void Read(Stream stream)
@@ -379,6 +382,10 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
         _beastmaster.Read(r);
         if (version >= 3) _outposts.Read(r);
         if (version >= 4) _capsules.Read(r, version);
+        if (version < 10) return;
+
+        _hunting.Read(r);
+        _workedAt = r.ReadDouble();
     }
 
     /// <summary>
