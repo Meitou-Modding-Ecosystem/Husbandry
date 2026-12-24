@@ -39,7 +39,7 @@ public sealed class CapsuleDeadBeastTests
     }
 
     /// <summary>
-    /// Binds capsule 1 to a beast that is out with lasting id <paramref name="out"/>, as a save holds it.
+    /// Binds capsule 1 to a beast that is out with lasting id <paramref name="out"/>, as a version 8 save holds it.
     /// </summary>
     static void Bind(CapsuleSystem capsules, LastingId @out)
     {
@@ -56,7 +56,7 @@ public sealed class CapsuleDeadBeastTests
 
         stream.Position = 0;
         using var r = new BinaryReader(stream);
-        capsules.Read(r, HusbandrySystem.SaveVersion);
+        capsules.Read(r, 8);
     }
 
     /// <summary>
