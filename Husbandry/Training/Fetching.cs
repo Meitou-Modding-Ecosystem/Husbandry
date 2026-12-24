@@ -85,6 +85,27 @@ public sealed class Fetching(PopulationSystem? population)
 
             Step(world, w, store, hourMark);
         }
+
+        Forget(world);
+    }
+
+    /// <summary>
+    /// Drops the walks of animals that no longer hold the job (it was taken off them, or they died, were sold or left), so the table keeps only
+    /// the fetchers'.
+    /// </summary>
+    void Forget(World world)
+    {
+        if (_walks.Count == 0) return;
+
+        var fetchers = new HashSet<uint>();
+        var table = world.Characters;
+        for (int s = 0; s < table.HighWater; s++)
+        {
+            if (table.Next[s].Alive && table.Cold(s) is { IsPlayer: true, DiedTick: < 0 } cold && cold.Jobs.Any(j => j.Type == Type))
+                fetchers.Add(cold.PortraitSerial ?? (uint)s);
+        }
+
+        foreach (uint gone in _walks.Keys.Where(k => !fetchers.Contains(k)).ToList()) _walks.Remove(gone);
     }
 
     /// <summary>
