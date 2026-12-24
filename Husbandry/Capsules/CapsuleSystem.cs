@@ -530,10 +530,17 @@ public sealed class CapsuleSystem(
     {
         var table = world.Characters;
         var id = world.LastingIds.Find(bound.Out);
-        if (!table.TryResolveNext(id, out int slot) || table.Cold(slot) is not { Medical.Dead: false } cold)
+        if (!table.TryResolveNext(id, out int slot) || table.Cold(slot) is not { } cold)
         {
             if (!world.LastingIds.KeptIds().Contains(bound.Out)) Lost(world, user, key, bound);
             else AnimalWork.Say(world, user, ModText.Format("{1} is too far away to call back", bound.Beast.Name));
+            return;
+        }
+
+        // A corpse still lying in the world is kept, so it is told apart here, not by the kept ids.
+        if (cold.Medical is { Dead: true })
+        {
+            Lost(world, user, key, bound);
             return;
         }
 

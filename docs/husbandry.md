@@ -284,8 +284,8 @@ build cost (3 Iron Plates) and power draw (5), and is that bench when the import
   and the capsule keeps its body's lasting id (`LastingIds`). Right-click it while the beast is out and within 300 units (30 m): the beast goes
   back in with all of that as it is now, so gains made while out are kept (nothing drops). Going in takes every tag off the old body
   (`StoredBeast.Take`), so no mod finds a body that is in a capsule; the summon puts them on the new body (`StoredBeast.Restore`). A mod that
-  keeps its own data on an animal keeps it in a character tag, which travels with it. A beast that died or is gone
-  for good leaves the capsule unbound, and its next click turns it into an empty capsule. A capsule acts at most once a second
+  keeps its own data on an animal keeps it in a character tag, which travels with it. A beast that died (its body still
+  lying there too) or is gone for good leaves the capsule unbound, and its next click turns it into an empty capsule. A capsule acts at most once a second
   (`CapsuleSystem.SettleTicks`, 30 ticks): a click before then, or any further click while paused, says "Wait a moment" and does nothing.
 - **Health in the capsule**: a beast goes in (caught or recalled) with its health as it is (`StoredHealth`: blood, hunger, food in the
   stomach, the knock-out and each part's flesh, treated damage, stun, wear and stump or crushed limb, by part string id; wounds are not kept),
