@@ -133,6 +133,26 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
 
         Views = views;
         ShowProgress(world, progress);
+        Forget(world);
+    }
+
+    /// <summary>
+    /// Drops the hunts of animals that no longer hold the job (it was taken off them, or they died, were sold or left), so the table keeps only
+    /// the hunters'. One taking the job again starts with a rest.
+    /// </summary>
+    void Forget(World world)
+    {
+        if (_hunts.Count == 0) return;
+
+        var hunters = new HashSet<uint>();
+        var table = world.Characters;
+        for (int s = 0; s < table.HighWater; s++)
+        {
+            if (table.Next[s].Alive && table.Cold(s) is { IsPlayer: true, DiedTick: < 0 } cold && cold.Jobs.Any(j => j.Type == Type))
+                hunters.Add(cold.PortraitSerial ?? (uint)s);
+        }
+
+        foreach (uint gone in _hunts.Keys.Where(k => !hunters.Contains(k)).ToList()) _hunts.Remove(gone);
     }
 
     /// <summary>
@@ -277,6 +297,36 @@ public sealed class Hunting(PopulationSystem? population, Action<string> log)
             .FirstOrDefault() ?? "";
         if (_meat.Length == 0) log($"husbandry: the game has no '{MeatName}' item, so hunting animals bring nothing back");
         return _meat;
+    }
+
+    /// <summary>
+    /// Writes the hunts (sidecar version 10): each hunter's leg and the game hour it ends.
+    /// </summary>
+    public void Write(BinaryWriter w)
+    {
+        w.Write(_hunts.Count);
+        foreach (var (serial, hunt) in _hunts)
+        {
+            w.Write(serial);
+            w.Write((int)hunt.Leg);
+            w.Write(hunt.Until);
+        }
+    }
+
+    /// <summary>
+    /// Reads them back.
+    /// </summary>
+    public void Read(BinaryReader r)
+    {
+        _hunts.Clear();
+        int count = r.ReadInt32();
+        for (int k = 0; k < count; k++)
+        {
+            uint serial = r.ReadUInt32();
+            var leg = (Leg)r.ReadInt32();
+            double until = r.ReadDouble();
+            if (Enum.IsDefined(leg)) _hunts[serial] = (leg, until);
+        }
     }
 
     /// <summary>

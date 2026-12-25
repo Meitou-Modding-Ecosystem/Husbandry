@@ -52,6 +52,50 @@ public sealed class FetchingTests
     }
 
     /// <summary>
+    /// A fetcher on its way to a machine that dies, or has the job taken off, leaves the walks table. Catches a table, in the state hash, that grows
+    /// with every fetcher that ever died or left the job on a walk.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_fetcher_that_leaves_the_job_or_dies_leaves_the_walks(bool dies)
+    {
+        using var world = Empty();
+        var store = AddMachine(world, "store", new Vector3(1000, 0, 1000), new MachineData
+        {
+            Id = "store", Name = "Store", HasInventory = true, Function = MachineData.GeneralStorageFunction,
+        });
+        var source = AddMachine(world, "farm", new Vector3(1400, 0, 1000), new MachineData { Id = "farm", Name = "Farm" });
+        source.Output!.Count = 5;
+        int slot = Fetcher(world, store.Site, store.Position);
+        var fetching = new Fetching(new PopulationSystem(PopulationData.Create(Database(), [])));
+        fetching.Run(world, false);
+        Assert.NotEqual(Hash(Fresh()), Hash(fetching));
+
+        var cold = world.Characters.Cold(slot)!;
+        if (dies) cold.DiedTick = world.Tick;
+        else cold.Jobs.Clear();
+        fetching.Run(world, false);
+
+        Assert.Equal(Hash(Fresh()), Hash(fetching));
+    }
+
+    /// <summary>
+    /// A fetching job with no walks.
+    /// </summary>
+    static Fetching Fresh() => new(new PopulationSystem(PopulationData.Create(Database(), [])));
+
+    /// <summary>
+    /// The walks' state hash.
+    /// </summary>
+    static ulong Hash(Fetching fetching)
+    {
+        var hasher = new StateHasher();
+        fetching.Hash(ref hasher);
+        return hasher.Value;
+    }
+
+    /// <summary>
     /// A game database with the crop item.
     /// </summary>
     static GameDatabase Database()
