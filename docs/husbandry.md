@@ -90,8 +90,8 @@ kept in a pen behind the bar, and every animal pack.
   inside strolls now and then; one standing more than 15 units over the bar's floor (on its roof or upper floor) is put back on its ring spot.
 - **Buying**: the window makes the bought animals the player's (the game's recruit). At the next check (once a game second) the mod sees the
   animal has become the player's, puts it on the ground 40 units outside the bar's lowest door (along the door's normal, away from the bar; 25
-  when that is not open ground; no path from the pen to the buyer is sure) and orders it to follow the player character nearest the
-  Beastmaster (the buyer, who stands talking to him). A player's animal bought from him (its sex is in his table) standing 15 to 150 units over
+  when that is not open ground; no path from the pen to the buyer is sure) and orders it to follow the player character of its own faction nearest
+  the Beastmaster (the buyer, who stands talking to him; in a shared game never another clan's person). A player's animal bought from him (its sex is in his table) standing 15 to 150 units over
   the bar's floor within 300 units of the door, out of a fight, is put there too: stock sold from the roof by v0.2.1 could not walk down.
   Its place fills again 24 game hours later. A place whose animal is gone without being sold (it
   died, or the squad left the world and came back without it) fills at once. The window's "Gender:" line shows the mod's sex (a Harmony
@@ -284,8 +284,8 @@ build cost (3 Iron Plates) and power draw (5), and is that bench when the import
   and the capsule keeps its body's lasting id (`LastingIds`). Right-click it while the beast is out and within 300 units (30 m): the beast goes
   back in with all of that as it is now, so gains made while out are kept (nothing drops). Going in takes every tag off the old body
   (`StoredBeast.Take`), so no mod finds a body that is in a capsule; the summon puts them on the new body (`StoredBeast.Restore`). A mod that
-  keeps its own data on an animal keeps it in a character tag, which travels with it. A beast that died or is gone
-  for good leaves the capsule unbound, and its next click turns it into an empty capsule. A capsule acts at most once a second
+  keeps its own data on an animal keeps it in a character tag, which travels with it. A beast that died (its body still
+  lying there too) or is gone for good leaves the capsule unbound, and its next click turns it into an empty capsule. A capsule acts at most once a second
   (`CapsuleSystem.SettleTicks`, 30 ticks): a click before then, or any further click while paused, says "Wait a moment" and does nothing.
 - **Health in the capsule**: a beast goes in (caught or recalled) with its health as it is (`StoredHealth`: blood, hunger, food in the
   stomach, the knock-out and each part's flesh, treated damage, stun, wear and stump or crushed limb, by part string id; wounds are not kept),
@@ -365,8 +365,12 @@ Breeding, Days between tries (1 to 30), the three chances, and Beastmaster of Mo
 
 The sidecar holds each animal's breeding cooldown (portrait serial, game hour it ends; before 0.11.20 only paired females' next tries), the Beastmaster's six stock places (portrait serial, refill hour) and each
 settlement Beastmaster (settlement number, name, its six places) and the beasts bound to Beast Capsules (next key; key, record, kind, age, name, sex,
-stored stats, mod skill levels, traits, every other mod's character tag, the lasting id of its body while out), version 7 (version 6 capsules
-have no tags; version 4 and 5 capsules have no kind, traits or tags and are all inside). Versions 1 to 4 also held the hitches (portrait serial, post id) and the set sexes (from version
+stored stats, mod skill levels, traits, every other mod's character tag, its health, the lasting id of its body while out, and the ticks before
+the save it went in and its capsule was last used, since a loaded world counts its ticks from 0 again), each Bone Pile hunter's leg (portrait
+serial, resting, out or back, game hour it ends) and the game hour of the last training and work check, version 10 (version 9 and older have no
+hunts, so their hunters start with a rest; a version 8 capsule's beast
+is taken to have gone in as the save loaded; version 7 capsules have no health or times, version 6 no tags; version 4 and 5 capsules have no
+kind, traits or tags and are all inside). Versions 1 to 4 also held the hitches (portrait serial, post id) and the set sexes (from version
 2); loading one hands them to Animal Behaviors, which saves them from then on. A version 3 sidecar loads with no capsule animals, a version 2
 with no settlement Beastmasters either, a version 1 with none of the last four. All of it is in the world's state hash. A stock platoon is
 found again by its tag (`husbandry.stock.N` in Mourn, `husbandry.stock.outpost.T.N` at settlement T); a place whose animal is not found after

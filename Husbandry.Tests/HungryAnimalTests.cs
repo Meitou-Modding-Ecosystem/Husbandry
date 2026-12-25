@@ -167,12 +167,12 @@ public sealed class HungryAnimalTests
     /// <summary>
     /// The hunting job on an empty game (no meat record, so a hunt brings nothing back).
     /// </summary>
-    static Hunting Hunting() => new(new PopulationSystem(PopulationData.Create(new Meitou.Data.GameDatabase(), [])), _ => { });
+    internal static Hunting Hunting() => new(new PopulationSystem(PopulationData.Create(new Meitou.Data.GameDatabase(), [])), _ => { });
 
     /// <summary>
     /// A world of dry open ground with nothing on it but movement, the player's faction 0.
     /// </summary>
-    static World Empty()
+    internal static World Empty()
     {
         var ground = new OpenGroundWalkability((_, _) => WorldWater.Height + 100);
         var world = new World(new WorldSettings { Seed = 5, Threads = 1, PublishSnapshots = false }, ground, [new MovementSystem(new PathService(ground, true))]);
@@ -183,7 +183,7 @@ public sealed class HungryAnimalTests
     /// <summary>
     /// A finished Bone Pile of the player's at (1000, 0, 1000).
     /// </summary>
-    static BuildSite Pile(World world)
+    internal static BuildSite Pile(World world)
     {
         var site = new BuildSite
         {
@@ -197,7 +197,7 @@ public sealed class HungryAnimalTests
     /// <summary>
     /// A player's animal with Hunt 10, holding the pile's Hunt job, standing idle at <paramref name="at"/>.
     /// </summary>
-    static int Hunter(World world, BuildSite pile, Vector3 at)
+    internal static int Hunter(World world, BuildSite pile, Vector3 at)
     {
         var cold = new CharacterCold
         {

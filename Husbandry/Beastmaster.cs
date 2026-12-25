@@ -176,7 +176,7 @@ public sealed class Beastmaster(PopulationSystem? population, Sexes sexes, Actio
         PutAt(world, at, place.Front);
         slot.Serial = 0;
         slot.RefillAt = world.GameHours + RestockHours;
-        if (Buyer(world, trader) is not { } buyer) return;
+        if (Buyer(world, trader, table.Cold(at)!.Faction) is not { } buyer) return;
 
         world.Commands.Enqueue(new FollowOrder([table.IdOf(at)], table.IdOf(buyer)) { Tick = world.Tick + 1 });
         log($"husbandry: {table.Cold(at)!.Name} was bought and follows {table.Cold(buyer)!.Name}");
@@ -210,9 +210,9 @@ public sealed class Beastmaster(PopulationSystem? population, Sexes sexes, Actio
     }
 
     /// <summary>
-    /// The living player character, not an animal, nearest the Beastmaster; null when none.
+    /// The living player character of <paramref name="faction"/> (the bought animal's), not an animal, nearest the Beastmaster; null when none.
     /// </summary>
-    static int? Buyer(World world, int trader)
+    internal static int? Buyer(World world, int trader, int faction)
     {
         var table = world.Characters;
         var from = table.Next[trader].Position;
@@ -221,6 +221,7 @@ public sealed class Beastmaster(PopulationSystem? population, Sexes sexes, Actio
         for (int s = 0; s < table.HighWater; s++)
         {
             if (!table.Next[s].Alive || table.Cold(s) is not { IsPlayer: true, Medical.Dead: false } c || SquadRegistry.IsAnimal(c)) continue;
+            if (c.Faction != faction) continue;
 
             float d = Vector3.Distance(table.Next[s].Position, from);
             if (d >= bestDistance) continue;
