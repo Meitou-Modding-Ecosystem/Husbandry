@@ -1,4 +1,5 @@
 using Husbandry.Network;
+using Meitou.Data.Ui;
 using Meitou.Game.Ui;
 
 namespace Husbandry.Tests;
