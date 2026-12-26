@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.11.43",
+    "lines": [
+      "The Hitching Post's animal list takes your clicks over the buttons of the HUD under it, and is drawn over the game's own windows."
+    ]
+  },
+  {
     "version": "0.11.42",
     "lines": [
       "Hunting animals carry on with their hunt or rest after loading a save instead of starting their whole rest again."

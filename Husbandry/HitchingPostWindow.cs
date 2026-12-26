@@ -90,7 +90,7 @@ public sealed class HitchingPostWindow(Func<Network.HusbandryView> view) : IUiEx
     /// <summary>
     /// Opens the window on a post, or closes it when it shows that post.
     /// </summary>
-    void Toggle(string site, int capacity)
+    internal void Toggle(string site, int capacity)
     {
         _site = _site == site ? null : site;
         _capacity = capacity;
@@ -216,7 +216,7 @@ public sealed class HitchingPostWindow(Func<Network.HusbandryView> view) : IUiEx
     UiNode Panel(List<UiNode> nodes, float height)
     {
         var placement = new UiPlacement(Width, height, Left: new UiLength(-Width / 2, 0.5f), Top: Top);
-        var window = new UiNode(_keys.Window) { Placement = placement, Style = _keys.WindowStyle };
+        var window = new UiNode(_keys.Window) { Placement = placement, Style = _keys.WindowStyle, Layer = UiOverlayLayer.Popup };
         window.Children.AddRange(nodes);
         return window;
     }
