@@ -65,7 +65,7 @@ Training, Fetch, Guard and Hunt count as work round the base. With an animal's j
 [/list]
 
 [h2]Settings[/h2]
-Breeding on or off, days between tries, the three breeding chances and the Beastmaster of Mourn, under the mod's row on the Settings screen. Pen radius and grazing are Animal Behaviors' settings.
+Breeding on or off, days between tries, the three breeding chances and the Beastmaster of Mourn, under the mod's row on the Settings screen. Capsule crafting off makes Beast Capsules rare (the Capsule Bench can't be built), and Beast capture off turns catching off altogether; beasts already in a capsule can still be let out. On a server the host and admins set these two for everyone. Pen radius and grazing are Animal Behaviors' settings.
 
 [h2]Requirements[/h2]
 [list]

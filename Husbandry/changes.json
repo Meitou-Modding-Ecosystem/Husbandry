@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.11.45",
+    "lines": [
+      "Two new settings: Capsule crafting turns off the Capsule Bench to make Beast Capsules rare, and Beast capture turns off catching beasts altogether. On a server the host and admins set them for everyone."
+    ]
+  },
+  {
     "version": "0.11.44",
     "lines": [
       "Husbandry now speaks Ukrainian, the language Meitou adds to Kenshi's nine."

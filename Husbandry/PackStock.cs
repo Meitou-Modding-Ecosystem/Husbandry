@@ -30,10 +30,10 @@ public sealed class PackStock(PopulationData data, Action<string> log)
     public const int Capsules = 5;
 
     /// <summary>
-    /// One check: after each fill of his squad's shop, adds one of every animal pack the stock lacks, and Beast Capsules up to
-    /// <see cref="Capsules"/>.
+    /// One check: after each fill of his squad's shop, adds one of every animal pack the stock lacks, and, when <paramref name="capsules"/>, Beast
+    /// Capsules up to <see cref="Capsules"/> (with capture off, none are added and those left from before stay for sale).
     /// </summary>
-    public void Top(Squad squad)
+    public void Top(Squad squad, bool capsules = true)
     {
         if (squad.Shop is not { } shop || shop.Fills == _topped) return;
 
@@ -44,8 +44,10 @@ public sealed class PackStock(PopulationData data, Action<string> log)
             if (data.Items.Create(pack) is { } item && !shop.Stock.Add(item)) log($"husbandry: no room in the Beastmaster's stock for {pack}");
         }
 
-        int capsules = shop.Stock.All().Where(i => i.Record == HusbandryData.Capsule).Sum(i => i.Quantity);
-        if (capsules < Capsules && data.Items.Create(HusbandryData.Capsule, Capsules - capsules) is { } more) shop.Stock.Add(more);
+        if (!capsules) return;
+
+        int stocked = shop.Stock.All().Where(i => i.Record == HusbandryData.Capsule).Sum(i => i.Quantity);
+        if (stocked < Capsules && data.Items.Create(HusbandryData.Capsule, Capsules - stocked) is { } more) shop.Stock.Add(more);
     }
 
     /// <summary>
