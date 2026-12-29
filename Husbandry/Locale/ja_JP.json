@@ -171,5 +171,11 @@
   "Def": "防御",
   "Ath": "運動",
   "Tieup": "足止め",
-  "{1} is resting in the capsule for {2} more seconds": "{1}はあと{2}秒カプセルの中で休んでいる"
+  "{1} is resting in the capsule for {2} more seconds": "{1}はあと{2}秒カプセルの中で休んでいる",
+  "Capsule crafting": "カプセルの製作",
+  "The Capsule Bench can be built and makes Beast Capsules. Off, capsules are rare: the bench can't be built and one already built makes nothing.": "カプセル作業台を建設でき、獣用カプセルを作る。オフにするとカプセルは希少になる。作業台は建設できず、すでにある作業台も何も作らない。",
+  "Beast capture": "獣の捕獲",
+  "Beasts can be caught in Beast Capsules. Off, nothing can be caught or called back into a capsule, and no capsule is crafted or sold. Beasts already in a capsule can still be let out.": "獣を獣用カプセルで捕まえられる。オフにすると、何も捕まえられず、カプセルに呼び戻すこともできず、カプセルは作られも売られもしない。すでにカプセルにいる獣は出すことができる。",
+  "Beast capture is turned off": "獣の捕獲はオフになっている",
+  "Beast Capsule crafting is turned off": "獣用カプセルの製作はオフになっている"
 }

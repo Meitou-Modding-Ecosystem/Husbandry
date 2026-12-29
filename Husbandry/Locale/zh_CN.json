@@ -171,5 +171,11 @@
   "Def": "防御",
   "Ath": "运动",
   "Tieup": "牵制",
-  "{1} is resting in the capsule for {2} more seconds": "{1}还要在胶囊里休息{2}秒"
+  "{1} is resting in the capsule for {2} more seconds": "{1}还要在胶囊里休息{2}秒",
+  "Capsule crafting": "胶囊制作",
+  "The Capsule Bench can be built and makes Beast Capsules. Off, capsules are rare: the bench can't be built and one already built makes nothing.": "可以建造胶囊工作台并制作捕兽胶囊。关闭后胶囊变得稀有:无法建造工作台,已建好的也不再制作任何东西。",
+  "Beast capture": "捕捉野兽",
+  "Beasts can be caught in Beast Capsules. Off, nothing can be caught or called back into a capsule, and no capsule is crafted or sold. Beasts already in a capsule can still be let out.": "可以用捕兽胶囊捕捉野兽。关闭后,无法捕捉任何东西,也无法召回胶囊,胶囊既不制作也不出售。已在胶囊中的野兽仍可放出。",
+  "Beast capture is turned off": "捕捉野兽已关闭",
+  "Beast Capsule crafting is turned off": "捕兽胶囊制作已关闭"
 }

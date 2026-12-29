@@ -116,7 +116,10 @@ public sealed class HusbandryMod : IMod, IModDataPhase, IHusbandryApi, IModDepen
         _animals = c.Dependency<IAnimalBehaviorsApi>(AnimalBehaviorsMod.Id)
             ?? throw new InvalidOperationException("Husbandry needs Animal Behaviors (animal.behaviors).");
         ModText.Register(c);
-        WhatsNewWindow.Add(c, c.AddSettings(Settings));
+        var settings = c.AddSettings(Settings);
+        WhatsNewWindow.Add(c, settings);
+        if (!ServerSettings.Share(settings)) c.Log("husbandry: the capsule settings stay each player's own on this game: a server still plays by its own.");
+        c.AddPlacementRule(CapsuleCrafting.Rule(() => Settings.CraftsCapsules));
         if (c.Data.Find(HusbandryData.Capsule) is null) c.LogError("Husbandry's records are missing: the data phase did not add them (see the log).");
 
         c.Harmony.PatchAll(typeof(HusbandryMod).Assembly);

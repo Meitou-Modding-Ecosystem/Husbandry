@@ -416,9 +416,9 @@ public sealed class Beastmaster(PopulationSystem? population, Sexes sexes, Actio
 
     /// <summary>
     /// One check: places him while his place is loaded and he is not in the world yet, holds his loaded squad, keeps him at the bar and his stock in the
-    /// pen.
+    /// pen; his shop sells Beast Capsules only when <paramref name="capsules"/> (the Beast capture setting).
     /// </summary>
-    public void Run(World world, RngPurpose purpose)
+    public void Run(World world, RngPurpose purpose, bool capsules = true)
     {
         if (population is null || Place(world) is not { } place) return;
 
@@ -431,7 +431,7 @@ public sealed class Beastmaster(PopulationSystem? population, Sexes sexes, Actio
 
         if (!Away(platoon.ModTags, world.GameHours, ref _awaySince)) KeepAtBar(world, trader, place);
         KeepStock(world, place, trader, purpose);
-        (_packs ??= new PackStock(population.Data, log)).Top(squad);
+        (_packs ??= new PackStock(population.Data, log)).Top(squad, capsules);
     }
 
     /// <summary>

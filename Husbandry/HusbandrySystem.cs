@@ -260,6 +260,8 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     {
         _tick = world.Tick;
         var settings = _settings.Copy();
+        _capsules.CaptureOn = settings.Capture;
+        if (!settings.CraftsCapsules) CapsuleCrafting.Stop(world);
         _tieUp.Apply(world);
         _trainers.Step(world);
         _drills.Step(world);
@@ -281,8 +283,8 @@ public sealed class HusbandrySystem : ITickSystem, IStateHashed, IModSaveData, I
     /// </summary>
     void RunTraders(World world, HusbandrySettings settings)
     {
-        if (settings.Beastmaster) _beastmaster.Run(world, _purpose);
-        _outposts.Run(world, _purpose);
+        if (settings.Beastmaster) _beastmaster.Run(world, _purpose, settings.Capture);
+        _outposts.Run(world, _purpose, settings.Capture);
         _traderView = _beastmaster.Describe(world) + _outposts.Describe(world);
         _capsuleView = _capsules.Describe();
     }

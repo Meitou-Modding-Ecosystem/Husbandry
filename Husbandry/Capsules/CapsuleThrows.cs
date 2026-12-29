@@ -202,10 +202,13 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, CombatTechnique? throw
     public CharacterId? Holder(IEnumerable<CharacterId> selected) => selected.Where(_holders.Contains).Cast<CharacterId?>().FirstOrDefault();
 
     /// <summary>
-    /// Takes the player's choices: the first chosen thrower holding an empty capsule gets the throw, replacing one it had.
+    /// Takes the player's choices: the first chosen thrower holding an empty capsule gets the throw, replacing one it had; none while capture is
+    /// off (<see cref="CapsuleSystem.CaptureOn"/>).
     /// </summary>
     public void Take(World world, ThrowCapsuleCommand command)
     {
+        if (!capsules.CaptureOn) return;
+
         foreach (var thrower in command.Throwers)
         {
             if (!world.Characters.TryResolveNext(thrower, out int slot) || EmptyCapsule(world, slot) is null) continue;
@@ -310,6 +313,7 @@ public sealed class CapsuleThrows(CapsuleSystem capsules, CombatTechnique? throw
         var table = world.Characters;
         if (!table.TryResolveNext(t.Thrower, out int thrower) || table.Cold(thrower) is not { } cold || Hitches.Down(cold)) return false;
         if (t.Landed) return HoldFacing(world, t, thrower);
+        if (!capsules.CaptureOn) return Said(world, thrower, CapsuleSystem.CaptureOff);
         if (world.Tick - t.ChosenAt > GiveUpTicks) return Said(world, thrower, "Gave up the throw");
         if (!table.TryResolveNext(t.Target, out int beast) || !capsules.CatchableBy(table.Cold(beast)!, cold.Faction))
             return Said(world, thrower, "The beast got away");

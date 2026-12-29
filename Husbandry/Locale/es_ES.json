@@ -171,5 +171,11 @@
   "Def": "Def",
   "Ath": "Atl",
   "Tieup": "Inmovilización",
-  "{1} is resting in the capsule for {2} more seconds": "{1} descansa en la cápsula {2} segundos más"
+  "{1} is resting in the capsule for {2} more seconds": "{1} descansa en la cápsula {2} segundos más",
+  "Capsule crafting": "Fabricación de cápsulas",
+  "The Capsule Bench can be built and makes Beast Capsules. Off, capsules are rare: the bench can't be built and one already built makes nothing.": "Se puede construir el banco de cápsulas y fabrica cápsulas de bestias. Desactivado, las cápsulas son escasas: el banco no se puede construir y uno ya construido no fabrica nada.",
+  "Beast capture": "Captura de bestias",
+  "Beasts can be caught in Beast Capsules. Off, nothing can be caught or called back into a capsule, and no capsule is crafted or sold. Beasts already in a capsule can still be let out.": "Las bestias se pueden atrapar en cápsulas de bestias. Desactivado, no se puede atrapar nada ni hacer volver nada a una cápsula, y no se fabrica ni se vende ninguna cápsula. Las bestias que ya están en una cápsula aún se pueden soltar.",
+  "Beast capture is turned off": "La captura de bestias está desactivada",
+  "Beast Capsule crafting is turned off": "La fabricación de cápsulas de bestias está desactivada"
 }

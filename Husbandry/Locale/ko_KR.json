@@ -171,5 +171,11 @@
   "Def": "방어",
   "Ath": "운동",
   "Tieup": "제압",
-  "{1} is resting in the capsule for {2} more seconds": "{1}은(는) 캡슐 안에서 {2}초 더 쉬어야 합니다"
+  "{1} is resting in the capsule for {2} more seconds": "{1}은(는) 캡슐 안에서 {2}초 더 쉬어야 합니다",
+  "Capsule crafting": "캡슐 제작",
+  "The Capsule Bench can be built and makes Beast Capsules. Off, capsules are rare: the bench can't be built and one already built makes nothing.": "캡슐 작업대를 지을 수 있고 야수 캡슐을 만듭니다. 끄면 캡슐이 귀해집니다. 작업대를 지을 수 없고 이미 지은 작업대도 아무것도 만들지 않습니다.",
+  "Beast capture": "야수 포획",
+  "Beasts can be caught in Beast Capsules. Off, nothing can be caught or called back into a capsule, and no capsule is crafted or sold. Beasts already in a capsule can still be let out.": "야수를 야수 캡슐로 잡을 수 있습니다. 끄면 아무것도 잡거나 캡슐로 불러들일 수 없고, 캡슐은 만들어지지도 팔리지도 않습니다. 이미 캡슐에 있는 야수는 여전히 꺼낼 수 있습니다.",
+  "Beast capture is turned off": "야수 포획이 꺼져 있습니다",
+  "Beast Capsule crafting is turned off": "야수 캡슐 제작이 꺼져 있습니다"
 }

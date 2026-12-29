@@ -341,11 +341,23 @@ In a shared game only the server runs the mod's systems, and every clan is a fac
   viewer's faction may throw at (`WorldSnapshot.Viewer`). Text built on the server (bars, roster) is in the host's language.
 - **Commands**: Throw Beast Capsule is `husbandry:throw-capsule` (`Commands`, `RegisterCommand`); the server takes a joined player's only when
   every thrower is of the sender's faction (at most 256). The debug rows' commands are not registered and act only on the host.
-- Settings that change the simulation take the host's values.
+- Settings that change the simulation take the host's values; the capsule switches are server-wide (see "Settings").
 
 ## Settings
 
 Breeding, Days between tries (1 to 30), the three chances, and Beastmaster of Mourn (on by default).
+
+Two capsule switches, both on by default and server-wide (`Network.ServerSettings`: the engine's `ModSettingsGroup.MakeServerWide`, Meitou
+0.53.0, called by reflection; on an older game each player keeps their own and the server's values still rule the simulation):
+
+- **Capsule crafting**: off, build mode refuses the Capsule Bench ("Beast Capsule crafting is turned off", `CapsuleCrafting.Rule`, a placement
+  rule; the bench stays in the build menu, which a mod can't change at run time) and a bench already built has its craft queue emptied at each
+  slow world (`CapsuleCrafting.Stop`). Capsules then come only from the Beastmasters' shops, for servers that want them rare.
+- **Beast capture**: off, nothing is caught by hand or by a throw (`CapsuleSystem.CaptureOn`: no beast is catchable, so the Throw Beast Capsule
+  row is gone; a throw under way ends), a beast that is out can't be called back into its capsule, the Beastmasters stock no new capsules
+  (`PackStock.Top`) and the bench is refused and stopped as with crafting off (`HusbandrySettings.CraftsCapsules`). A beast already in a capsule
+  can still be let out, so no animal is lost; it stays bound, so it can be called back once capture is on again. A refused click says "Beast
+  capture is turned off".
 
 ## Debug rows (F10)
 
