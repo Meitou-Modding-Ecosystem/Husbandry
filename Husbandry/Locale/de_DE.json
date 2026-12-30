@@ -171,5 +171,11 @@
   "Def": "Vert",
   "Ath": "Ath",
   "Tieup": "Niederwerfen",
-  "{1} is resting in the capsule for {2} more seconds": "{1} ruht noch {2} Sekunden in der Kapsel"
+  "{1} is resting in the capsule for {2} more seconds": "{1} ruht noch {2} Sekunden in der Kapsel",
+  "Capsule crafting": "Kapselherstellung",
+  "The Capsule Bench can be built and makes Beast Capsules. Off, capsules are rare: the bench can't be built and one already built makes nothing.": "Die Kapselwerkbank kann gebaut werden und stellt Bestienkapseln her. Aus sind Kapseln selten: Die Werkbank kann nicht gebaut werden, und eine schon gebaute stellt nichts her.",
+  "Beast capture": "Bestienfang",
+  "Beasts can be caught in Beast Capsules. Off, nothing can be caught or called back into a capsule, and no capsule is crafted or sold. Beasts already in a capsule can still be let out.": "Bestien können in Bestienkapseln gefangen werden. Aus kann nichts gefangen oder in eine Kapsel zurückgerufen werden, und keine Kapsel wird hergestellt oder verkauft. Bestien, die schon in einer Kapsel sind, können noch herausgelassen werden.",
+  "Beast capture is turned off": "Bestienfang ist ausgeschaltet",
+  "Beast Capsule crafting is turned off": "Die Herstellung von Bestienkapseln ist ausgeschaltet"
 }

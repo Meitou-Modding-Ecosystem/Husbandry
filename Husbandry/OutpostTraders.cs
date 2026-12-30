@@ -57,12 +57,12 @@ public sealed class OutpostTraders(PopulationSystem? population, Sexes sexes, Ac
     }
 
     /// <summary>
-    /// One check: publishes the settlements and runs each Beastmaster.
+    /// One check: publishes the settlements and runs each Beastmaster (selling Beast Capsules only when <paramref name="capsules"/>).
     /// </summary>
-    public void Run(World world, RngPurpose purpose)
+    public void Run(World world, RngPurpose purpose, bool capsules = true)
     {
         _towns = [.. world.Buildings.Towns.Select(t => (t.Number, t.Name))];
-        foreach (var (_, _, trader) in _traders) trader.Run(world, purpose);
+        foreach (var (_, _, trader) in _traders) trader.Run(world, purpose, capsules);
     }
 
     /// <summary>

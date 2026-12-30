@@ -45,6 +45,27 @@ public sealed class HusbandrySettings
     public bool Beastmaster { get; set; } = true;
 
     /// <summary>
+    /// Whether Beast Capsules can be crafted: off, the Capsule Bench can't be built and a bench already built stops making them (docs/husbandry.md
+    /// "Settings"). Server-wide (<see cref="Network.ServerSettings"/>).
+    /// </summary>
+    [Setting("Capsule crafting", Hint = "The Capsule Bench can be built and makes Beast Capsules. Off, capsules are rare: the bench can't be built"
+        + " and one already built makes nothing.")]
+    public bool CapsuleCrafting { get; set; } = true;
+
+    /// <summary>
+    /// Whether beasts can be caught in Beast Capsules at all (docs/husbandry.md "Settings"): off, nothing is caught or called back in, no capsule
+    /// is crafted or sold, and a beast already in a capsule can still be let out. Server-wide (<see cref="Network.ServerSettings"/>).
+    /// </summary>
+    [Setting("Beast capture", Hint = "Beasts can be caught in Beast Capsules. Off, nothing can be caught or called back into a capsule, and no"
+        + " capsule is crafted or sold. Beasts already in a capsule can still be let out.")]
+    public bool Capture { get; set; } = true;
+
+    /// <summary>
+    /// Whether capsules are made: crafting is on and capture is too (a capsule is no use without capture).
+    /// </summary>
+    public bool CraftsCapsules => CapsuleCrafting && Capture;
+
+    /// <summary>
     /// A copy, for the simulation to read without the settings page changing it mid-check.
     /// </summary>
     public HusbandrySettings Copy() => (HusbandrySettings)MemberwiseClone();

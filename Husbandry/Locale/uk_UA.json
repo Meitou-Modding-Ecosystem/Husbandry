@@ -171,5 +171,11 @@
   "Def": "Зах",
   "Ath": "Атл",
   "Tieup": "Прив",
-  "{1} is resting in the capsule for {2} more seconds": "{1} відпочиває в капсулі ще {2} с"
+  "{1} is resting in the capsule for {2} more seconds": "{1} відпочиває в капсулі ще {2} с",
+  "Capsule crafting": "Виготовлення капсул",
+  "The Capsule Bench can be built and makes Beast Capsules. Off, capsules are rare: the bench can't be built and one already built makes nothing.": "Верстат капсул можна збудувати, і він робить капсули для звірів. Якщо вимкнено, капсули рідкісні: верстат не можна збудувати, а вже збудований нічого не робить.",
+  "Beast capture": "Ловля звірів",
+  "Beasts can be caught in Beast Capsules. Off, nothing can be caught or called back into a capsule, and no capsule is crafted or sold. Beasts already in a capsule can still be let out.": "Звірів можна ловити в капсули для звірів. Якщо вимкнено, нікого не можна зловити чи повернути в капсулу, а капсули не роблять і не продають. Звірів, які вже в капсулі, все ще можна випустити.",
+  "Beast capture is turned off": "Ловлю звірів вимкнено",
+  "Beast Capsule crafting is turned off": "Виготовлення капсул для звірів вимкнено"
 }
