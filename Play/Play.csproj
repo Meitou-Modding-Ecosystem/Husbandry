@@ -154,4 +154,22 @@
     <Exec Condition="'@(_PlayStructures)' != ''"
           Command="&quot;$(PlayDotnet)&quot; &quot;$(_PlayStructureImport)&quot; &quot;%(_PlayStructures.Identity)&quot; &quot;$(KenshiModsDir)%(_PlayStructures.ModName)&quot;" />
   </Target>
+
+  <!--
+    Files in a mod's deployed items/ folder that its repo's items/ no longer has (a removed or moved asset) are moved to stale-backup beside the
+    mods folder, keeping their paths: the game finds art by bare file name across every mod, so a leftover can shadow the current file.
+  -->
+  <Target Name="PlayMoveStaleAssets" AfterTargets="PlayDeploy;PlayDeployAssets" DependsOnTargets="PlayFindMods" Condition="'$(PlayDeploy)' == 'true'">
+    <ItemGroup>
+      <_PlayDeployedRoot Include="@(PlayMod->'$(KenshiModsDir)%(ModName)/items')" Source="%(RootDir)%(Directory)items/" />
+      <_PlayDeployedRoot Remove="@(_PlayDeployedRoot)" Condition="!Exists('%(Identity)')" />
+      <_PlayDeployed Include="%(_PlayDeployedRoot.Identity)/**/*" ModName="%(_PlayDeployedRoot.ModName)" Source="%(_PlayDeployedRoot.Source)" />
+      <_PlayStaleAsset Include="@(_PlayDeployed)" Condition="!Exists('%(Source)%(RecursiveDir)%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <Move SourceFiles="@(_PlayStaleAsset)" Condition="'@(_PlayStaleAsset)' != ''"
+          DestinationFiles="@(_PlayStaleAsset->'$(KenshiModsDir)../stale-backup/%(ModName)/items/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Importance="high" Condition="'@(_PlayStaleAsset)' != ''"
+             Text="Moved @(_PlayStaleAsset->Count()) leftover file(s) the repo no longer has to $(KenshiModsDir)../stale-backup: @(_PlayStaleAsset->'%(ModName)/items/%(RecursiveDir)%(Filename)%(Extension)', ', ')" />
+  </Target>
+
 </Project>
