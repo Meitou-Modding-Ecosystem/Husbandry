@@ -171,5 +171,11 @@
   "Def": "Dif",
   "Ath": "Atl",
   "Tieup": "Atterramento",
-  "{1} is resting in the capsule for {2} more seconds": "{1} riposa nella capsula per altri {2} secondi"
+  "{1} is resting in the capsule for {2} more seconds": "{1} riposa nella capsula per altri {2} secondi",
+  "Capsule crafting": "Fabbricazione di capsule",
+  "The Capsule Bench can be built and makes Beast Capsules. Off, capsules are rare: the bench can't be built and one already built makes nothing.": "Il banco per capsule si può costruire e fabbrica capsule per bestie. Disattivato, le capsule sono rare: il banco non si può costruire e quello già costruito non fabbrica nulla.",
+  "Beast capture": "Cattura di bestie",
+  "Beasts can be caught in Beast Capsules. Off, nothing can be caught or called back into a capsule, and no capsule is crafted or sold. Beasts already in a capsule can still be let out.": "Le bestie si possono catturare nelle capsule per bestie. Disattivato, non si può catturare nulla né richiamare nulla in una capsula, e nessuna capsula viene fabbricata o venduta. Le bestie già in una capsula si possono ancora far uscire.",
+  "Beast capture is turned off": "La cattura di bestie è disattivata",
+  "Beast Capsule crafting is turned off": "La fabbricazione di capsule per bestie è disattivata"
 }

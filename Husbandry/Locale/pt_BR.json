@@ -171,5 +171,11 @@
   "Def": "Def",
   "Ath": "Atl",
   "Tieup": "Imobilização",
-  "{1} is resting in the capsule for {2} more seconds": "{1} descansa na cápsula por mais {2} segundos"
+  "{1} is resting in the capsule for {2} more seconds": "{1} descansa na cápsula por mais {2} segundos",
+  "Capsule crafting": "Fabricação de cápsulas",
+  "The Capsule Bench can be built and makes Beast Capsules. Off, capsules are rare: the bench can't be built and one already built makes nothing.": "A bancada de cápsulas pode ser construída e fabrica cápsulas de fera. Desligado, as cápsulas ficam raras: a bancada não pode ser construída e uma já construída não fabrica nada.",
+  "Beast capture": "Captura de feras",
+  "Beasts can be caught in Beast Capsules. Off, nothing can be caught or called back into a capsule, and no capsule is crafted or sold. Beasts already in a capsule can still be let out.": "Feras podem ser capturadas em cápsulas de fera. Desligado, nada pode ser capturado nem chamado de volta a uma cápsula, e nenhuma cápsula é fabricada ou vendida. Feras que já estão numa cápsula ainda podem ser soltas.",
+  "Beast capture is turned off": "A captura de feras está desligada",
+  "Beast Capsule crafting is turned off": "A fabricação de cápsulas de fera está desligada"
 }

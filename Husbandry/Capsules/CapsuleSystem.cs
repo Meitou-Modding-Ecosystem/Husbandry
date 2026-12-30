@@ -118,6 +118,17 @@ public sealed class CapsuleSystem(
     public const string TagPrefix = "husbandry.capsule:";
 
     /// <summary>
+    /// What a character says when the Beast capture setting is off and it tries to catch or call back a beast.
+    /// </summary>
+    public const string CaptureOff = "Beast capture is turned off";
+
+    /// <summary>
+    /// Whether beasts may be caught and called back in (the Beast capture setting, docs/husbandry.md "Settings"); off, a capsule's beast can still
+    /// come out. Set at each slow world from the settings.
+    /// </summary>
+    public bool CaptureOn { get; set; } = true;
+
+    /// <summary>
     /// How near the character an animal must be to be caught by a right click, in game units.
     /// </summary>
     public const float CatchReach = 40;
@@ -269,6 +280,12 @@ public sealed class CapsuleSystem(
     /// </summary>
     void Catch(World world, int user, ItemInstance capsule, Inventory inventory)
     {
+        if (!CaptureOn)
+        {
+            AnimalWork.Say(world, user, CaptureOff);
+            return;
+        }
+
         if (Target(world, user) is { } target)
         {
             CatchOrFree(world, user, capsule, inventory, target);
@@ -407,11 +424,11 @@ public sealed class CapsuleSystem(
     }
 
     /// <summary>
-    /// Whether an animal may be caught now: one of the player's whose race supports summoning, or a knocked-out one whose race supports taming
+    /// Whether an animal may be caught now (never with <see cref="CaptureOn"/> off): one of the player's whose race supports summoning, or a knocked-out one whose race supports taming
     /// (docs/husbandry.md "Supported animals"); never one carried, one wearing a backpack, nor one already out of a capsule (its own capsule calls
     /// it back).
     /// </summary>
-    public bool Catchable(CharacterCold c) => !Packed(c) && MayHold(c);
+    public bool Catchable(CharacterCold c) => CaptureOn && !Packed(c) && MayHold(c);
 
     /// <summary>
     /// <see cref="Catchable"/> by a character of <paramref name="faction"/>: a played faction's own animal only by its own faction (docs/husbandry.md
@@ -528,6 +545,12 @@ public sealed class CapsuleSystem(
     /// </summary>
     void Recall(World world, int user, int key, BoundBeast bound)
     {
+        if (!CaptureOn)
+        {
+            AnimalWork.Say(world, user, CaptureOff);
+            return;
+        }
+
         var table = world.Characters;
         var id = world.LastingIds.Find(bound.Out);
         if (!table.TryResolveNext(id, out int slot) || table.Cold(slot) is not { } cold)
